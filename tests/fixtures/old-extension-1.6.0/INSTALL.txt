@@ -1,0 +1,22 @@
+CloudDesk Browser Control - quick install (Google Chrome, Windows or Mac)
+
+1. Extract this ZIP to a permanent folder (for example Documents\CloudDesk-Extension).
+   The folder you pick later MUST directly contain manifest.json.
+   Do not delete the folder afterwards: Chrome keeps using it.
+2. Open  chrome://extensions  in Chrome.
+3. Turn ON "Developer mode" (top right).
+4. Click "Load unpacked" and select that folder.
+5. Make sure "CloudDesk Browser Control" is switched ON and shows Version 1.6.0.
+   Click "Details" and check "Site access" = "On all sites" (the default). "On click" blocks CloudDesk.
+6. Open the CloudDesk dashboard. The card turns green ("Installed - ready") by itself
+   within a few seconds. If it does not, press "Check Extension".
+
+Updating / old versions: Chrome never updates an unpacked extension by itself. In chrome://extensions
+REMOVE every "CloudDesk Browser Control" card first, then Load unpacked again from THIS folder. The card must
+show Version 1.6.0 (older versions are refused by the site with "Update required").
+
+Works on: http://localhost:<any port>, http://127.0.0.1:<any port>, https://*.devtunnels.ms
+
+In a meeting nothing else has to be set up: when a participant asks for access, the CloudDesk page finds your open
+website tabs by itself, keeps the list current, preselects the tab only when the choice is clear, and you press
+Accept. Chrome shows its "started debugging this browser" bar while control is active; Cancel on that bar ends it.

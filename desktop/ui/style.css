@@ -1,0 +1,15 @@
+/* CloudDesk desktop app pages (server address, screen picker, control bar) - 2.2.0 design system, same tokens as the website */
+:root{color-scheme:light dark;--primary:#4F46E5;--primary-600:#4338CA;--primary-50:#EEF2FF;--bg:#F6F7FB;--surface:#FFFFFF;--surface2:#F3F4F8;--text:#0F172A;--muted:#5B6478;--border:#E3E6EE;--border-2:#D3D8E3;--red:#DC2626;--amber:#D97706;--green:#16A34A;
+  --grad:linear-gradient(135deg,#4F46E5,#7C3AED);--ring:0 0 0 4px rgba(79,70,229,.18);--shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -14px rgba(16,24,40,.22)}
+@media (prefers-color-scheme:dark){:root{--primary:#7C78FF;--primary-600:#6A65F5;--primary-50:rgba(124,120,255,.14);--bg:#0A0E1A;--surface:#121829;--surface2:#182036;--text:#E8EBF4;--muted:#9AA4BD;--border:#232C45;--border-2:#2E3A5A;--red:#EF4444;--ring:0 0 0 4px rgba(124,120,255,.28);--shadow:0 12px 32px -14px rgba(0,0,0,.7)}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.55 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;font-weight:600;border:1px solid transparent;border-radius:10px;padding:.6rem 1.1rem;color:#fff;background:var(--primary);cursor:pointer;transition:background-color .15s,box-shadow .15s}
+button:hover{background:var(--primary-600)}button:focus-visible{outline:none;box-shadow:var(--ring)}
+button.ghost{background:var(--surface);color:var(--text);border-color:var(--border-2)}button.ghost:hover{background:var(--surface2)}
+button.danger{background:var(--red)}button.danger:hover{filter:brightness(.94)}
+input{font:inherit;width:100%;padding:.68rem .85rem;border-radius:10px;border:1px solid var(--border-2);background:var(--surface);color:var(--text)}
+input:focus{outline:none;border-color:var(--primary);box-shadow:var(--ring)}
+label{font-weight:600;font-size:13px}
+.muted{color:var(--muted)}
+.mark{width:40px;height:40px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(79,70,229,.7);flex:none}

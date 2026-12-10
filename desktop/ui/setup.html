@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CloudDesk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="style.css">
+<style>body{display:grid;place-items:center;padding:24px}.card{width:min(480px,100%);background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}.hint{display:grid;gap:8px;margin:14px 0 18px;padding:0;list-style:none}
+.hint li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;color:var(--muted)}.hint b{color:var(--text)}
+.hint i{font-style:normal;flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--primary-50);color:var(--primary);font-weight:800;font-size:11px}
+#err{color:var(--red);min-height:1.4em;font-size:13px}#err:empty{min-height:0}form{display:grid;gap:10px}form button{margin-top:4px;padding:.72rem 1rem}</style></head>
+<body><div class="card">
+  <div class="logo"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></svg></span>CloudDesk</div>
+  <h1>Connect to your CloudDesk server</h1>
+  <p class="muted" style="margin:0" id="wait" hidden>Waiting for the server… CloudDesk opens it by itself as soon as it answers.</p>
+  <p class="muted" style="margin:0">Usually you never need this page: CloudDesk uses the website you downloaded it from. You can also open your CloudDesk website and press <b>Open in the app</b>.</p>
+  <ul class="hint"><li><i>1</i><span>Same computer as the server: <b>http://localhost:3000</b></span></li><li><i>2</i><span>Another computer: your website address, e.g. <b>https://…devtunnels.ms</b> or your live domain</span></li></ul>
+  <form id="f"><label for="s">Server address</label><input id="s" placeholder="https://your-server.example.com" autofocus spellcheck="false"><div id="err" role="alert"></div><button type="submit">Connect</button></form>
+</div>
+<script>
+s.value="http://localhost:3000";
+if(!window.ui){ err.textContent="CloudDesk could not start this page. Close CloudDesk and open it again."; }
+else ui.call("ui:setup-info").then(i=>{ if(i){ s.value=i.server||"http://localhost:3000"; err.textContent=i.message||""; wait.hidden=!(i.server&&i.message); } }).catch(()=>{});
+f.addEventListener("submit",async e=>{ e.preventDefault(); err.textContent="Connecting…"; const r=await ui.call("ui:save-server",s.value).catch(x=>({ok:false,message:String(x&&x.message||x)})); if(!r||!r.ok) err.textContent=(r&&r.message)||"That address cannot be used."; });
+</script></body></html>

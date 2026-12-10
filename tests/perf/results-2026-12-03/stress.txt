@@ -1,0 +1,14 @@
+[mail] Email is not set up: set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM (or GMAIL_USER and GMAIL_APP_PASSWORD) in backend/.env, then restart the server.
+MACHINE {"cpu":"Intel(R) Xeon(R) Processor @ 2.10GHz","cores":2,"ramGB":7.8,"os":"Ubuntu 24.04.5 LTS","kernel":"6.18.44-fc-v1157","node":"v22.23.5","gpu":"none (software rendering, Xvfb)"}
+STRESS {"test":"A join/leave x20","ok":true,"succeeded":20,"of":20,"reconnectMsAvg":2753,"reconnectMsMax":4117,"serverMemMB":110,"serverMemStartMB":103}
+STRESS {"test":"B host refresh x5","ok":true,"succeeded":5,"of":5,"reconnectMsAvg":3311,"reconnectMsMax":4169}
+STRESS {"test":"C guest network off 15 s, then on (x3)","ok":true,"succeeded":3,"of":3,"recoverMsAvg":2406,"recoverMsMax":2409,"note":"Playwright offline mode blocks the page's HTTP requests; an already-open WebRTC path between the two browsers may keep running"}
+[mail] Email is not set up: set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM (or GMAIL_USER and GMAIL_APP_PASSWORD) in backend/.env, then restart the server.
+STRESS {"test":"D server restart during the meeting","ok":true,"mediaKeptFlowing":true,"pageRejoinedAutomatically":true,"signalingBack":true,"secondsUntilOk":4,"note":"the test database is in memory: after the restart it is seeded again, like a real MongoDB keeping its data"}
+STRESS {"test":"E recording start/stop x8","ok":true,"succeeded":8,"of":8,"recordingsStored":8,"meetingStillOk":true}
+STRESS {"test":"F admin ends the meeting","ok":true,"apiMs":3,"bothPagesLeftWithinMs":3761}
+STRESS {"test":"G 25 logins at the same moment","ok":25,"failed":[],"totalSeconds":2.1,"p50ms":1160,"p95ms":1997,"maxMs":2076,"loginsPerSecond":12,"serverMemMB":131}
+STRESS {"test":"G 50 logins at the same moment","ok":50,"failed":[],"totalSeconds":4.2,"p50ms":2114,"p95ms":4088,"maxMs":4213,"loginsPerSecond":11.9,"serverMemMB":132}
+STRESS {"test":"G 100 logins at the same moment","ok":100,"failed":[],"totalSeconds":8.2,"p50ms":4226,"p95ms":7868,"maxMs":8191,"loginsPerSecond":12.2,"serverMemMB":135}
+STRESS {"test":"G 200 logins at the same moment","ok":200,"failed":[],"totalSeconds":15.6,"p50ms":7583,"p95ms":14827,"maxMs":15548,"loginsPerSecond":12.9,"serverMemMB":142}
+STRESS {"test":"page errors during all stress tests","ok":true,"errors":[]}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CloudDesk Browser Control</title>
+<style>
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; width: 290px; margin: 0; padding: 14px; color: #1f2340; background: #fff; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  .muted { color: #6b7090; font-size: 12px; }
+  .state { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #f3f0ff; }
+  .state.live { background: #fdecec; color: #9b1c1c; }
+  .state.paused { background: #fff4e0; color: #8a4b00; }
+  button { width: 100%; padding: 8px; margin-top: 6px; border: 0; border-radius: 8px; background: #b91c1c; color: #fff; font-weight: 600; cursor: pointer; }
+  button.secondary { background: #4b4f6b; }
+  button:disabled { background: #c9ccd9; cursor: default; }
+</style>
+</head>
+<body>
+  <h1>CloudDesk Browser Control</h1>
+  <div class="muted" id="version"></div>
+  <div class="state" id="state">Checking…</div>
+  <button id="pause" class="secondary" disabled>Take back control (pause)</button>
+  <button id="stop" disabled>Stop Chrome Access</button>
+  <p class="muted">While Chrome Access is on, the person you approved can see and control the tabs of your CloudDesk
+    meeting window (not CloudDesk itself, Chrome pages, other windows or incognito). Pausing makes it view-only;
+    stopping ends it at once. Your tabs stay open.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

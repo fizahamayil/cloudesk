@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CloudDesk Browser Control</title>
+<style>
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; width: 280px; margin: 0; padding: 14px; color: #1f2340; background: #fff; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  .muted { color: #6b7090; font-size: 12px; }
+  .state { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #f3f0ff; }
+  .state.live { background: #fdecec; color: #9b1c1c; }
+  button { width: 100%; padding: 8px; border: 0; border-radius: 8px; background: #b91c1c; color: #fff; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #c9ccd9; cursor: default; }
+</style>
+</head>
+<body>
+  <h1>CloudDesk Browser Control</h1>
+  <div class="muted" id="version"></div>
+  <div class="state" id="state">Checking…</div>
+  <button id="stop" disabled>Stop browser control</button>
+  <p class="muted">Control only ever affects the one tab the meeting host chose. Stopping here ends it immediately.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

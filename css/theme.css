@@ -1,0 +1,404 @@
+/* =====================================================================================================================
+   PLUM NIGHT / ORCHID DAY — visual theme layer
+   Loaded AFTER css/styles.css on every page. It only changes the look: colours, type, radii, shadows, motion.
+   No element, id, class, text or behaviour is renamed or removed; every rule below restyles what already exists.
+   Dark ("Plum Night") is the default; light ("Orchid Day") applies with <html data-theme="light">.
+   The existing theme toggle (#themeToggle in js/app.js and js/admin.js) switches data-theme and remembers it
+   (with functional-cookie consent, as before).
+   ===================================================================================================================== */
+
+/* ---------- 1. Theme tokens ---------- */
+:root,[data-theme=dark]{
+  --bg:#12091A;--surface:#1A0F24;--surface-2:#22142E;
+  --border:#2A1B33;--border-2:#3A2646;
+  --text:#F6EEF7;--muted:#BBA8C4;--muted-2:#C9B8D1;
+  --accent:#FF5FA2;--violet:#9B6BFF;--accent-ink:#12091A;
+
+  /* bridges: the names styles.css already uses, mapped onto the tokens above */
+  --bg2:var(--surface-2);--surface2:var(--surface-2);--surface3:var(--border);
+  --text-2:var(--muted-2);--subtle:color-mix(in srgb,var(--muted) 72%,var(--bg));
+  --primary:var(--accent);--primary-600:color-mix(in srgb,var(--accent) 84%,#fff);
+  --primary-50:color-mix(in srgb,var(--accent) 13%,transparent);--primary-100:color-mix(in srgb,var(--accent) 24%,transparent);
+  --pink:var(--accent);--online:var(--accent);
+  /* success / warning / danger colours keep their existing values from styles.css (they carry meaning) */
+  --line:var(--border);--ink-2:var(--text-2);
+  --input-bg:color-mix(in srgb,var(--bg) 55%,var(--surface));
+  --scrim:rgba(10,4,16,.62);
+  --glow:radial-gradient(60rem 32rem at 82% -12%,color-mix(in srgb,var(--violet) 14%,transparent),transparent 70%),radial-gradient(44rem 26rem at -8% 8%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%);
+
+  --shadow-sm:0 1px 0 rgba(0,0,0,.35);
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.7);
+  --shadow-lg:0 30px 64px -30px rgba(0,0,0,.85);
+  --shadow-hover:0 18px 40px -18px color-mix(in srgb,var(--accent) 30%,rgba(0,0,0,.8));
+  --ring:0 0 0 4px color-mix(in srgb,var(--accent) 28%,transparent);
+
+  --grad:linear-gradient(135deg,var(--violet) 0%,var(--accent) 100%);
+  --radius:14px;--radius-sm:10px;--radius-lg:16px;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#FBF7FD;--surface:#FFFFFF;--surface-2:#F4ECF8;
+  --border:#ECE0F2;--border-2:#E3D2EC;
+  --text:#1E1226;--muted:#6E5A78;--muted-2:#7A6684;
+  --accent:#E0348B;--violet:#7C4DFF;--accent-ink:#FFFFFF;
+
+  --primary-600:color-mix(in srgb,var(--accent) 86%,#000);
+  --text-2:color-mix(in srgb,var(--text) 78%,var(--muted));
+  --subtle:color-mix(in srgb,var(--muted) 82%,var(--bg));
+  --input-bg:#FFFFFF;
+  --scrim:rgba(30,18,38,.45);
+  --glow:radial-gradient(60rem 32rem at 82% -12%,color-mix(in srgb,var(--violet) 9%,transparent),transparent 70%),radial-gradient(44rem 26rem at -8% 8%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 70%);
+
+  --shadow-sm:0 1px 2px rgba(30,18,38,.05);
+  --shadow:0 1px 2px rgba(30,18,38,.05),0 10px 26px -16px rgba(70,24,96,.20);
+  --shadow-lg:0 28px 60px -30px rgba(70,24,96,.34);
+  --shadow-hover:0 18px 38px -18px color-mix(in srgb,var(--accent) 34%,rgba(70,24,96,.4));
+  color-scheme:light;
+}
+
+/* ---------- 2. Base & typography ---------- */
+body{font-family:var(--font);background-color:var(--bg);background-image:var(--glow);background-repeat:no-repeat;background-attachment:fixed;color:var(--text);transition:background-color .3s ease,color .3s ease}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+html{scrollbar-color:var(--border-2) transparent}
+a{color:var(--accent)}
+a:not(.btn):not(.brand):not(.action-card):not(.ov-link):hover{color:var(--accent)}
+.muted{color:var(--muted)}
+.grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--accent)}
+.eyebrow{color:var(--accent);font-weight:600;font-size:.86rem;letter-spacing:.02em}
+
+/* serif display headings: Instrument Serif (one weight: regular, italic for emphasis) */
+h1,
+.section-head h2,.lp-split-copy h2,.cta-band h2,.auth h2,.about-hero h1,.page-head h1,.dash-head h1,
+.admin-auth-card h1,.admin-login h2,.meet-title-wrap h2,.creators-head h2,.cx-prefs-head h2,.cx-consent h2,.sa-subhead{
+  font-family:var(--font-serif);font-weight:400;letter-spacing:-.005em;font-synthesis:none
+}
+h1{font-size:clamp(2.2rem,4.2vw,3.1rem);line-height:1.04}
+.page-head h1,.dash-head h1{font-size:clamp(2rem,3.4vw,2.6rem);line-height:1.05}
+.section-head h2,.lp-split-copy h2{font-size:clamp(2rem,3.8vw,2.9rem);line-height:1.05}
+.cta-band h2{font-size:clamp(1.9rem,3.4vw,2.5rem);line-height:1.05}
+.auth h2,.admin-auth-card h1,.admin-login h2{font-size:2rem;line-height:1.08}
+.meet-title-wrap h2{font-size:1.75rem;line-height:1.1}
+.cx-consent h2{font-size:1.4rem}.cx-prefs-head h2{font-size:1.6rem}.sa-subhead{font-size:1.5rem}
+h1 .grad,h2 .grad,h1 em,h2 em{font-style:italic;color:var(--accent)}
+h3,.brand-name,.brand{font-family:var(--font)}
+
+/* ---------- 3. Header, logo, theme toggle ---------- */
+.topbar,[data-theme=dark] .topbar,[data-theme=light] .topbar{background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--border);backdrop-filter:saturate(1.3) blur(14px)}
+.brand{font-weight:700;letter-spacing:-.02em;color:var(--text)!important}
+
+/* logo mark: two overlapping rounded squares (violet + pink). The old cloud icon inside is only hidden. */
+.brand-mark,.auth-logo{position:relative;display:inline-block;flex:none;background:none!important;box-shadow:none!important;border-radius:0!important;color:transparent}
+.brand-mark{width:30px;height:30px}
+.auth-logo{width:46px;height:46px;margin-bottom:.4rem}
+.brand-mark>svg,.auth-logo>svg{display:none}
+.brand-mark::before,.brand-mark::after,.auth-logo::before,.auth-logo::after{content:"";position:absolute;width:66%;height:66%;border-radius:28%}
+.brand-mark::before,.auth-logo::before{left:0;top:0;background:var(--violet)}
+.brand-mark::after,.auth-logo::after{right:0;bottom:0;background:color-mix(in srgb,var(--accent) 88%,transparent);box-shadow:-2px -2px 0 0 color-mix(in srgb,var(--bg) 70%,transparent)}
+.brand:hover .brand-mark::after{transform:translate(1px,1px);transition:transform .25s ease}
+
+.top-links a{color:var(--muted);border-radius:10px}
+.top-links a:hover,.top-links a.active{color:var(--text);background:var(--surface-2)}
+.icon-btn{border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:color .2s,border-color .2s,background-color .2s,transform .2s}
+.icon-btn:hover{color:var(--accent);border-color:var(--border-2);background:var(--surface-2)}
+#themeToggle:hover{transform:rotate(-12deg)}
+.dropdown-menu,[data-theme=dark] .dropdown-menu{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg)}
+.dropdown-menu a:hover,.dropdown-menu button:hover{background:var(--surface-2);color:var(--text)}
+.nav-part{background:var(--surface-2);color:var(--text-2);border-radius:999px}
+.avatar,.avatar.alt{background:var(--grad);color:var(--accent-ink)}
+.avatar-btn:hover .avatar{box-shadow:0 0 0 3px var(--primary-100)}
+
+/* ---------- 4. Buttons ---------- */
+.btn{border-radius:10px;font-family:var(--font);font-weight:600;transition:transform .2s ease,box-shadow .2s ease,background-color .2s,border-color .2s,color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled:hover,.btn[disabled]:hover,.btn.loading:hover{transform:none;box-shadow:none}
+.btn-primary,.btn-copy,[data-theme=dark] .btn-copy{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 20px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn-primary:hover,.btn-copy:hover{background:var(--primary-600);box-shadow:var(--shadow-hover)}
+.btn-outline,[data-theme=dark] .btn-outline{background:var(--surface);color:var(--text);border-color:var(--border-2);box-shadow:var(--shadow-sm)}
+.btn-outline:hover,[data-theme=dark] .btn-outline:hover{background:var(--surface-2);border-color:color-mix(in srgb,var(--accent) 40%,var(--border-2));box-shadow:var(--shadow)}
+.btn-ghost{color:var(--text-2)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn-danger:hover,.btn-green:hover{box-shadow:var(--shadow)}
+.btn-pill{border-radius:999px}
+.link-btn{color:var(--accent)}
+
+/* ---------- 5. Cards, layout ---------- */
+.card,[data-theme=dark] .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm)}
+.modal-box{border-radius:16px}
+/* interactive cards lift on hover */
+.feature-card,.step-card,.action-card,.stat,.sa-tile[data-goto],.ov-link,.mon-card,.creator,.lp-mini-grid div,.value-grid>.card,.contact-grid>.card,.faq-list details,.report-item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background-color .25s}
+.action-card:hover,.stat:hover,.sa-tile[data-goto]:hover,.ov-link:hover,.mon-card:hover,.creator:hover,.lp-mini-grid div:hover,.value-grid>.card:hover,.contact-grid>.card:hover,.faq-list details:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb,var(--accent) 32%,var(--border))}
+.action-card.primary{background:var(--grad);color:var(--accent-ink)!important;border-color:transparent}
+.action-card.primary .feature-ic{background:color-mix(in srgb,var(--accent-ink) 14%,transparent);color:var(--accent-ink)}
+.action-card.primary small{color:color-mix(in srgb,var(--accent-ink) 78%,transparent)}
+.feature-ic,.list-ic,.meet-code-ic,.meet-av,.report-modal-ic,.admin-auth-ic,.badge-ic{background:var(--primary-50);color:var(--accent);border-radius:12px}
+.pill{border-radius:999px;background:var(--primary-50);color:var(--accent)}
+.pill.ended{background:var(--surface-2);color:var(--muted)}
+.client-badge{border-radius:999px;background:var(--surface-2);border-color:var(--border);color:var(--text-2)}
+.client-badge.is-app{background:var(--primary-50);border-color:var(--primary-100);color:var(--accent)}
+.list li{background:var(--surface-2);border-radius:12px}
+.skeleton{background:linear-gradient(90deg,var(--surface-2),var(--border),var(--surface-2));background-size:200% 100%}
+
+/* ---------- 6. Forms ---------- */
+label,legend{color:var(--text-2)}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=number],input:not([type]),textarea,select,.tab-picker select{background:var(--input-bg);border:1px solid var(--border-2);color:var(--text);border-radius:10px}
+input:hover,textarea:hover,select:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border-2))}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:var(--ring)}
+input::placeholder,textarea::placeholder,[data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:var(--subtle)}
+#roomCode{background:var(--surface-2);border:1px dashed var(--border-2);color:var(--text);border-radius:12px}
+.check input,.sa-switch input,.cx-cat-head input{accent-color:var(--accent)}
+.switch input:checked{background:var(--accent)}
+.privacy-line{background:var(--surface-2);border-radius:12px}
+.privacy-line .ic,.input-ic .eye:hover,.pw-field .eye:hover,.pw-field .eye.on{color:var(--accent)}
+.or::before,.or::after,.or-line::before,.or-line::after{background:var(--border)}
+.admin-login-error,[data-theme=dark] .admin-login-error{color:var(--red);background:var(--red-50)}
+.admin-login-error.ok,[data-theme=dark] .admin-login-error.ok{color:var(--green);background:var(--green-50)}
+.pw-rules li.ok,[data-theme=dark] .pw-rules li.ok{color:var(--green)}
+.admin-notset pre,[data-theme=dark] .admin-notset pre{background:var(--surface-2)}
+.step.completed:not(:last-child)::before{background:var(--primary-100)}
+.step.active .step-circle,.step-num{background:var(--grad);color:var(--accent-ink);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.step.completed .step-circle{background:var(--primary-50);color:var(--accent)}
+.otp-inputs .otp-input{border-radius:12px}
+
+/* ---------- 7. Status, LIVE, toasts, modals ---------- */
+.live-pill{border-radius:999px;background:var(--primary-50);color:var(--accent)}
+.status-dot{background:var(--subtle)}
+.status-dot.on{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.toast,[data-theme=dark] .toast{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;box-shadow:var(--shadow-lg)}
+.toast.success{border-left-color:var(--green)}.toast.error{border-left-color:var(--red)}.toast.warn{border-left-color:var(--amber)}
+.modal,.cx-prefs,.admin-scrim,.scrim,.moved-away{background:var(--scrim)}
+.badge{border-color:var(--surface)}
+.privacy-notice{background:var(--primary-50);border-color:var(--primary-100);border-radius:12px}
+.privacy-notice .ic{color:var(--accent)}
+
+/* ---------- 8. Footer ---------- */
+.site-footer{background:color-mix(in srgb,var(--surface) 70%,transparent);border-top:1px solid var(--border)}
+.site-footer h4{color:var(--text)}
+.site-footer ul a,.footer-admin{color:var(--muted)}
+.site-footer ul a:hover,.footer-admin:hover{color:var(--accent)}
+.site-footer-bottom{border-top-color:var(--border);color:var(--subtle)}
+
+/* ---------- 9. Home page ---------- */
+.lp-badge{border-radius:999px;border:1px solid var(--border-2);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.lp-badge b{border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.lp-hero h1{font-family:var(--font-serif);font-weight:400;font-size:clamp(2.75rem,6.2vw,4.875rem);line-height:1;letter-spacing:-.012em}
+.lp-hero h1 .grad{display:block;font-style:italic;color:var(--accent)}
+.lp-lead{color:var(--muted)}
+.lp-note .ic{color:var(--accent)}
+.lp-strip{border-color:var(--border);color:var(--muted)}
+.lp-strip .ic{color:var(--accent)}
+
+/* product picture: soft glow behind the window instead of a solid block */
+.lp-visual::before{inset:6% -3% -6% 8%;background:linear-gradient(135deg,color-mix(in srgb,var(--violet) 34%,transparent),color-mix(in srgb,var(--accent) 26%,transparent));border-radius:20px;filter:blur(2px)}
+.lp-visual::after{display:none}
+.mock-win{border-radius:16px;border:1px solid var(--border-2);background:var(--surface);box-shadow:var(--shadow-lg)}
+.mock-top{background:var(--surface-2);border-bottom-color:var(--border)}
+.mock-top i:nth-child(1){background:var(--accent)}.mock-top i:nth-child(2){background:var(--violet)}.mock-top i:nth-child(3){background:var(--border-2)}
+.mock-body{background:var(--surface)}
+.mock-tile{border-radius:12px;background:linear-gradient(160deg,#2C1742,#1A0F24)}
+.mock-tile.b{background:linear-gradient(160deg,#22142E,#3A2646)}
+.mock-tile.speaking{box-shadow:0 0 0 2px var(--accent),0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.mock-tile em{border-radius:999px;background:rgba(18,9,26,.55)}
+.mock-tile .client-badge{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--text);border-color:transparent;border-radius:999px}
+.mock-tile .client-badge.is-app{color:var(--accent)}
+.mic-dot{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.mock-share{border-radius:12px;background:var(--surface-2);border-color:var(--border);min-width:0}
+.mock-share b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock-bar{background:var(--border-2)}
+.mock-person{background:var(--surface-2);border-radius:10px}
+.mock-person i.b,#participants li.me .avatar{background:linear-gradient(135deg,var(--accent),var(--violet))}
+.mock-controls{border-top-color:var(--border)}
+.mock-controls i{background:var(--surface-2);border-color:var(--border)}
+.mock-float{border-radius:12px;background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-lg)}
+.mock-float .ic,.mock-float.f-b .ic{background:var(--primary-50);color:var(--accent);border-radius:8px}
+
+/* the home page photos: same <img> tags, softer frame */
+.mock-photo,.lp-photo-img{border-radius:inherit}
+.lp-photo{border-radius:16px;background:linear-gradient(135deg,#2C1742,var(--violet));box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.lp-photo-card{border-radius:12px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--text);backdrop-filter:blur(10px);box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.lp-photo-card small{color:var(--muted)}
+.lp-photo-card .ic{background:var(--primary-50);color:var(--accent);border-radius:8px}
+
+.feature-grid .feature-ic,.feature-grid .feature-ic.pink{background:var(--primary-50);color:var(--accent)}
+.feature-grid .feature-ic.sky,.feature-grid .feature-ic.green,.feature-grid .feature-ic.amber,[data-theme=dark] .feature-grid .feature-ic.sky{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
+.feature-card{border-top:1px solid var(--border-2)}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.step-card{border-left:1px solid var(--border-2)}
+.step-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.lp-checks .ic{background:var(--primary-50);color:var(--accent);border-radius:999px}
+.lp-mini-grid div{border-radius:14px;background:var(--surface);border-color:var(--border)}
+.lp-mini-grid .ic{background:var(--primary-50);color:var(--accent);border-radius:8px}
+.pdf-mock{border-radius:16px;background:var(--surface);border-color:var(--border);box-shadow:12px 12px 0 var(--primary-50),var(--shadow-lg)}
+.pdf-mock-head{border-radius:12px;background:var(--grad);color:var(--accent-ink)}
+.pdf-mock-head small{color:color-mix(in srgb,var(--accent-ink) 75%,transparent)}
+.pdf-mock-logo{border-radius:8px;background:var(--surface);color:var(--accent)}
+.pdf-mock-stats span{border-radius:10px;background:var(--surface-2)}
+.pdf-mock-stats b{color:var(--accent)}
+.pdf-mock-rows{border-color:var(--border)}
+.pdf-mock-rows div{border-top-color:var(--border)}
+.pdf-mock-rows div:nth-child(even){background:var(--surface-2)}
+.pdf-mock-rows b.g{color:var(--green)}.pdf-mock-rows b.r{color:var(--red)}
+.faq-list summary::after{color:var(--accent)}
+.cta-band{border-radius:16px;border:1px solid var(--border-2);color:var(--text);box-shadow:var(--shadow);background:radial-gradient(40rem 18rem at 100% 0,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--violet) 16%,var(--surface)),var(--surface))}
+.cta-band h2{color:var(--text)}
+.cta-band p{color:var(--muted)}
+.cta-band .btn-primary{background:var(--accent);color:var(--accent-ink)}
+.cta-band .btn-primary:hover{background:var(--primary-600)}
+.cta-band .btn-outline{background:var(--surface);color:var(--text);border-color:var(--border-2)}
+.cta-band .btn-outline:hover{background:var(--surface-2)}
+
+/* ---------- 10. Dashboard / create / join / desktop app card ---------- */
+.desktop-dl{border-radius:16px;background:var(--surface);border-color:var(--border)}
+.desktop-dl-icon{border-radius:14px}
+.desktop-dl .desktop-dl-download{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.desktop-dl .desktop-dl-download:hover{background:var(--primary-600)}
+.ext-gate{border-radius:12px}
+.steps code{background:var(--surface-2)}
+ol.steps li::marker{color:var(--accent)}
+.dash-report a{color:var(--accent);background:var(--primary-50)}
+.report-thumb{background:var(--grad)}
+.report-item{border-radius:12px;border-color:var(--border);background:var(--surface)}
+.report-card h3 .report-pill{background:var(--primary-50);color:var(--accent)}
+
+/* ---------- 11. Meeting room ---------- */
+.meet-code{border-radius:14px;background:var(--surface);border-color:var(--border)}
+#meetCode{color:var(--text)}
+.tile,.tile.alt,[data-theme=dark] .tile{border-radius:16px;border:1px solid var(--border);background:linear-gradient(160deg,#1E1029,#0E0714);box-shadow:var(--shadow)}
+.tile video{border-radius:16px;background:#0E0714}
+.tile figcaption{border-radius:999px;background:rgba(18,9,26,.72);color:#F6EEF7}
+/* toolbar */
+.controls{border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);box-shadow:var(--shadow-lg)}
+.ctrl,[data-theme=dark] .ctrl{background:var(--surface-2);color:var(--text-2);border-color:transparent;transition:transform .2s ease,background-color .2s,color .2s,box-shadow .2s}
+.ctrl:hover{background:var(--border);color:var(--text);transform:translateY(-2px)}
+.ctrl[aria-pressed=true],[data-theme=dark] .ctrl[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+.ctrl.danger,[data-theme=dark] .ctrl.danger{background:var(--red);color:#fff}
+.ctrl.is-rec{background:var(--red);border-color:var(--red);color:#fff}
+.side .card{border-radius:16px}
+#participants li{background:var(--surface-2)}
+.access{border-color:var(--accent);box-shadow:0 0 0 4px var(--primary-50),var(--shadow)}
+#accessCard{border-color:var(--accent);border-top-color:var(--accent)}
+.access-attention{box-shadow:0 0 0 3px var(--accent),0 10px 30px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* chat */
+.chat-panel{border-radius:16px}
+.chat-messages{background:var(--surface-2)}
+.chat-message{background:var(--surface);border-color:var(--border)}
+.chat-message.mine{background:var(--accent);color:var(--accent-ink)}
+.chat-message.report-chat{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+/* Chrome / Desktop Access viewers */
+.remote-browser-card,[data-theme=dark] .remote-browser-card{background:var(--surface);border-color:var(--border);border-radius:16px}
+.remote-browser-card.fullscreen{background:var(--bg)}
+.remote-browser-head .avatar.sm{background:var(--primary-50);color:var(--accent)}
+.remote-browser-viewport{background:#08040C;border-color:var(--border)}
+.remote-browser-viewport canvas:focus,.remote-browser-viewport video:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.rb-net{background:var(--surface);border-color:var(--border)}
+.seg{background:var(--surface-2);border-color:var(--border)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.rb-tab{background:var(--surface-2);color:var(--muted)}
+.rb-tab.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rb-cursor-dot{background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 90%,transparent)}
+.rb-click-ripple{background:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 16px var(--accent)}
+#remoteDesktopCard [data-action="rd-audio"][aria-pressed="true"],#remoteDesktopCard [data-action="rd-pointer"][aria-pressed="true"]{border-color:var(--accent);background:var(--primary-50)}
+.rd-text-form input{background:var(--input-bg);border-color:var(--border-2)}
+/* the owner's "someone is controlling" bar stays red on purpose: it is a safety warning */
+
+/* ---------- 12. Admin panel ---------- */
+.admin-badge{border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.admin-me{border-radius:999px;background:var(--surface-2);border-color:var(--border)}
+.admin-nav{border-radius:16px;background:var(--surface);border-color:var(--border)}
+.admin-nav button{border-radius:10px;color:var(--text-2);transition:background-color .2s,color .2s,box-shadow .2s}
+.admin-nav button:hover{background:var(--surface-2);color:var(--text)}
+.admin-nav button[aria-current=page]{background:var(--primary-50);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.admin-nav button[aria-current=page] .ic{color:var(--accent)}
+.admin-filters{border-radius:999px;background:var(--surface-2);border-color:var(--border)}
+.admin-filters button{border-radius:999px}
+.admin-filters button[aria-pressed=true]{background:var(--surface);color:var(--accent)}
+.admin-table-card{border-radius:16px}
+.admin-table th{background:var(--surface-2);color:var(--muted);border-bottom-color:var(--border)}
+.admin-table td{border-bottom-color:var(--border)}
+.admin-table tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 70%,var(--surface))}
+.admin-table tbody tr.selected td{background:var(--primary-50)}
+.admin-kv div,.sa-acct>div,.sa-mini>div{background:var(--surface-2);border-radius:12px}
+.admin-panel{background:var(--surface);border-left-color:var(--border)}
+.sa-tile{border-top-color:var(--accent);border-radius:16px}
+.sa-switch{border-radius:12px}
+.conn{border-radius:12px}
+.mon-card{border-radius:14px;background:var(--surface);border-color:var(--border)}
+.mon-view{border-radius:14px;background:var(--surface-2);border-color:var(--border)}
+.mon-tile{border-radius:12px;background:#140A1D}
+.mon-tile.is-off .mon-tile-off{background:#0D0614;color:#C9B8D1}
+.mon-tile figcaption{border-radius:999px;background:rgba(18,9,26,.72)}
+.mon-three .mon-tile[data-slot="sys"] video{background:#08040C}
+.mon-src-label{background:#3A2646}
+.mon-src-label.is-chrome{background:var(--violet);color:var(--accent-ink)}
+.mon-src-label.is-desk{background:var(--accent);color:var(--accent-ink)}
+.mon-src-label.is-none{background:rgba(58,38,70,.85)}
+.src-tag{background:var(--surface-2);color:var(--text-2)}
+.src-tag.is-desk{background:var(--primary-50);color:var(--accent)}
+.mon-pager select{border-color:var(--border-2)}
+.mstate{border-radius:8px}
+.log-act{border-radius:999px}
+.log-act.a-admin,.log-act.a-session,.log-act.a-retention{background:var(--primary-50);color:var(--accent)}
+.sys-ok{border-radius:999px}
+.loc-tag{border-radius:999px;background:var(--surface-2)}
+
+/* ---------- 13. Cookie consent ---------- */
+.cx-consent{border-radius:16px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-top:3px solid var(--accent);box-shadow:var(--shadow-lg)}
+.cx-prefs-box{border-radius:16px;background:var(--surface);border-color:var(--border)}
+.cx-cat{border-radius:12px;border-color:var(--border)}
+.cx-cat summary{color:var(--accent)}
+.cx-cat-head em{border-radius:999px}
+
+/* =====================================================================================================================
+   14. Motion — every class is prefixed "ux-". All of it is switched off for prefers-reduced-motion.
+   ===================================================================================================================== */
+@keyframes ux-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ux-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ux-livedot{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes ux-shine{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes ux-cursor{0%{left:14%;top:30%}22%{left:62%;top:44%}26%{left:62%;top:44%}48%{left:40%;top:78%}52%{left:40%;top:78%}74%{left:80%;top:64%}78%{left:80%;top:64%}100%{left:14%;top:30%}}
+@keyframes ux-click{0%,20%{transform:scale(1)}23%{transform:scale(.8)}26%,100%{transform:scale(1)}}
+@keyframes ux-toast{0%,4%{opacity:0;transform:translateY(10px) scale(.98)}10%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes ux-toast-in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* the dots themselves are drawn even without motion */
+.ux-livedot,.live-pill::before{background:var(--accent)}
+span.ux-livedot,i.ux-livedot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.ux-cursor{position:relative;overflow:hidden}
+.ux-cursor::after{content:"";position:absolute;left:62%;top:44%;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;z-index:2}
+.mock-win .mock-tile.ux-shine::after{content:"";display:block;position:absolute;inset:0 auto 0 0;width:40%;height:100%;left:0;top:0;aspect-ratio:auto;border-radius:0;box-shadow:none;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-120%) skewX(-18deg)}
+
+@media (prefers-reduced-motion:no-preference){
+  .ux-rise{animation:ux-rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .ux-d1{animation-delay:.08s}.ux-d2{animation-delay:.16s}.ux-d3{animation-delay:.24s}.ux-d4{animation-delay:.32s}.ux-d5{animation-delay:.42s}
+  /* the old fade-up class uses the same motion */
+  .fade-up{animation:ux-rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .fade-up.d1{animation-delay:.12s}.fade-up.d2{animation-delay:.24s}.fade-up.d3{animation-delay:.36s}
+  .lp-copy.fade-up{animation:none}  /* its children rise one by one instead */
+
+  .ux-float{animation:ux-float 6s ease-in-out infinite}
+  .ux-float.ux-float-slow{animation-duration:8s;animation-delay:-2s}
+
+  .ux-livedot,.live-pill::before,.status-dot.on,.mic-dot{animation:ux-livedot 1.8s ease-out infinite}
+  .mock-win .mock-tile.ux-shine::after{animation:ux-shine 5.5s ease-in-out infinite}
+  .mock-win .mock-tile.ux-shine+.mock-tile.ux-shine::after{animation-delay:1.2s}
+  .ux-cursor::after{animation:ux-cursor 9s ease-in-out infinite,ux-click 9s ease-in-out infinite}
+  .ux-toast{animation:ux-toast 7s ease-in-out 1.5s infinite both}
+  .toast,.cx-consent{animation:ux-toast-in .35s cubic-bezier(.2,.7,.2,1)}
+
+  /* sections rise as they scroll into view (js/ux.js adds these classes; without JS nothing is hidden) */
+  .ux-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .ux-reveal.ux-in{opacity:1;transform:none}
+
+  /* app pages: the page content rises once on load */
+  main>.page-head,main>.dash-head,main>.dash-actions,main>.grid-3,main>.dash-grid,main>.meet-head,main>.center-view>.card,main.center-view>.card,main.admin-auth>.card,main>.about-hero,main.admin-console>.admin-nav,main.admin-console>.admin-views{animation:ux-rise .6s cubic-bezier(.2,.7,.2,1) backwards}
+  main>.dash-actions,main>.grid-3,main.admin-console>.admin-views{animation-delay:.08s}
+  main>.dash-grid{animation-delay:.16s}
+}
+@media (prefers-reduced-motion:reduce){
+  .ux-rise,.ux-float,.ux-livedot,.ux-toast,.fade-up,.toast,.cx-consent,.live-pill::before,.status-dot.on,.mic-dot{animation:none!important}
+  .ux-cursor::after,.mock-win .mock-tile.ux-shine::after{animation:none!important}
+  .ux-toast{opacity:1}
+  .btn:hover,.ctrl:hover,.action-card:hover,.stat:hover,.feature-card:hover,.step-card:hover,.mon-card:hover,.lp-mini-grid div:hover,.faq-list details:hover,#themeToggle:hover{transform:none}
+}

@@ -1,0 +1,16 @@
+CloudDesk Browser Control - quick install (Google Chrome, Windows or Mac)
+
+1. Extract this ZIP to a permanent folder (for example Documents\CloudDesk-Extension).
+   The folder you pick later MUST directly contain manifest.json.
+   Do not delete the folder afterwards: Chrome keeps using it.
+2. Open  chrome://extensions  in Chrome.
+3. Turn ON "Developer mode" (top right).
+4. Click "Load unpacked" and select that folder.
+5. Make sure "CloudDesk Browser Control" is switched ON.
+6. Open the CloudDesk dashboard. The card turns green ("Installed - ready") by itself
+   within a few seconds. If it does not, press "Check Extension".
+
+Updating: download the newest ZIP, extract it OVER the old folder (replace files), then
+click the round reload arrow of the extension in chrome://extensions.
+
+Works on: http://localhost:<any port>, http://127.0.0.1:<any port>, https://*.devtunnels.ms

@@ -1,0 +1,1 @@
+DO NOT LOAD THIS FOLDER IN CHROME. It is the OLD extension (1.1.0) kept only so the automated test can prove the site rejects it. Load the 'extension' folder in the project root instead.

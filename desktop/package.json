@@ -1,0 +1,102 @@
+{
+  "name": "clouddesk-desktop",
+  "productName": "CloudDesk",
+  "version": "2.2.0",
+  "description": "CloudDesk meetings with Chrome Access and full Desktop Access",
+  "author": "CloudDesk",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "koffi": "2.16.0"
+  },
+  "devDependencies": {
+    "electron": "37.2.0",
+    "electron-builder": "26.0.18"
+  },
+  "build": {
+    "appId": "com.clouddesk.desktop",
+    "productName": "CloudDesk",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "build/icon.png",
+      "config.json",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/koffi/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "CloudDesk",
+      "signtoolOptions": {
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com"
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "CloudDesk",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false,
+      "artifactName": "CloudDesk-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "CloudDesk-${version}-${arch}.${ext}",
+      "extendInfo": {
+        "NSCameraUsageDescription": "CloudDesk uses the camera for video in meetings.",
+        "NSMicrophoneUsageDescription": "CloudDesk uses the microphone for sound in meetings.",
+        "NSScreenCaptureUsageDescription": "CloudDesk shares your screen when you allow Desktop Access or screen sharing."
+      }
+    },
+    "protocols": [
+      {
+        "name": "CloudDesk",
+        "schemes": [
+          "clouddesk"
+        ]
+      }
+    ]
+  }
+}

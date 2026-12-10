@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – CloudDesk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="stylesheet" href="css/styles.css?v=2.4.1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/theme.css?v=2.4.1">
+<script src="js/ux.js?v=2.4.1" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'dark'}catch(e){}</script>
+</head>
+<body data-auth="required">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+<symbol id="i-person" viewBox="0 0 100 100"><path d="M8 100c0-26 19-38 42-38s42 12 42 38z" fill="var(--shirt)"/><rect x="43" y="52" width="14" height="16" fill="var(--skin)"/><circle cx="50" cy="40" r="19" fill="var(--skin)"/><path d="M30 40c-2-18 9-27 21-27s23 9 19 27c-3-9-9-14-20-14s-16 5-20 14z" fill="var(--hair)"/></symbol>
+<symbol id="i-plant" viewBox="0 0 120 160"><path d="M60 160V60" stroke="#10B981" stroke-width="3" fill="none"/><ellipse cx="60" cy="40" rx="14" ry="34" fill="#10B981"/><ellipse cx="34" cy="78" rx="12" ry="30" transform="rotate(-35 34 78)" fill="#34D399"/><ellipse cx="88" cy="74" rx="12" ry="30" transform="rotate(35 88 74)" fill="#8B5CF6"/><ellipse cx="38" cy="116" rx="10" ry="26" transform="rotate(-50 38 116)" fill="#10B981"/><ellipse cx="84" cy="112" rx="10" ry="26" transform="rotate(50 84 112)" fill="#A78BFA"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"/></symbol><symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M21.2 8H12M3.9 6.1 8.5 14M10.9 21.9 15.5 14"/></symbol><symbol id="i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.6 4.3 21 3v8.5h-9.4zM3 12.6h7.5v7.1L3 18.6zM11.6 12.6H21V21l-9.4-1.3z"/></symbol>
+</defs></svg>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span><span class="brand-name">CloudDesk</span></a>
+  <nav class="top-links" id="topLinks" aria-label="Main">
+    <a href="index.html">Home</a><a href="dashboard.html" data-auth-only hidden>Dashboard</a><a href="desktop-app.html">Download</a><a href="about.html" data-auth-only hidden>About</a><a href="contact.html" data-auth-only hidden>Contact</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
+    <div id="guestActions" class="row"><a class="btn btn-ghost btn-sm" href="login.html">Log in</a><a class="btn btn-primary btn-sm" href="signup.html">Get started</a></div>
+    <div id="userMenu" class="dropdown" hidden>
+      <button class="avatar-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="User menu"><span class="avatar">CD</span></button>
+      <div class="dropdown-menu" id="userMenuList" role="menu" hidden>
+        <div class="dropdown-head"><b data-user-full-name>Signed in</b><small>CloudDesk account</small></div>
+        <a role="menuitem" href="dashboard.html"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a><a role="menuitem" href="create.html"><svg class="ic"><use href="#i-plus"/></svg>Create meeting</a><a role="menuitem" href="join.html"><svg class="ic"><use href="#i-login"/></svg>Join meeting</a>
+        <hr>
+        <button role="menuitem" data-action="logout"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
+      </div>
+    </div>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main>
+<div class="dash-head fade-up">
+  <div><h1>Welcome back, <span data-user-name>there</span></h1><p>Start a meeting, join one with a code, or pick up where you left off.</p></div>
+  <div class="row wrap"><a class="btn btn-outline" href="desktop-app.html"><svg class="ic"><use href="#i-download"/></svg> Desktop app</a></div>
+</div>
+<div class="dash-actions fade-up d1">
+  <a class="action-card primary" href="create.html" id="dashCreate"><span class="feature-ic"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>Create meeting</b><small>Start a new meeting and share its code</small></div><svg class="ic go"><use href="#i-arrow"/></svg></a>
+  <a class="action-card" href="join.html" id="dashJoin"><span class="feature-ic green"><svg class="ic"><use href="#i-login"/></svg></span><div><b>Join meeting</b><small>Enter the 6-character code you received</small></div><svg class="ic go"><use href="#i-arrow"/></svg></a>
+</div>
+<div class="grid-3 fade-up d2">
+  <article class="card stat"><span class="feature-ic"><svg class="ic"><use href="#i-cal"/></svg></span><div><span class="muted">Total meetings</span><strong id="totalMeetings">0</strong></div></article>
+  <article class="card stat"><span class="feature-ic sky"><svg class="ic"><use href="#i-clock"/></svg></span><div><span class="muted">Hours in meetings</span><strong id="hoursShared">0h</strong></div></article>
+  <article class="card stat"><span class="feature-ic green"><svg class="ic"><use href="#i-activity"/></svg></span><div><span class="muted">Active sessions</span><strong id="activeCount">0</strong></div></article>
+</div>
+<div class="dash-grid fade-up d3">
+  <article class="card"><div class="card-head"><h3>Recent meetings</h3><a href="create.html">New meeting</a></div><ul class="list" id="recentRooms"><li class="empty">Loading…</li></ul></article>
+  <article class="card"><div class="card-head"><h3>Active sessions</h3></div><ul class="list" id="activeSessions"><li class="empty">Loading…</li></ul><h3 class="mt">Activity</h3><ul class="list" id="activityList"><li class="empty">Loading…</li></ul></article>
+</div>
+<!-- Desktop App: its own section, under the meetings overview and ABOVE the Chrome extension section (2.2.0 layout).
+     The only Desktop launch button on the dashboard. Hidden inside the desktop app itself (css: html.in-desktop-app). -->
+<section class="desktop-dl" data-desktop-download id="desktopSection" aria-labelledby="desktopSectionTitle">
+  <img class="desktop-dl-icon" src="img/desktop-app-icon.png" alt="CloudDesk desktop app">
+  <div class="desktop-dl-text">
+    <h3 id="desktopSectionTitle">CloudDesk Desktop App for Windows</h3>
+    <p>For <b>Desktop Access</b>: the person whose computer is shared opens the meeting in this app. One download, then a CloudDesk icon on the desktop. No Node.js, no agent.</p>
+    <small>Windows 10 / 11 · 64-bit · about 90 MB</small>
+  </div>
+  <!-- Two separate buttons: Download = the installer file from this server; Open = the app already installed. -->
+  <div class="desktop-dl-actions">
+    <a class="btn btn-pill desktop-dl-download" href="downloads/desktop/windows" download="CloudDesk-Setup.exe" id="desktopDownloadBtn" hidden>⬇ Download for Windows</a>
+    <button class="btn btn-primary btn-pill" type="button" data-action="launch-desktop" id="desktopLaunchBtn" title="Opens the installed CloudDesk app (or brings it to the front), signed in as you">🖥 Open Desktop App</button>
+    <a class="btn btn-outline btn-pill desktop-dl-ghost" href="desktop-app.html">How to install</a>
+  </div>
+  <p class="desktop-dl-note" id="desktopInstallerInfo" hidden></p>
+  <p class="desktop-dl-note desktop-dl-warn" id="desktopNotBuilt" hidden>The Windows installer is not available on this server yet. Ask the site owner to build it.</p>
+  <p class="desktop-dl-note desktop-launch-msg" id="desktopLaunchMsg" role="status" hidden></p>
+</section>
+<article class="card ext-status" data-ext-status data-state="checking">
+  <div class="ext-status-row">
+    <div>
+      <h3>Browser control extension</h3>
+      <p class="muted small">Meetings with browser control need the CloudDesk Browser Control extension in Google Chrome. After you accept a Chrome Access request, the other participant can control the tabs of your meeting's Chrome window. It never controls other apps, Windows or your desktop.</p>
+    </div>
+    <span class="pill ext-pill" data-ext-pill>Checking…</span>
+  </div>
+  <p class="small ext-message" data-ext-message>Looking for the extension on this computer…</p>
+  <div class="row wrap">
+    <a class="btn btn-primary btn-sm" href="extension-install.html" id="extInstallLink">Install Chrome Extension</a>
+    <a class="btn btn-outline btn-sm" href="downloads/clouddesk-browser-control.zip" download id="extDownloadLink">Download extension (ZIP)</a>
+    <button class="btn btn-outline btn-sm" type="button" data-ext-check>Check Extension</button>
+  </div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li></ul></div>
+    <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
+</footer>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3><p class="muted" id="modalText"></p>
+    <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
+  </div>
+</div>
+<script src="js/extension.js?v=2.4.1"></script>
+<script src="js/consent.js?v=2.4.1"></script>
+<script src="js/app.js?v=2.4.1"></script>
+<script>
+// Show the Windows download only when the installer really exists on this server.
+// The file name, size and SHA-256 come from the server (/api/desktop/available), which reads desktop/dist.
+fetch("/api/desktop/available").then(r=>r.json()).then(a=>{
+  const ok=!!a.windows;
+  const b=document.getElementById("desktopDownloadBtn");
+  if(b){ b.hidden=!ok; }
+  const n=document.getElementById("desktopNotBuilt"); if(n) n.hidden=ok;
+  const info=document.getElementById("desktopInstallerInfo");
+  if(info&&ok){
+    const mb=a.size?(a.size/1048576).toFixed(1)+" MB":"";
+    info.textContent=["Windows 10 and 11", mb].filter(Boolean).join(" · ")+(a.sha256?" · SHA-256 "+String(a.sha256).slice(0,16)+"…":"");
+    if(a.sha256) info.title="SHA-256 "+a.sha256;
+    info.hidden=false;
+  }
+}).catch(()=>{
+  const n=document.getElementById("desktopNotBuilt");
+  if(n){ n.textContent="Could not check the Windows installer on this server right now. Reload the page to try again."; n.hidden=false; }
+});
+
+// "Open Desktop App": starts the installed CloudDesk app (or brings it to the front) through its clouddesk:// link,
+// signed in as the same account with a one-time code (valid 2 minutes, usable once). If the code cannot be made, the
+// app is only started / brought to the front. Inside the app this whole section is hidden.
+(() => {
+  const btn = document.getElementById("desktopLaunchBtn"), msg = document.getElementById("desktopLaunchMsg");
+  if (!btn || !msg || window.CloudDeskDesktop) return;
+  const say = html => { msg.hidden = !html; msg.innerHTML = html || ""; };
+  let busy = false;
+  btn.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    say("Opening the CloudDesk app…");
+    let link = "clouddesk://open";
+    try {
+      const r = await fetch(API_URL + "/api/auth/handoff", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (authStore.get("clouddesk-token") || "") }, body: JSON.stringify({ remember: authStore.remembered() }) });
+      const b = await r.json().catch(() => ({}));
+      if (r.ok && b.code) link = "clouddesk://open?url=" + encodeURIComponent(location.origin + "/dashboard.html?handoff=" + encodeURIComponent(b.code));
+    } catch {}
+    let left = false;
+    const away = () => { left = true; };
+    window.addEventListener("blur", away, { once: true });
+    document.addEventListener("visibilitychange", away, { once: true });
+    (window.CloudDeskLaunchApp || (u => { location.href = u; }))(link);
+    setTimeout(() => {
+      window.removeEventListener("blur", away); document.removeEventListener("visibilitychange", away);
+      busy = false; btn.disabled = false;
+      say(left ? "The CloudDesk app was asked to open — continue there."
+        : 'If Chrome asks, choose <b>Open CloudDesk</b>. Nothing opened? The CloudDesk app is probably not installed on this computer: <a href="desktop-app.html">install it</a>, open it once, then press <b>Open Desktop App</b> again.');
+    }, 3500);
+  });
+})();
+</script>
+</body>
+</html>

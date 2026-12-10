@@ -1,0 +1,31 @@
+CloudDesk Browser Control 1.9.0 - quick install (Google Chrome, Windows or Mac)
+
+Download this ZIP from YOUR CloudDesk server (Dashboard > Install Chrome Extension). It contains server-key.js,
+the public key of that server: the extension only accepts approvals signed by it.
+
+1. Extract this ZIP to a permanent folder (for example Documents\CloudDesk-Extension).
+   The folder you pick later MUST directly contain manifest.json.
+   Do not delete the folder afterwards: Chrome keeps using it.
+2. Open  chrome://extensions  in Chrome.
+3. Turn ON "Developer mode" (top right).
+4. Click "Load unpacked" and select that folder.
+5. Make sure "CloudDesk Browser Control" is switched ON and shows Version 1.9.0.
+   Click "Details" and check "Site access" = "On all sites" (the default). "On click" blocks CloudDesk.
+6. Open the CloudDesk dashboard. The card turns green ("Installed - ready") by itself
+   within a few seconds. If it does not, press "Check Extension".
+
+Updating: Chrome never updates an unpacked extension by itself. In chrome://extensions REMOVE every
+"CloudDesk Browser Control" card first, then Load unpacked again from THIS folder (Version 1.9.0).
+
+Works on: http://localhost:<any port>, http://127.0.0.1:<any port>, https://*.devtunnels.ms
+
+What Chrome Access shares after you press Accept: the tabs of the Chrome window that holds your CloudDesk meeting
+tab (not CloudDesk itself, not Chrome pages such as Settings or New Tab, not other windows, not incognito).
+The person you approved sees those tabs and can click, type, scroll, navigate, open and switch tabs there.
+Sites you are logged in to in those tabs are visible to them - close or move private tabs first.
+Chrome shows "started debugging this browser" the whole time; Cancel on that bar ends access. The toolbar
+icon shows LIVE; its menu has "Take back control" and "Stop Chrome Access".
+
+New in 1.9.0 - Network route ("Owner's IP" / "My IP"): during Chrome Access the person in control can choose that the
+pages of the shared tab are loaded through THEIR internet connection, so websites see their IP address. The extension
+must be 1.9.0 on BOTH computers for that. While you take back control, your own connection is used.

@@ -1,0 +1,9 @@
+.env
+*.env
+backend/.env
+backend/data/
+*.pem
+jwt-secret.txt
+node_modules/
+desktop/node_modules/
+tests/node_modules/

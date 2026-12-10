@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CloudDesk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'">
+<link rel="stylesheet" href="style.css">
+<style>html,body{overflow:hidden;background:#111729;color:#E8EBF4}body{display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;height:46px;-webkit-app-region:drag;user-select:none;font-size:13px;border-radius:12px}
+.live{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;flex:none}
+#d{width:7px;height:7px;border-radius:50%;background:#fff;flex:none;animation:p 1.4s infinite}@keyframes p{50%{opacity:.35}}
+#m{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}button{-webkit-app-region:no-drag;padding:.3rem .75rem;font-size:12.5px;border-radius:8px}
+button.ghost{background:#1F2842;color:#E8EBF4;border-color:#2E3A5A}button.ghost:hover{background:#28324F}</style></head>
+<body><span class="live"><span id="d"></span>LIVE</span><span id="m">Someone is controlling your desktop</span><button class="ghost" id="p">Pause</button><button class="danger" id="s">Stop</button>
+<script>
+ui.onOverlay(st=>{ m.textContent=(st.paused?"Paused: ":"")+(st.name||"Someone")+(st.paused?" can only watch":" is controlling your desktop"); p.textContent=st.paused?"Resume":"Pause"; d.parentNode.style.background=st.paused?"#D97706":"#DC2626"; d.parentNode.lastChild.textContent=st.paused?"PAUSED":"LIVE"; });
+p.onclick=()=>ui.call("ui:overlay-pause"); s.onclick=()=>ui.call("ui:overlay-stop");
+</script></body></html>
