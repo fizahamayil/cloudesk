@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, "..");
 const PORT = Number(process.env.UI_TEST_PORT) || 3011;
 const LABEL = process.argv[2] || "current";
 const ONLY = process.argv[3] ? process.argv[3].split(",") : null;
-const OUT = path.join(ROOT, "screenshots", LABEL);
+const OUT = process.env.SHOT_DIR ? path.join(process.env.SHOT_DIR, LABEL) : path.join(ROOT, "screenshots", LABEL);   // SHOT_DIR: keep review shots outside the repo
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".json": "application/json" };
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith(".html") && (!ONLY || ONLY.includes(f.replace(".html", "")))).sort();
 

@@ -86,7 +86,8 @@ const geometry = page => page.evaluate(() => {
 
 (async () => {
   const file = installer();
-  check("installer present in desktop/dist with the name the server looks for", file === "CloudDesk-Setup-2.2.0.exe", file || "none");
+  const expected = "CloudDesk-Setup-" + require("../desktop/package.json").version + ".exe";   // the current desktop version (2.5.0)
+  check("installer present in desktop/dist with the name the server looks for", file === expected, (file || "none") + " expected " + expected);
   if (!file) { console.log("\nThe installer file is missing: put CloudDesk-Setup-2.2.0.exe in desktop/dist"); process.exit(1); }
   const src = path.join(DIST, file), srcSha = sha(src), srcSize = fs.statSync(src).size;
   const srv = await server();

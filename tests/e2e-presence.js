@@ -52,7 +52,7 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   check("desktop app: a heartbeat makes the user online", !!appConn && user(OWNER).online === true, JSON.stringify(appConn && { client: appConn.client, page: appConn.page }));
   check("desktop app is detected as the desktop app (not a browser)", appConn && appConn.client === "desktop-app" && user(OWNER).lastClient === "desktop-app");
   check("desktop app sends this computer's MAC address (adapter used for the internet)", appConn && !!expect.mac && appConn.mac === expect.mac, appConn && `${appConn.mac} / expected ${expect.mac} (${expect.adapter})`);
-  check("desktop app sends the computer name, local IP and app version", appConn && appConn.computerName === os.hostname().slice(0, 64) && appConn.localIp === expect.localIp && appConn.appVersion === "2.2.0", appConn && JSON.stringify({ n: appConn.computerName, ip: appConn.localIp, v: appConn.appVersion }));
+  check("desktop app sends the computer name, local IP and app version", appConn && appConn.computerName === os.hostname().slice(0, 64) && appConn.localIp === expect.localIp && appConn.appVersion === require("../desktop/package.json").version, appConn && JSON.stringify({ n: appConn.computerName, ip: appConn.localIp, v: appConn.appVersion }));
   check("the page is stored with the connection", appConn && appConn.page === "dashboard.html", appConn && appConn.page);
 
   // meeting in the app

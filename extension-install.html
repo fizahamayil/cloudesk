@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install Chrome Extension – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
-<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,7 @@
       <li>In Chrome, open <code>chrome://extensions</code> in the address bar.</li>
       <li>Turn on <b>Developer mode</b> (top right).</li>
       <li>Click <b>Load unpacked</b> and select the extracted folder, the one that contains <code>manifest.json</code>.</li>
-      <li>Make sure <b>CloudDesk Browser Control</b> is on in the list and shows version 1.9.0 (remove any older CloudDesk card first). Pin it to the toolbar if you want quick access.</li>
+      <li>Make sure <b>CloudDesk Browser Control</b> is on in the list and shows version 1.9.1 (remove any older CloudDesk card first). Pin it to the toolbar if you want quick access.</li>
       <li>Click <b>Details</b> on the card and check that <b>Site access</b> is <b>On all sites</b> (the default). With “On click”, CloudDesk shows <b>Blocked on this site</b>.</li>
       <li>Come back to this page. The status turns to <b>Installed · ready</b> by itself within a few seconds. If it does not, press <b>Check Extension</b>.</li>
     </ol>
@@ -93,7 +93,7 @@
   <ul class="list">
     <li><div class="grow"><b>Not installed</b><small>Follow the steps above. If you installed it while this page was open, reload the page.</small></div></li>
     <li><div class="grow"><b>Blocked on this site</b><small>The extension is installed but Chrome does not let it run on this address. Open <code>chrome://extensions</code>, click <b>Details</b> on CloudDesk Browser Control and set <b>Site access</b> to <b>On all sites</b>. The page continues by itself.</small></div></li>
-    <li><div class="grow"><b>Wrong address</b><small>Open CloudDesk at <code>http://localhost:3000</code> (or your <code>https://…devtunnels.ms</code> address). Other addresses need the extension to be rebuilt for them (see README).</small></div></li>
+    <li><div class="grow"><b>Wrong address</b><small>Open CloudDesk at <code>https://clouddesksite.com</code> (or <code>http://localhost:3000</code> on the server computer). Other addresses need the extension to be rebuilt for them (see README).</small></div></li>
     <li><div class="grow"><b>Not connected</b><small>Open <code>chrome://extensions</code>, make sure the extension is on, then reload this page.</small></div></li>
     <li><div class="grow"><b>Update required / update available</b><small>Download the newest ZIP, extract it over the old folder, and press the reload icon for the extension in <code>chrome://extensions</code>.</small></div></li>
     <li><div class="grow"><b>Download again</b><small>The extension came from another CloudDesk server, or this server's security key changed. Download it again from this server, extract it over the old folder and press the reload icon in <code>chrome://extensions</code>.</small></div></li>

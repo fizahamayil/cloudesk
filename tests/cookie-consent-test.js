@@ -75,6 +75,7 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
 
   // ---------- 2. reject optional ----------
   await a.page.click('#cxConsent [data-cx="reject"]');
+  await a.page.waitForSelector("#cxConsent", { state: "hidden", timeout: 5000 }).catch(() => {});   // the banner closes after the server saved the choice
   const rj = await record(a.page), ck = await consentCookie(a.ctx);
   check("2 Reject Optional Cookies: banner closes, only necessary allowed", !(await bannerShown(a.page)) && rj && rj.necessary && !rj.functional && !rj.analytics && !rj.marketing);
   check("2 the server set the consent cookie: HttpOnly, SameSite=Strict, ~180 days", !!ck && ck.httpOnly === true && ck.sameSite === "Strict" && ck.expires * 1000 > Date.now() + 170 * 86400000, JSON.stringify(ck));
@@ -115,6 +116,7 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
   await b2.page.goto(BASE + "/index.html");
   await waitFor(() => bannerShown(b2.page));
   await b2.page.click('#cxConsent [data-cx="accept"]');
+  await b2.page.waitForSelector("#cxConsent", { state: "hidden", timeout: 5000 }).catch(() => {});   // the banner closes after the server saved the choice
   const ac = await record(b2.page);
   check("5 Accept All: every optional category on", ac.functional && ac.analytics && ac.marketing && !(await bannerShown(b2.page)));
   check("5 after consent the (only) gate for optional scripts opens", (await b2.page.evaluate(() => CloudXConsent.allows("analytics"))) === true);

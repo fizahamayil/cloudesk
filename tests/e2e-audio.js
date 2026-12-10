@@ -43,15 +43,17 @@ const recorder = () => { if (location.origin !== "http://localhost:3000") return
 
 async function open(kind, label, userId, name) {
   if (kind === "web") {
-    const ctx = await chromium.launchPersistentContext(path.join(TMP, label), { headless: false, executablePath: CHROME, viewport: { width: 1280, height: 860 },
+    const ctx = await chromium.launchPersistentContext(path.join(TMP, label.replace(/[^\w-]/g, "_")), { headless: false, executablePath: CHROME, viewport: { width: 1280, height: 860 },
       args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
     await ctx.addInitScript(([t, n]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", n); } }, [token(userId), name]);
+    await ctx.addInitScript(require("./consent-accepted"));   // 2.5.0: the cookie banner was answered before (it can cover the meeting controls)
     await ctx.addInitScript(recorder);
     const page = await ctx.newPage();
     return { page, close: () => ctx.close() };
   }
   const app = await _electron.launch({ executablePath: ELECTRON, args: ["--no-sandbox", APP],
-    env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, label), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_TEST_FAKE_MEDIA: "1", CLOUDDESK_INPUT_LOG: path.join(TMP, label + ".log") } });
+    env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, label.replace(/[^\w-]/g, "_")), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_TEST_FAKE_MEDIA: "1", CLOUDDESK_INPUT_LOG: path.join(TMP, label.replace(/[^\w-]/g, "_") + ".log") } });
+  await app.context().addInitScript(require("./consent-accepted"));
   await app.context().addInitScript(recorder);
   const page = await app.firstWindow();
   await page.waitForLoadState("load");

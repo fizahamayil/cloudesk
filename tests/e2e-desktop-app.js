@@ -124,6 +124,7 @@ const micState = page => page.evaluate(() => document.querySelector('[data-actio
   // ELECTRON_PACKAGED=1: ELECTRON_PATH is the installed app itself (resources/app inside), as the installer ships it
   const app = await _electron.launch({ executablePath: ELECTRON, args: process.env.ELECTRON_PACKAGED ? ["--no-sandbox"] : ["--no-sandbox", APP],
     env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, "ud"), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_INPUT_LOG: LOG, CLOUDDESK_TEST_AUTO_ALLOW: "1", CLOUDDESK_TEST_FAKE_MEDIA: "1", CLOUDDESK_TEST_FAKE_AUDIO_FILE: TONE_APP } });
+  await app.context().addInitScript(require("./consent-accepted"));   // 2.5.0: the app window answered the cookie banner too (it covered the Mic button)
   await app.context().addInitScript(() => { if (location.origin !== "http://localhost:3000") return; const O = window.RTCPeerConnection; window.__pcs = []; window.RTCPeerConnection = function (...a) { const pc = new O(...a); window.__pcs.push(pc); return pc; }; window.RTCPeerConnection.prototype = O.prototype; });
   const w = await app.firstWindow();
   await w.waitForLoadState("load");

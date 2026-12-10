@@ -34,3 +34,26 @@ submitting to Microsoft, Google or Chrome. Submissions with an inaccurate privac
 - Microsoft Store: sign in with your personal Microsoft account, then complete ID and selfie verification and accept the agreement.
 - Google: verify the domain (DNS TXT record) and submit brand verification from your Google Cloud project.
 - Any paid program: your decision and your payment.
+
+## Windows code signing (checked 2026-12-11)
+
+**Status: no code-signing certificate exists.** Nothing was found in the Windows certificate stores, no `.pfx`/`.p12`
+files, and no `CERT_PFX`/`CSC_LINK` variables. `CloudDesk-Setup-2.2.0.exe` and `CloudDesk-Setup-2.5.0.exe` are both
+**NotSigned** (Get-AuthenticodeSignature). Nothing here may be described as signed or certified.
+
+Signing is already configured and only needs a certificate: `BUILD-INSTALLER.bat` signs when `CERT_PFX` and
+`CERT_PASSWORD` are set; `desktop/package.json` uses SHA-256 with an RFC 3161 timestamp (`http://timestamp.digicert.com`), so
+signatures stay valid after the certificate expires.
+
+| Option | Cost | Requirements | Notes |
+|---|---|---|---|
+| Microsoft Store **MSIX** | Free | Free Store account, your ID and selfie verification, Store listing | Microsoft signs the package after certification. Store users get no SmartScreen warning. Needs the Partner Center identity (package name and publisher) before it can be built |
+| Azure **Artifact Signing** (formerly Trusted Signing) | about $9.99/month | Azure subscription plus identity validation. Individuals: USA/Canada only according to Microsoft Q&A (Mar 2026); organisations: USA, Canada, EU, UK | Microsoft's recommended route for direct downloads. Check that Pakistan is eligible before paying |
+| OV code-signing certificate (Certum, Sectigo, DigiCert, ...) | Paid, yearly | Identity verification. Since 2023 the key must be on a hardware token or cloud HSM | Signs the EXE for direct download and for Store EXE/MSI submissions |
+| EV certificate | Higher price | Company verification | **Since 2024 EV no longer gives instant SmartScreen reputation.** It is treated like OV |
+
+SmartScreen: even a signed installer can show "Windows protected your PC" until the file/certificate has built
+reputation from downloads. No option guarantees zero warnings, except installs from the Microsoft Store.
+Sources: https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options ·
+https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation ·
+https://azure.microsoft.com/pricing/details/artifact-signing/

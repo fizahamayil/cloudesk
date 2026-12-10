@@ -57,6 +57,7 @@
       }
     },
     "nsis": {
+      "guid": "CloudDesk",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

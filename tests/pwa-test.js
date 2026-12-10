@@ -71,6 +71,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.goto(BASE + "/dashboard.html"); await page.waitForTimeout(800);
   check("online again: the real dashboard is shown", /Welcome back/i.test(await page.textContent("h1").catch(() => "")));
 
+  // Every page: the manifest / theme-color / touch icon are REAL elements and the favicon is intact (2.5.0 regression:
+  // the tags had been written inside the favicon's data: address).
+  const pages = require("fs").readdirSync(path.join(__dirname, "..")).filter(f => f.endsWith(".html") && f !== "offline.html");
+  const bad = [];
+  for (const p of pages) {
+    await page.goto(BASE + "/" + p).catch(() => {});
+    const h = await page.evaluate(() => ({
+      manifest: !!document.querySelector('head link[rel="manifest"][href="manifest.webmanifest"]'),
+      theme: !!document.querySelector('head meta[name="theme-color"]'),
+      touch: !!document.querySelector('head link[rel="apple-touch-icon"]'),
+      icon: (document.querySelector('link[rel="icon"]')?.getAttribute("href") || "")
+    })).catch(() => ({}));
+    if (!h.manifest || !h.theme || !h.touch || /<link|<meta|manifest/.test(h.icon) || !/<\/svg>$/.test(h.icon)) bad.push(p);
+  }
+  check(`all ${pages.length} pages: manifest, theme-color, touch icon are real tags and the favicon is intact`, bad.length === 0, bad.join(","));
+  await page.goto(BASE + "/dashboard.html"); await page.waitForTimeout(800);
   check("footer: no certification badge shown (none approved)", (await page.locator(".site-trust").count()) === 0);
   const filtered = await page.evaluate(() => window.CloudDeskTrust.current([
     { name: "Ok", url: "https://example.org/verify" }, { name: "Expired", url: "https://example.org/x", expires: "2020-01-01" },

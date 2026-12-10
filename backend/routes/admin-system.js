@@ -104,7 +104,7 @@ module.exports = function makeAdminSystem({ live, monitor, recordings }) {
     try { if (fs.statfsSync) { const s = fs.statfsSync(path.join(__dirname, "..")); disk = { freeBytes: s.bavail * s.bsize, totalBytes: s.blocks * s.bsize }; } } catch {}
     const counts = async M => { try { return await M.countDocuments({}); } catch { return null; } };
     res.json({
-      app: { name: "CloudDesk", version: "2.3.0", node: process.version, platform: `${os.platform()} ${os.release()}`, uptimeSeconds: Math.round(process.uptime()), startedAt: new Date(Date.now() - process.uptime() * 1000) },
+      app: { name: "CloudDesk", version: require("../package.json").version, node: process.version, platform: `${os.platform()} ${os.release()}`, uptimeSeconds: Math.round(process.uptime()), startedAt: new Date(Date.now() - process.uptime() * 1000) },
       health: { backend: "ok", database: db, memoryMB: Math.round(process.memoryUsage().rss / 1048576), loadAverage: os.loadavg().map(n => Math.round(n * 100) / 100) },
       meetings: { active: live.activeMeetings().length, participants: live.activeMeetings().reduce((n, m) => n + m.participants.length, 0) },
       monitoring: monitor.counts(),

@@ -43,6 +43,8 @@ const sender = page => page.evaluate(() => { const pc = window.__pcs[window.__pc
   await ctx.addInitScript(require("./consent-accepted"));   // 2.3.1: a returning visitor who already answered the cookie banner
     const tok = jwt.sign({ id }, "test-secret");
     await ctx.addInitScript(([t, n]) => { if (location.origin === "http://localhost:3000") { try { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", n); } catch {} } }, [tok, name]);
+    // every toast that was shown (a toast disappears after 3.5 s; the guest may take longer than that to connect)
+    await ctx.addInitScript(() => { window.__toastLog = []; new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains("toast")) window.__toastLog.push(n.textContent); }).observe(document, { childList: true, subtree: true }); });
     await ctx.addInitScript(rec);
     return ctx;
   };
@@ -73,7 +75,7 @@ const sender = page => page.evaluate(() => { const pc = window.__pcs[window.__pc
   });
   const outBytes = page => page.evaluate(async () => { const pc = window.__pcs[window.__pcs.length - 1]; let b = 0, lvl = 0; (await pc.getStats()).forEach(s => { if (s.type === "outbound-rtp" && s.kind === "audio") b += s.bytesSent || 0; if (s.type === "media-source" && s.kind === "audio") lvl = Math.max(lvl, s.audioLevel || 0); }); return { b, lvl }; });
   const micBtn = page => page.evaluate(() => document.querySelector('[data-action="mic"]').getAttribute("aria-pressed"));
-  check("C: the microphone starts OFF (privacy) and the user is told to press Mic", (await micBtn(host)) === "false" && !!(await waitFor(() => host.evaluate(() => /microphone is off/i.test(document.getElementById("toasts").textContent)), 4000)));
+  check("C: the microphone starts OFF (privacy) and the user is told to press Mic", (await micBtn(host)) === "false" && !!(await waitFor(() => host.evaluate(() => /microphone is off/i.test((window.__toastLog || []).join("|") + document.getElementById("toasts").textContent)), 4000)));
   await waitFor(async () => { const a = await audioIn(host); return a && a.ice === "connected" && !a.paused; }, 15000, 300);
   const p0 = await audioIn(guest), ph0 = await audioIn(host);
   const gUnlock0 = await guest.evaluate(() => !!document.getElementById("soundUnlock"));

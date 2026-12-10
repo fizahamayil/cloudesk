@@ -5,9 +5,9 @@
    ===================================================================================================================== */
 
 /* ---------- 1. Form + information panel (login, sign-up, password reset, join, create) ---------- */
-.center-view.split{display:grid;grid-template-columns:minmax(0,440px) minmax(0,470px);justify-content:center;align-items:start;gap:clamp(1.5rem,4vw,3.5rem);min-height:calc(100vh - 230px);padding:clamp(1rem,3vw,2.5rem) 0}
-.center-view.split>.card{width:100%;max-width:440px;justify-self:end}
-.side-panel{position:sticky;top:92px;overflow:hidden;isolation:isolate;align-self:start;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#f7ead6;
+.center-view.split{display:grid;grid-template-columns:minmax(0,460px) minmax(0,460px);justify-content:center;align-items:stretch;gap:clamp(1.5rem,4vw,3.5rem);min-height:calc(100vh - 230px);padding:clamp(1rem,3vw,2.5rem) 0}
+.center-view.split>.card{width:100%;max-width:460px;justify-self:end;display:flex;flex-direction:column;justify-content:center}
+.side-panel{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#f7ead6;
   background:linear-gradient(150deg,#17263f 0%,#1f3a5f 58%,#3b4a6b 100%);box-shadow:var(--card-shadow);border:1px solid rgba(255,255,255,.08)}
 .side-panel::before{content:"";position:absolute;z-index:-1;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:#f97362;filter:blur(70px);opacity:.38;pointer-events:none}
 .side-panel::after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:#f7c59f;filter:blur(80px);opacity:.14;pointer-events:none}
@@ -110,3 +110,14 @@ html.in-android-app [data-ext-status],
 html.in-android-app .ctrl[data-action="share"],
 html.in-android-app [data-action="launch-desktop"],
 html.in-android-app .check-row:has(#browserControlToggle){display:none!important}
+
+/* ---------- 11. Text pages (cookie policy, about): full-width reading cards ---------- */
+section.card.prose{max-width:none}
+section.card.prose p{max-width:80ch}
+
+/* ---------- 12. Admin overview on phones: two tiles per row instead of one long column ---------- */
+@media (max-width:420px){.sa-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.sa-tile{padding:.8rem .85rem}}
+
+/* 13. The install bar keeps its buttons on one line on wide screens */
+.pwa-bar .btn,.pwa-bar button{width:auto;flex:0 0 auto;margin:0}
+@media (min-width:700px){.pwa-bar{flex-wrap:nowrap;white-space:nowrap}}
