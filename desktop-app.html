@@ -8,15 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.0">
+<link rel="stylesheet" href="css/styles.css?v=2.5.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<link rel="stylesheet" href="css/pages.css?v=2.5.0">
-<script src="js/ux.js?v=2.5.0" defer></script>
-<script src="js/pwa.js?v=2.5.0" defer></script>
-<script src="js/trust.js?v=2.5.0" defer></script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.1">
+<link rel="stylesheet" href="css/pages.css?v=2.5.1">
+<script src="js/ux.js?v=2.5.1" defer></script>
+<script src="js/pwa.js?v=2.5.1" defer></script>
+<script src="js/trust.js?v=2.5.1" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body>
@@ -86,6 +86,16 @@
   </ul>
   <div class="row wrap"><a class="btn btn-outline btn-sm" href="dashboard.html">Back to dashboard</a></div>
 </article>
+<section class="section page-more">
+  <div class="section-head"><p class="eyebrow">Questions</p><h2>Desktop app FAQ</h2></div>
+  <div class="faq-list">
+    <details class="card"><summary>Which computers are supported?</summary><p>Windows 10 and Windows 11, 64-bit. A desktop app for Mac is not available yet: on a Mac, use CloudDesk in Google Chrome for meetings and Chrome Access.</p></details>
+    <details class="card"><summary>How do I update CloudDesk?</summary><p>Download the newest installer from this page and run it. It replaces the old version in the same place, and your login and settings are kept.</p></details>
+    <details class="card"><summary>How do I uninstall it?</summary><p>Open Windows <b>Settings → Apps → Installed apps</b>, find <b>CloudDesk</b> and choose <b>Uninstall</b>. Your settings stay on the computer in case you install it again.</p></details>
+    <details class="card"><summary>Does CloudDesk run in the background?</summary><p>No. It runs only while you have it open, and nobody can control your computer unless you accept a request in a meeting.</p></details>
+    <details class="card"><summary>Do I need the desktop app to join a meeting?</summary><p>No. Meetings work in Google Chrome too. The app is needed only on a computer that shares its whole desktop (Desktop Access).</p></details>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="site-footer-inner">
@@ -96,8 +106,8 @@
   </div>
   <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
 </footer>
-<script src="js/consent.js?v=2.5.0"></script>
-<script src="js/app.js?v=2.5.0"></script>
+<script src="js/consent.js?v=2.5.1"></script>
+<script src="js/app.js?v=2.5.1"></script>
 <script>
 document.getElementById("openInApp").href="clouddesk://connect?server="+encodeURIComponent(location.origin);
 fetch("/api/desktop/available").then(r=>r.json()).then(a=>{

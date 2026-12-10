@@ -43,7 +43,7 @@ const SIGNED_OUT = new Set(["login.html", "signup.html", "forgot-password.html",
   try {
     for (const page of PAGES) {
       for (const [suffix, vp, theme] of [["", { width: 1440, height: 900 }, "light"], ["-dark", { width: 1440, height: 900 }, "dark"], ["-mobile", { width: 390, height: 844 }, "light"]]) {
-        const ctx = await browser.newContext({ viewport: vp, permissions: ["camera", "microphone"] });
+        const ctx = await browser.newContext({ viewport: vp, permissions: ["camera", "microphone"], reducedMotion: "reduce" });   // full-page shots: show the scroll-reveal sections
         const tab = await ctx.newPage();
         await tab.addInitScript(([t, signedIn, theme]) => {
           try {

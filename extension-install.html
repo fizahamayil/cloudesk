@@ -8,15 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.0">
+<link rel="stylesheet" href="css/styles.css?v=2.5.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<link rel="stylesheet" href="css/pages.css?v=2.5.0">
-<script src="js/ux.js?v=2.5.0" defer></script>
-<script src="js/pwa.js?v=2.5.0" defer></script>
-<script src="js/trust.js?v=2.5.0" defer></script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.1">
+<link rel="stylesheet" href="css/pages.css?v=2.5.1">
+<script src="js/ux.js?v=2.5.1" defer></script>
+<script src="js/pwa.js?v=2.5.1" defer></script>
+<script src="js/trust.js?v=2.5.1" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body>
@@ -100,6 +100,15 @@
     <li><div class="grow"><b>Chrome says a tab cannot be controlled</b><small>Chrome does not allow extensions on its own pages (such as chrome:// pages or the Chrome Web Store). Use normal websites (http/https) in the shared window.</small></div></li>
   </ul>
 </article>
+<section class="section page-more">
+  <div class="section-head"><p class="eyebrow">Questions</p><h2>Extension FAQ</h2></div>
+  <div class="faq-list">
+    <details class="card"><summary>Do both people need the extension?</summary><p>No. Only the person whose Chrome window is shared needs it. The person who helps uses CloudDesk as usual.</p></details>
+    <details class="card"><summary>Why does Chrome need Developer mode?</summary><p>The extension is installed directly from this website, not from the Chrome Web Store, and Chrome allows that only with Developer mode on. It is the same extension every time you download it here.</p></details>
+    <details class="card"><summary>Which browser does it work in?</summary><p>Google Chrome on Windows or Mac.</p></details>
+    <details class="card"><summary>How do I remove it?</summary><p>Open <code>chrome://extensions</code>, find <b>CloudDesk Browser Control</b> and press <b>Remove</b>. Chrome Access will then be unavailable on this computer until you install it again.</p></details>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="site-footer-inner">
@@ -110,8 +119,8 @@
   </div>
   <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
 </footer>
-<script src="js/extension.js?v=2.5.0"></script>
-<script src="js/consent.js?v=2.5.0"></script>
-<script src="js/app.js?v=2.5.0"></script>
+<script src="js/extension.js?v=2.5.1"></script>
+<script src="js/consent.js?v=2.5.1"></script>
+<script src="js/app.js?v=2.5.1"></script>
 </body>
 </html>

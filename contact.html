@@ -8,15 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.0">
+<link rel="stylesheet" href="css/styles.css?v=2.5.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<link rel="stylesheet" href="css/pages.css?v=2.5.0">
-<script src="js/ux.js?v=2.5.0" defer></script>
-<script src="js/pwa.js?v=2.5.0" defer></script>
-<script src="js/trust.js?v=2.5.0" defer></script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.1">
+<link rel="stylesheet" href="css/pages.css?v=2.5.1">
+<script src="js/ux.js?v=2.5.1" defer></script>
+<script src="js/pwa.js?v=2.5.1" defer></script>
+<script src="js/trust.js?v=2.5.1" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body data-auth="required">
@@ -86,6 +86,16 @@
     <p class="small muted mt">Please include your meeting code and whether you used Chrome or the desktop app. That helps us answer faster.</p>
   </aside>
 </div>
+<section class="section page-more">
+  <div class="section-head"><p class="eyebrow">Quick answers</p><h2>Before you write to us</h2></div>
+  <div class="faq-list">
+    <details class="card"><summary>I forgot my password</summary><p>Open <a href="forgot-password.html">Forgot password</a>, enter your Gmail address and follow the code we send you.</p></details>
+    <details class="card"><summary>I did not receive the verification email</summary><p>Look in your spam folder. On the verification page you can press <b>Resend Code</b> to get a new one.</p></details>
+    <details class="card"><summary>The meeting code does not work</summary><p>Codes have 6 characters, such as <code>A7K92P</code>, and are not case sensitive. Ask the host to check the code on their screen and to stay in the meeting.</p></details>
+    <details class="card"><summary>The other person cannot hear or see me</summary><p>You join with the microphone off: press <b>Mic</b> to turn it on. If the browser blocked the camera or microphone, allow them in the address bar and reload the page.</p></details>
+    <details class="card"><summary>I found a security problem</summary><p>Please email us with <b>Security</b> in the subject line and the steps to reproduce it. Do not share it publicly until we have answered.</p></details>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="site-footer-inner">
@@ -102,7 +112,7 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/consent.js?v=2.5.0"></script>
-<script src="js/app.js?v=2.5.0"></script>
+<script src="js/consent.js?v=2.5.1"></script>
+<script src="js/app.js?v=2.5.1"></script>
 </body>
 </html>
