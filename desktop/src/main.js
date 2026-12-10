@@ -5,7 +5,7 @@
  * the one thing a website cannot do, which is control the whole computer once its owner has allowed it.
  * Runs as a single instance. Closing, minimizing or reopening it never involves the installer.
  */
-const { app, BrowserWindow, Menu, desktopCapturer, dialog, globalShortcut, ipcMain, net, powerSaveBlocker, screen, session, shell, systemPreferences } = require("electron");
+const { app, BrowserWindow, WebContentsView, Menu, desktopCapturer, dialog, globalShortcut, ipcMain, net, powerSaveBlocker, screen, session, shell, systemPreferences } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { HostSession } = require("./host-session");
@@ -29,6 +29,7 @@ const CONSENT_VALID_MS = 120000;
 const UI = name => path.join(__dirname, "..", "ui", name);
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js"), UI_PRELOAD = path.join(__dirname, "ui-preload.js");
+const APP_BG = "#fdf6ec";   // window background = the theme's cream, so no old/dark colour is ever painted
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();                                    // already running: the first instance comes to the front (second-instance below)
@@ -177,13 +178,14 @@ function start() {
   /* ---------- windows ---------- */
   function createWindow() {
     win = new BrowserWindow({
-      width: 1360, height: 880, minWidth: 900, minHeight: 620, show: false, icon: ICON, autoHideMenuBar: true, backgroundColor: "#0B0F24", title: "CloudDesk",
+      width: 1360, height: 880, minWidth: 900, minHeight: 620, show: false, icon: ICON, autoHideMenuBar: true, backgroundColor: APP_BG, title: "CloudDesk",
       webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, spellcheck: false,
                         backgroundThrottling: false }   // keeps the meeting and picture live while other apps are in front
     });
     win.once("ready-to-show", () => win.show());
     setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 6000);   // never stay invisible
     const wc = win.webContents;
+    showStartupScreen(win, wc);
     wc.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
     // Another website in this window: before the CloudDesk page has loaded it means the address is not a CloudDesk
     // server (or a private dev tunnel that wants a Microsoft / GitHub sign-in) -> explain instead of an empty window.
@@ -251,6 +253,38 @@ function start() {
     });
     win.on("closed", () => { win = null; });
     openStartPage();
+  }
+  /* ---------- startup screen (display only) ----------
+     The window opens at once with ui/loading.html (the current design) drawn ON TOP of it, while the CloudDesk page
+     loads underneath exactly as before. It goes away when the first page in the window has finished loading (the
+     website, or the server-address page if the server cannot be reached). It never navigates, has no preload and no
+     IPC, so connecting, hand-off and Desktop / Chrome Access are untouched. Automated tests run without it, so they
+     still see exactly one page. */
+  function showStartupScreen(target, mainWc) {
+    if (process.env.CLOUDDESK_USER_DATA || !WebContentsView) return;
+    let view;
+    try {
+      view = new WebContentsView({ webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: false, spellcheck: false } });
+      view.setBackgroundColor(APP_BG);
+      target.contentView.addChildView(view);
+    } catch { return; }
+    const fit = () => { try { const [width, height] = target.getContentSize(); view.setBounds({ x: 0, y: 0, width, height }); } catch {} };
+    fit();
+    target.on("resize", fit);
+    view.webContents.loadFile(UI("loading.html")).catch(() => {});
+    view.webContents.once("did-finish-load", () => { if (!target.isDestroyed() && !target.isVisible()) target.show(); });
+    let done = false;
+    const remove = () => {
+      if (done) return; done = true;
+      clearTimeout(failSafe);
+      if (target.isDestroyed()) return;
+      target.removeListener("resize", fit);
+      try { target.contentView.removeChildView(view); } catch {}
+      try { view.webContents.close(); } catch {}
+    };
+    const failSafe = setTimeout(remove, LOAD_TIMEOUT_MS + 10000);   // never stays up longer than the load timeout
+    mainWc.once("did-finish-load", () => setTimeout(remove, 120));  // one more frame so the page is painted first
+    target.once("closed", remove);
   }
   function openStartPage() {
     const link = pendingLink; pendingLink = "";
@@ -373,7 +407,7 @@ function start() {
       if (picker) { picker.close(); }
       pickerState = { title, sources, resolve, items: sources.map(s => ({ id: s.id, name: s.name, thumb: s.thumbnail.toDataURL() })) };
       picker = new BrowserWindow({ width: 760, height: 560, parent: win || undefined, modal: !!win, autoHideMenuBar: true, minimizable: false, maximizable: false, title: "CloudDesk", icon: ICON,
-        backgroundColor: "#0B0F24", webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
+        backgroundColor: APP_BG, webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
       picker.setMenu(null);
       picker.loadFile(UI("picker.html"));
       picker.on("closed", () => { picker = null; if (pickerState) { pickerState.resolve(null); pickerState = null; } });
@@ -384,7 +418,7 @@ function start() {
     closeOverlay();
     const width = 520, height = 46;
     overlay = new BrowserWindow({ width, height, x: Math.round(display.bounds.x + (display.bounds.width - width) / 2), y: display.bounds.y + 8,
-      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: "#141937",
+      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: "#17263f",
       webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
     overlay.setAlwaysOnTop(true, "screen-saver");
     overlay.loadFile(UI("overlay.html"));

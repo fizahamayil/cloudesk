@@ -1,14 +1,22 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>CloudDesk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; img-src 'self'">
 <link rel="stylesheet" href="style.css">
-<style>body{display:grid;place-items:center;padding:24px}.card{width:min(480px,100%);background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+<style>body{display:grid;place-items:center;padding:24px;overflow:auto}
+.card{width:min(480px,100%);padding:30px}
 .logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
-h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}.hint{display:grid;gap:8px;margin:14px 0 18px;padding:0;list-style:none}
-.hint li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;color:var(--muted)}.hint b{color:var(--text)}
-.hint i{font-style:normal;flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--primary-50);color:var(--primary);font-weight:800;font-size:11px}
-#err{color:var(--red);min-height:1.4em;font-size:13px}#err:empty{min-height:0}form{display:grid;gap:10px}form button{margin-top:4px;padding:.72rem 1rem}</style></head>
-<body><div class="card">
+h1{font-size:21px;margin:0 0 8px}
+.hint{display:grid;gap:8px;margin:14px 0 18px;padding:0;list-style:none}
+.hint li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--card-border);font-size:13px;color:var(--muted)}.hint b{color:var(--text);word-break:break-all}
+.hint i{font-style:normal;flex:none;width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--accent-grad);color:#fff;font-weight:800;font-size:11px}
+#wait{display:flex;align-items:center;gap:10px;margin:0 0 12px!important;padding:10px 12px;border-radius:999px;background:var(--card);border:1px solid var(--card-border);color:var(--accent-text)!important;font-weight:700}
+#wait::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid rgba(249,115,98,.25);border-top-color:var(--accent);animation:cd-spin .8s linear infinite}
+#wait[hidden]{display:none}
+/* while CloudDesk is only waiting for the server, the first-run "which address" hints are not shown */
+.card:has(#wait:not([hidden])) .hint{display:none}
+.card:has(#wait:not([hidden])) form{margin-top:14px}
+#err{color:var(--red);min-height:1.4em;font-size:13px;font-weight:600}#err:empty{min-height:0}form{display:grid;gap:10px}form button{margin-top:4px;padding:.72rem 1rem}</style></head>
+<body><span class="blob b1"></span><span class="blob b2"></span><div class="card">
   <div class="logo"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></svg></span>CloudDesk</div>
   <h1>Connect to your CloudDesk server</h1>
   <p class="muted" style="margin:0" id="wait" hidden>Waiting for the server… CloudDesk opens it by itself as soon as it answers.</p>

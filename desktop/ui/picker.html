@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>CloudDesk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; img-src data:">
 <link rel="stylesheet" href="style.css">
-<style>body{padding:22px;display:flex;flex-direction:column}h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}.sub{margin:0 0 16px;font-size:13px}#g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-content:start}
-.s{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;display:block;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:border-color .15s,box-shadow .15s}.s:hover,.s:focus-visible{border-color:var(--primary);box-shadow:var(--ring)}
-.s img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#05070D;border-radius:9px;display:block}.s span{display:block;margin:8px 4px 2px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-footer{display:flex;justify-content:flex-end;padding-top:16px;margin-top:12px;border-top:1px solid var(--border)}</style></head>
+<style>body{padding:22px;display:flex;flex-direction:column}h2{margin:0 0 4px;font-size:20px}.sub{margin:0 0 16px;font-size:13px}#g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-content:start}
+.s{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:8px;display:block;box-shadow:0 6px 18px rgba(60,40,50,.10);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .15s,box-shadow .15s,transform .15s}.s:hover,.s:focus-visible{border-color:var(--accent);box-shadow:var(--ring);transform:translateY(-2px)}
+.s img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#0f1a2e;border-radius:10px;display:block}.s span{display:block;margin:8px 4px 2px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{display:flex;justify-content:flex-end;padding-top:16px;margin-top:12px;border-top:1px solid var(--line)}</style></head>
 <body><h2 id="t">Choose what to share</h2><p class="sub muted">The other person sees only what you choose here, and you can stop at any time.</p><div id="g"></div><footer><button class="ghost" id="c">Cancel</button></footer>
 <script>
 ui.call("ui:picker-info").then(i=>{ if(!i) return; t.textContent=i.title;
