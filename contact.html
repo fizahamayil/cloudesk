@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Us – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body data-auth="required">
@@ -70,6 +76,14 @@
       <li><span class="feature-ic green"><svg class="ic"><use href="#i-clock"/></svg></span><div><b>Support hours</b><small>Monday – Saturday, 9:00 – 18:00 (PKT)</small></div></li>
       <li><span class="feature-ic amber"><svg class="ic"><use href="#i-pin"/></svg></span><div><b>Location</b><small>Faisalabad, Pakistan</small></div></li>
     </ul>
+    <h3 class="mt-lg">Help and resources</h3>
+    <ul class="resource-links">
+      <li><a href="desktop-app.html"><svg class="ic"><use href="#i-windows"/></svg><span><b>Desktop app for Windows</b><small>Install steps and what Desktop Access can do</small></span></a></li>
+      <li><a href="extension-install.html"><svg class="ic"><use href="#i-chrome"/></svg><span><b>Chrome extension guide</b><small>Set up Browser Control for Chrome Access</small></span></a></li>
+      <li><a href="about.html#privacy"><svg class="ic"><use href="#i-shield"/></svg><span><b>Privacy and security</b><small>What CloudDesk saves and who can see it</small></span></a></li>
+      <li><a href="cookie-policy.html"><svg class="ic"><use href="#i-check"/></svg><span><b>Cookie policy</b><small>Change your cookie choices at any time</small></span></a></li>
+    </ul>
+    <p class="small muted mt">Please include your meeting code and whether you used Chrome or the desktop app. That helps us answer faster.</p>
   </aside>
 </div>
 </main>
@@ -88,7 +102,7 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 </body>
 </html>

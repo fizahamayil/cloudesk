@@ -27,10 +27,10 @@ echo.
 echo Server address the app should open.
 echo   Same computer only: http://localhost:3000
 echo   Other computers:    your https address, for example your Dev Tunnel
-echo   Leave empty: the app asks for it the first time it opens.
+echo   Leave empty: https://clouddesksite.com (the live CloudDesk website)
 echo.
-set "SERVER="
-set /p "SERVER=Server address: "
+set "SERVER=https://clouddesksite.com"
+set /p "SERVER=Server address [https://clouddesksite.com]: "
 node -e "require('fs').writeFileSync('config.json', JSON.stringify({server: process.argv[1]||''})+'\n')" "%SERVER%"
 
 echo.

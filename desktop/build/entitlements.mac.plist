@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hardened-runtime entitlements for a signed + notarized CloudDesk (used only when build-mac.sh signs).
+     Camera / microphone: meetings. JIT + unsigned memory: Electron's V8. Library validation off: the koffi native
+     module (Desktop Access input) is loaded from the app bundle. Screen recording and Accessibility are not
+     entitlements: macOS asks the user (System Settings > Privacy & Security). -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+  <key>com.apple.security.cs.disable-library-validation</key><true/>
+  <key>com.apple.security.device.camera</key><true/>
+  <key>com.apple.security.device.audio-input</key><true/>
+  <key>com.apple.security.network.client</key><true/>
+</dict>
+</plist>

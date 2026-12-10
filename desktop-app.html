@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desktop App – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body>
@@ -49,7 +55,7 @@
   <div class="win-download-main">
     <h3>CloudDesk for Windows</h3>
     <p class="small muted">Windows 10 and 11 (64-bit). Share your desktop or control someone else's, join meetings, and use Chrome Access.</p>
-    <div class="row wrap"><a class="btn btn-primary" id="winLink" href="downloads/desktop/windows" download hidden>⬇ Download for Windows</a><a class="btn btn-outline" id="openInApp" href="#">Already installed? Open in the app</a></div>
+    <div class="row wrap"><a class="btn btn-primary" id="winLink" href="downloads/desktop/windows" download hidden><svg class="ic"><use href="#i-download"/></svg> Download for Windows</a><a class="btn btn-outline" id="openInApp" href="#">Already installed? Open in the app</a></div>
     <p class="small muted" id="winNone">The installer has not been built on this server yet.</p>
     <p class="small muted" id="winInfo" hidden></p>
   </div>
@@ -90,8 +96,8 @@
   </div>
   <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
 </footer>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 <script>
 document.getElementById("openInApp").href="clouddesk://connect?server="+encodeURIComponent(location.origin);
 fetch("/api/desktop/available").then(r=>r.json()).then(a=>{

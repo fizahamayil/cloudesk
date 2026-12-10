@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign Up – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body >
@@ -55,7 +61,7 @@
   </div>
 </header>
 <main>
-<section class="center-view">
+<section class="center-view split">
   <form class="card auth" id="signupForm" novalidate>
     <span class="auth-logo"><svg class="ic"><use href="#i-logo"/></svg></span>
     <h2>Create your account</h2><p class="muted">Free. Start your first meeting in a minute.</p>
@@ -70,15 +76,31 @@
 
     <p class="muted center">Already have an account? <a href="login.html">Log in</a></p>
   </form>
+  <aside class="side-panel" aria-label="Start helping in minutes">
+    <p class="sp-eyebrow">Free account</p>
+    <h2>Start helping in <span class="grad">minutes</span></h2>
+    <p class="sp-intro">One account works everywhere CloudDesk runs: the website and the Windows desktop app.</p>
+    <ul class="sp-list"><li><span class="sp-ic"><svg class="ic"><use href="#i-check"/></svg></span><div><b>1. Create your account</b><span>Enter your name and email. We send a code to confirm the address.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>2. Create a meeting</b><span>You get a 6-character code. Share it with the person you are helping.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-users"/></svg></span><div><b>3. Meet and help</b><span>Talk, share your screen and ask for Chrome or Desktop Access when you need it.</span></div></li></ul>
+    <p class="sp-foot"><svg class="ic"><use href="#i-shield"/></svg> You choose what is shared. Every remote session can be stopped at any time.</p>
+  </aside>
 </section>
 </main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li></ul></div>
+    <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
+</footer>
 <div class="modal" id="modal" hidden>
   <div class="modal-box card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h3 id="modalTitle"></h3><p class="muted" id="modalText"></p>
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 </body>
 </html>

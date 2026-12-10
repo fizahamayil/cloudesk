@@ -4,13 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meeting Room – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body class="min" data-auth="required">
@@ -117,7 +122,7 @@
       <button class="btn btn-outline btn-pill" data-action="request-desktop"><svg class="ic"><use href="#i-screen"/></svg> <span class="lbl">Request Desktop Access</span></button>
     </div>
     <p class="small rb-request-status" id="rbRequestStatus" hidden></p>
-    <p class="small muted rb-report-hint">📄 Every access session ends with an activity report (PDF) for both participants.</p>
+    <p class="small muted rb-report-hint">Every access session ends with an activity report (PDF) for both participants.</p>
   </div>
   <aside class="side">
     <div class="card"><h3>Participants</h3><ul class="list" id="participants"></ul></div>
@@ -135,7 +140,7 @@
       <p class="small access-warn" data-access-mode="chrome"><b>Sites you are logged in to in this window are visible to them.</b> Close or move private tabs first. You can take back control or revoke at any time.</p>
       <p class="small muted" id="accessNetNote" data-access-mode="chrome">🌐 <b>Network:</b> they can choose your IP (default) or <b>their own IP</b>. With their IP, the pages they open in this window are loaded through their internet connection (with your cookies for those sites), so websites see their address. When you take back control, your own connection is used again.</p>
       <p class="small" id="accessExtHint" hidden style="color:var(--amber);font-weight:600"></p>
-      <p class="small muted access-report-note">📄 An <b>activity report (PDF)</b> of everything done in this session — pages, tabs, clicks, typed text and screenshots — is created for both of you when access ends.</p>
+      <p class="small muted access-report-note">An <b>activity report (PDF)</b> of everything done in this session — pages, tabs, clicks, typed text and screenshots — is created for both of you when access ends.</p>
       <p class="small access-status" id="accessStatus" aria-live="polite" hidden></p>
       <p class="small muted" id="accessExpires"></p>
       <div class="row"><button class="btn btn-green" data-action="accept" disabled>Accept</button><button class="btn btn-outline" data-action="reject">Reject</button></div></div>
@@ -226,9 +231,9 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/extension.js?v=2.4.1"></script>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
-<script src="js/meeting-privacy.js?v=2.4.1"></script>
+<script src="js/extension.js?v=2.5.0"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
+<script src="js/meeting-privacy.js?v=2.5.0"></script>
 </body>
 </html>

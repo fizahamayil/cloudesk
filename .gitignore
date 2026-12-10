@@ -7,3 +7,16 @@ jwt-secret.txt
 node_modules/
 desktop/node_modules/
 tests/node_modules/
+
+# Android app (mobile/)
+mobile/node_modules/
+mobile/android/keystore.properties
+*.jks
+*.keystore
+mobile/android/app/build/
+mobile/android/.gradle/
+# Desktop build output other than the published installer
+desktop/dist/*.blockmap
+desktop/dist/win-unpacked/
+desktop/dist/*.yml
+desktop/dist/*.yaml

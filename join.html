@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Join Meeting – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body class="min" data-auth="required">
@@ -55,7 +61,7 @@
   </div>
 </header>
 <main>
-<section class="center-view deco">
+<section class="center-view split deco">
   <form class="card auth" id="joinForm" novalidate>
     <span class="badge-ic"><svg class="ic"><use href="#i-link"/></svg></span>
     <h2 class="center">Join a Meeting</h2><p class="muted center">Enter the meeting code to join the host.</p>
@@ -63,15 +69,31 @@
     <button class="btn btn-primary btn-block" type="submit"><svg class="ic"><use href="#i-arrow"/></svg> Join Meeting</button>
     <p class="muted center small">Make sure you have the correct code.</p>
   </form>
+  <aside class="side-panel" aria-label="Ready in a few seconds">
+    <p class="sp-eyebrow">Before you join</p>
+    <h2>Ready in <span class="grad">a few seconds</span></h2>
+    <p class="sp-intro">Your host can see the meeting code on their screen.</p>
+    <ul class="sp-list"><li><span class="sp-ic"><svg class="ic"><use href="#i-link"/></svg></span><div><b>Get the 6-character code</b><span>Codes look like <code>A7K92P</code>. Letters are not case sensitive.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-cam"/></svg></span><div><b>Allow camera and microphone</b><span>Your browser asks once. You can join with them off and switch them on later.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Two people per meeting</b><span>Meetings are one-to-one, so help stays private and focused.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-chrome"/></svg></span><div><b>Want Chrome Access?</b><span>Install the CloudDesk Browser Control extension in Google Chrome first.</span></div></li></ul>
+    <p class="sp-foot">No code yet? <a href="create.html">Create your own meeting</a></p>
+  </aside>
 </section>
 </main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li></ul></div>
+    <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
+</footer>
 <div class="modal" id="modal" hidden>
   <div class="modal-box card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h3 id="modalTitle"></h3><p class="muted" id="modalText"></p>
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 </body>
 </html>

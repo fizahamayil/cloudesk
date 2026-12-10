@@ -1,0 +1,19 @@
+{
+  "appId": "com.clouddesk.app",
+  "appName": "CloudDesk",
+  "webDir": "www",
+  "server": {
+    "url": "https://clouddesksite.com/dashboard.html",
+    "androidScheme": "https",
+    "allowNavigation": ["clouddesksite.com", "www.clouddesksite.com"],
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "appendUserAgent": "CloudDeskAndroid/2.5.0",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "backgroundColor": "#fdf6ec"
+}

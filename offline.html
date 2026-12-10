@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You are offline – CloudDesk</title>
+<link rel="icon" href="img/icon-192.png">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="stylesheet" href="css/styles.css?v=2.5.0">
+<link rel="stylesheet" href="css/theme.css?v=2.5.0">
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
+</head>
+<body>
+<main>
+<section class="center-view">
+  <div class="card auth" style="text-align:center">
+    <img src="img/icon-192.png" alt="" width="72" height="72" style="margin:0 auto;border-radius:16px">
+    <h1 style="font-size:1.7rem">You are offline</h1>
+    <p class="muted">CloudDesk needs an internet connection for meetings, sign-in and remote access. Nothing from your account is stored on this device.</p>
+    <button class="btn btn-primary btn-block" type="button" id="retry">Try again</button>
+  </div>
+</section>
+</main>
+<script>
+document.getElementById("retry").addEventListener("click", () => location.reload());
+addEventListener("online", () => location.reload());
+</script>
+</body>
+</html>

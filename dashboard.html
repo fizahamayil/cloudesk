@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body data-auth="required">
@@ -83,8 +89,8 @@
   </div>
   <!-- Two separate buttons: Download = the installer file from this server; Open = the app already installed. -->
   <div class="desktop-dl-actions">
-    <a class="btn btn-pill desktop-dl-download" href="downloads/desktop/windows" download="CloudDesk-Setup.exe" id="desktopDownloadBtn" hidden>⬇ Download for Windows</a>
-    <button class="btn btn-primary btn-pill" type="button" data-action="launch-desktop" id="desktopLaunchBtn" title="Opens the installed CloudDesk app (or brings it to the front), signed in as you">🖥 Open Desktop App</button>
+    <a class="btn btn-pill desktop-dl-download" href="downloads/desktop/windows" download="CloudDesk-Setup.exe" id="desktopDownloadBtn" hidden><svg class="ic"><use href="#i-download"/></svg> Download for Windows</a>
+    <button class="btn btn-primary btn-pill" type="button" data-action="launch-desktop" id="desktopLaunchBtn" title="Opens the installed CloudDesk app (or brings it to the front), signed in as you"><svg class="ic"><use href="#i-screen"/></svg> Open Desktop App</button>
     <a class="btn btn-outline btn-pill desktop-dl-ghost" href="desktop-app.html">How to install</a>
   </div>
   <p class="desktop-dl-note" id="desktopInstallerInfo" hidden></p>
@@ -122,9 +128,9 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/extension.js?v=2.4.1"></script>
-<script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+<script src="js/extension.js?v=2.5.0"></script>
+<script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 <script>
 // Show the Windows download only when the installer really exists on this server.
 // The file name, size and SHA-256 come from the server (/api/desktop/available), which reads desktop/dist.

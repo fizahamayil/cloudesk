@@ -4,13 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Check Your Email | CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="img/icon-192.png"><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="css/styles.css?v=2.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.0">
-<script src="js/ux.js?v=2.4.1" defer></script>
+<link rel="stylesheet" href="css/pages.css?v=2.5.0">
+<script src="js/ux.js?v=2.5.0" defer></script>
+<script src="js/pwa.js?v=2.5.0" defer></script>
+<script src="js/trust.js?v=2.5.0" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
 </head>
 <body class="auth-page">
@@ -37,7 +43,7 @@
   </div>
 </header>
 
-  <main class="center-view">
+  <main class="center-view split">
     <section class="card auth">
       <h2>Check Your Email</h2>
       <p class="muted">We've sent a 6-digit verification code to <strong class="email-hl" id="userEmail">you@example.com</strong></p>
@@ -74,9 +80,25 @@
       <div class="or"><span>or</span></div>
       <a href="forgot-password.html" class="back-link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to Email</a>
     </section>
+  <aside class="side-panel" aria-label="Keeping your account safe">
+    <p class="sp-eyebrow">Account security</p>
+    <h2>Keeping your account safe</h2>
+    <p class="sp-intro">Password resets use a one-time code sent to the email address on your account.</p>
+    <ul class="sp-list"><li><span class="sp-ic"><svg class="ic"><use href="#i-clock"/></svg></span><div><b>Codes expire in 10 minutes</b><span>A code works once and allows 5 attempts. Ask for a new one if it runs out.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-shield"/></svg></span><div><b>Never share your code</b><span>CloudDesk will never ask you for a verification code or your password by phone, chat or email.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-check"/></svg></span><div><b>Choose a strong password</b><span>Use at least 8 characters. A longer passphrase that you use nowhere else is best.</span></div></li><li><span class="sp-ic"><svg class="ic"><use href="#i-mail"/></svg></span><div><b>Didn't get the email?</b><span>Check your spam folder, wait a minute and press <em>Resend Code</em>.</span></div></li></ul>
+    <p class="sp-foot">Still stuck? <a href="contact.html">Contact support</a></p>
+  </aside>
   </main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li></ul></div>
+    <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
+</footer>
 
-  <script src="js/consent.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
+  <script src="js/consent.js?v=2.5.0"></script>
+<script src="js/app.js?v=2.5.0"></script>
 </body>
 </html>

@@ -755,6 +755,8 @@ function storeSafeId() {
     if (!buttons.length) return;
     let enabled = false;
     try { enabled = !!(await (await fetch(`${API_URL}/api/auth/google/config`)).json()).enabled; } catch {}
+    // 2.5.0: Google refuses sign-in inside an app's embedded web view (the CloudDesk Android app): email login there.
+    if (/CloudDeskAndroid/.test(navigator.userAgent)) enabled = false;
     buttons.forEach(b => { b.closest(".google-block")?.removeAttribute("hidden"); b.hidden = !enabled; });
     $$(".google-block").forEach(el => { el.hidden = !enabled; });
   }
@@ -2552,6 +2554,9 @@ function storeSafeId() {
   // Inside the desktop app there is no Chrome extension (Chrome Access is used from Google Chrome): the extension
   // cards are hidden there instead of saying "Not installed".
   if (window.CloudDeskDesktop) document.documentElement.classList.add("in-desktop-app");
+  // 2.5.0: the CloudDesk Android app (Capacitor). Android cannot share a screen from a web view, run the Chrome
+  // extension or host Desktop Access, so those controls are hidden there instead of failing (css/pages.css).
+  if (/CloudDeskAndroid/.test(navigator.userAgent)) document.documentElement.classList.add("in-android-app");
   const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const RD = { hosting: false, starting: false, controlling: false, sessionId: "", grantedPeer: "", requesterName: "", peerName: "", stream: null,
                paused: false, ctl: null, move: null, seq: 0, lastQ: 0, rate: { sec: 0, n: 0 }, ready: false, frameTimer: null, watchTimer: null, closeTimer: null, lastHostMsg: 0 };
@@ -4843,6 +4848,8 @@ function storeSafeId() {
 
   // Create meeting: "Enter Meeting" stays disabled while browser control is on and the extension is not ready.
   const browserToggle = $("#browserControlToggle");
+  // 2.5.0 Android app: no Chrome extension there, so its meetings are created without browser control (no 412).
+  if (browserToggle && document.documentElement.classList.contains("in-android-app")) browserToggle.checked = false;
   if (browserToggle) {
     const syncCreateGate = async () => {
       const box = $("#extGate");

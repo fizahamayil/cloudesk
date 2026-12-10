@@ -49,7 +49,9 @@
     "test:cookie-consent": "node cookie-consent-test.js",
     "test:monitor-discovery": "node monitor-discovery-test.js",
     "test:e2e-three-views-desktop": "node e2e-three-views-desktop.js",
-    "test:e2e-admin-discovery": "node e2e-admin-discovery.js"
+    "test:e2e-admin-discovery": "node e2e-admin-discovery.js",
+    "test:pwa": "node pwa-test.js",
+    "test:android-ui": "node android-ui-test.js"
   },
   "dependencies": {
     "playwright-core": "^1.55.0"

@@ -97,7 +97,7 @@ app.get("/downloads/clouddesk-browser-control.zip", (req, res) => {
 // or a second frontend server.
 // Only the website itself is public: an allow-list checked on the raw address, so encoded spellings such as
 // /%62ackend/... can never reach server code, secrets or keys. Everything else falls through to the API or a 404.
-const PUBLIC_FILE = /^\/(?:$|[A-Za-z0-9_-]+\.html$|css\/[A-Za-z0-9_.-]+$|js\/[A-Za-z0-9_.-]+$|img\/[A-Za-z0-9_-]+\.(?:png|svg|jpg|webp)$|extension\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$)/;
+const PUBLIC_FILE = /^\/(?:$|[A-Za-z0-9_-]+\.html$|sw\.js$|manifest\.webmanifest$|css\/[A-Za-z0-9_.-]+$|js\/[A-Za-z0-9_.-]+$|img\/[A-Za-z0-9_-]+\.(?:png|svg|jpg|webp)$|extension\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$)/;
 const serveWebsite = express.static(path.join(__dirname, ".."), { etag: true, dotfiles: "deny", setHeaders: res => res.setHeader("Cache-Control", "no-cache, must-revalidate") });   // always fetch the current page scripts
 app.use((req, res, next) => (PUBLIC_FILE.test(req.path) ? serveWebsite(req, res, next) : next()));
 

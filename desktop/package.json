@@ -1,7 +1,7 @@
 {
   "name": "clouddesk-desktop",
   "productName": "CloudDesk",
-  "version": "2.2.0",
+  "version": "2.5.0",
   "description": "CloudDesk meetings with Chrome Access and full Desktop Access",
   "author": "CloudDesk",
   "license": "UNLICENSED",
@@ -76,6 +76,13 @@
             "x64",
             "arm64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "icon": "build/icon.png",
@@ -88,7 +95,10 @@
         "NSCameraUsageDescription": "CloudDesk uses the camera for video in meetings.",
         "NSMicrophoneUsageDescription": "CloudDesk uses the microphone for sound in meetings.",
         "NSScreenCaptureUsageDescription": "CloudDesk shares your screen when you allow Desktop Access or screen sharing."
-      }
+      },
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "minimumSystemVersion": "11.0"
     },
     "protocols": [
       {
