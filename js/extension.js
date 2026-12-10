@@ -64,7 +64,8 @@
   function siteIsSupported() {
     const { protocol, hostname } = location;
     return (protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1")) ||
-           (protocol === "https:" && hostname.endsWith(".devtunnels.ms"));
+           (protocol === "https:" && hostname.endsWith(".devtunnels.ms")) ||
+           (protocol === "https:" && (hostname === "clouddesksite.com" || hostname === "www.clouddesksite.com"));
   }
 
   // Asks the extension directly (externally_connectable), without the content script. This answers even when Chrome

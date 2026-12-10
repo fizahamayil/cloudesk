@@ -15,6 +15,8 @@
     "http://localhost/*",
     "http://127.0.0.1/*",
     "https://*.devtunnels.ms/*",
+    "https://clouddesksite.com/*",
+    "https://www.clouddesksite.com/*",
     "<all_urls>"
   ],
   "background": {
@@ -25,7 +27,9 @@
       "matches": [
         "http://localhost/*",
         "http://127.0.0.1/*",
-        "https://*.devtunnels.ms/*"
+        "https://*.devtunnels.ms/*",
+        "https://clouddesksite.com/*",
+        "https://www.clouddesksite.com/*"
       ],
       "js": [
         "content.js"
@@ -37,7 +41,9 @@
     "matches": [
       "http://localhost/*",
       "http://127.0.0.1/*",
-      "https://*.devtunnels.ms/*"
+      "https://*.devtunnels.ms/*",
+      "https://clouddesksite.com/*",
+      "https://www.clouddesksite.com/*"
     ]
   },
   "action": {

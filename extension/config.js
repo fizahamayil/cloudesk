@@ -14,7 +14,9 @@
 self.CLOUDDESK_SITE_RULES = [
   { protocol: "http:",  host: "localhost" },
   { protocol: "http:",  host: "127.0.0.1" },
-  { protocol: "https:", hostSuffix: ".devtunnels.ms" }
+  { protocol: "https:", hostSuffix: ".devtunnels.ms" },
+  { protocol: "https:", host: "clouddesksite.com" },
+  { protocol: "https:", host: "www.clouddesksite.com" }
 ];
 
 self.isCloudDeskUrl = function (url) {
