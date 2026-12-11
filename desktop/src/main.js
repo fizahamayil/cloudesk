@@ -699,6 +699,7 @@ function start() {
   // Register clouddesk:// for this app (the installer also writes it, for every start of Windows).
   try {
     if (process.env.CLOUDDESK_USER_DATA) { /* automated tests: never touch the system */ }
+    else if (process.windowsStore) { /* Microsoft Store (MSIX): the package manifest registers clouddesk:// */ }
     else if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
     else app.setAsDefaultProtocolClient(PROTOCOL);
   } catch {}

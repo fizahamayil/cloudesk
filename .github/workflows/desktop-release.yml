@@ -1,0 +1,88 @@
+# CloudDesk desktop release: Windows installer (.exe) + Microsoft Store package (.msix) + SHA-256 list.
+# Runs only by hand (Actions > Desktop release > Run workflow) or for a tag like desktop-v2.5.1.
+# Creates a DRAFT GitHub release at most: nothing is published, nothing goes to the website or the Store by itself.
+#
+# Optional repository secrets (Settings > Secrets and variables > Actions). Without them the build still works,
+# the .exe is just not signed. Never commit certificates or passwords.
+#   WIN_CSC_LINK          base64 of a code-signing .pfx (OV certificate), or leave empty
+#   WIN_CSC_KEY_PASSWORD  its password
+# Repository variables (from Partner Center > Product identity, after the Store app name is reserved):
+#   MSIX_IDENTITY_NAME, MSIX_PUBLISHER (e.g. CN=XXXXXXXX-...), MSIX_PUBLISHER_DISPLAY_NAME
+name: Desktop release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Version check (package.json must match the tag)
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("desktop-v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match package.json $v" }
+
+      - name: Build the Windows installer (.exe)
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if (-not $env:CSC_LINK) { Remove-Item Env:CSC_LINK, Env:CSC_KEY_PASSWORD -ErrorAction SilentlyContinue; $env:CSC_IDENTITY_AUTO_DISCOVERY = "false" }
+          npx electron-builder --win nsis --x64 --publish never -c.directories.output=release/ci
+
+      - name: Build the Microsoft Store package (.msix)
+        shell: pwsh
+        run: |
+          npx electron-builder --win dir --x64 --publish never -c.directories.output=release/msix-build
+          $id = "${{ vars.MSIX_IDENTITY_NAME }}"; $pub = "${{ vars.MSIX_PUBLISHER }}"; $name = "${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}"
+          if (-not $id) { $id = "CloudDesk.CloudDesk.Test"; $pub = "CN=CloudDesk Test"; $name = "CloudDesk" }   # until Partner Center values exist
+          ./store/build-msix.ps1 -IdentityName $id -Publisher $pub -PublisherDisplayName $name -OutDir release/ci
+
+      - name: Verify and hash
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem release/ci -File | Where-Object { $_.Extension -in ".exe", ".msix" }
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            "{0}  signature: {1} {2}" -f $f.Name, $sig.Status, $sig.SignerCertificate.Subject
+          }
+          $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content release/ci/SHA256SUMS.txt -Encoding ascii
+          Get-Content release/ci/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clouddesk-desktop-windows
+          path: |
+            desktop/release/ci/*.exe
+            desktop/release/ci/*.msix
+            desktop/release/ci/SHA256SUMS.txt
+
+      - name: Draft GitHub release (tags only, never published automatically)
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            desktop/release/ci/*.exe
+            desktop/release/ci/*.msix
+            desktop/release/ci/SHA256SUMS.txt

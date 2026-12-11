@@ -52,6 +52,29 @@ signatures stay valid after the certificate expires.
 | OV code-signing certificate (Certum, Sectigo, DigiCert, ...) | Paid, yearly | Identity verification. Since 2023 the key must be on a hardware token or cloud HSM | Signs the EXE for direct download and for Store EXE/MSI submissions |
 | EV certificate | Higher price | Company verification | **Since 2024 EV no longer gives instant SmartScreen reputation.** It is treated like OV |
 
+### Free certificate research (2026-12-11)
+
+Question: is there a **free, publicly trusted** Authenticode certificate that CloudDesk (closed source, `"license": "UNLICENSED"`,
+publisher "CloudDesk", owner based in Pakistan) can use? **No.** Nothing was applied for, bought or signed up to.
+
+| Option | Free? | Trusted by Windows? | Closed source OK? | EXE / MSI | Identity check | Expires | GitHub CI | CloudDesk eligible? |
+|---|---|---|---|---|---|---|---|---|
+| SignPath Foundation | Yes | Yes (publisher shown is "SignPath Foundation", not CloudDesk) | **No**: OSI open-source licence, public repository, "no proprietary code" | Yes | Project review + MFA for the team | Managed by SignPath | Yes (GitHub Actions) | **No**: CloudDesk is proprietary |
+| Certum Open Source Code Signing | No (paid, small yearly fee) | Yes | **No** (open-source projects only) | Yes | Personal ID | 1 year | Cloud (SimplySign) is awkward in CI | No |
+| SSL.com (IV / OV / EV) | No | Yes | Yes | Yes | ID / business | 1–3 years (max 459 days per certificate since 2026) | Yes (eSigner cloud) | Yes, if bought |
+| DigiCert (OV / EV, KeyLocker) | No | Yes | Yes | Yes | Business validation | Same | Yes (KeyLocker) | Yes, if bought |
+| GlobalSign (OV / EV) | No | Yes | Yes | Yes | Business validation | Same | Yes (cloud HSM) | Yes, if bought |
+| Azure Artifact Signing | No (about $9.99/month) | Yes | Yes | Yes | Microsoft identity validation | Short-lived certificates, renewed automatically | Yes (official GitHub action) | **Not from Pakistan** according to Microsoft Q&A (individuals: USA/Canada; organisations: USA, Canada, EU, UK) |
+| **Microsoft Store (MSIX)** | **Yes** | Yes (signed by Microsoft) | Yes | **MSIX only** (the Store does not sign EXE/MSI) | Store account: ID + selfie (individual) or D-U-N-S / business papers (company) | — | Upload only | **Yes**: the free route, but only for the Store package |
+| Self-signed | Yes | **No** | — | — | — | — | — | Never used for distribution (local tests only) |
+
+Result: the website `.exe` stays **unsigned** until a paid certificate is approved (cheapest realistic: an OV certificate
+from SSL.com / Certum / Sectigo resellers, or Azure Artifact Signing if Microsoft opens it for your country). The free
+trusted route is the Microsoft Store package. Free programs were checked on signpath.org (terms) and Microsoft Learn;
+the paid vendors' price pages were not fetched in this run, so prices are not quoted here.
+Sources: https://signpath.org/terms · https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements ·
+https://learn.microsoft.com/answers/questions/6055327/azure-artifact-signing-for-international-applicant
+
 SmartScreen: even a signed installer can show "Windows protected your PC" until the file/certificate has built
 reputation from downloads. No option guarantees zero warnings, except installs from the Microsoft Store.
 Sources: https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options ·

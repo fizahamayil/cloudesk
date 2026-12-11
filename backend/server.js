@@ -121,11 +121,14 @@ function installerInfo(file) {
     }
     return { file, size: st.size, sha256: h.sha256, version: (file.match(DESKTOP_FILES.windows) || []).slice(1, 4).join(".") };
 }
+// Microsoft Store listing (optional): set MSSTORE_URL in backend/.env to the REAL listing once Microsoft has published
+// it, e.g. https://apps.microsoft.com/detail/9XXXXXXXXXXX. Not set (or not an apps.microsoft.com address): no Store button.
+const MSSTORE_URL = /^https:\/\/apps\.microsoft\.com\/detail\/[A-Za-z0-9]+(?:[/?][^\s"'<>]*)?$/.test(process.env.MSSTORE_URL || "") ? process.env.MSSTORE_URL : "";
 app.get("/api/desktop/available", (req, res) => {
     const file = desktopInstaller("windows");
     let info = {};
     try { if (file) info = installerInfo(file); } catch {}
-    res.json({ windows: !!file, mac: false, ...info });
+    res.json({ windows: !!file, mac: false, ...info, ...(MSSTORE_URL ? { store: MSSTORE_URL } : {}) });
 });
 app.get("/downloads/desktop/:platform", (req, res) => {
     const file = desktopInstaller(String(req.params.platform));

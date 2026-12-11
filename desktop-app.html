@@ -55,7 +55,7 @@
   <div class="win-download-main">
     <h3>CloudDesk for Windows</h3>
     <p class="small muted">Windows 10 and 11 (64-bit). Share your desktop or control someone else's, join meetings, and use Chrome Access.</p>
-    <div class="row wrap"><a class="btn btn-primary" id="winLink" href="downloads/desktop/windows" download hidden><svg class="ic"><use href="#i-download"/></svg> Download for Windows</a><a class="btn btn-outline" id="openInApp" href="#">Already installed? Open in the app</a></div>
+    <div class="row wrap"><a class="btn btn-primary" id="winLink" href="downloads/desktop/windows" download hidden><svg class="ic"><use href="#i-download"/></svg> Download for Windows</a><a class="btn btn-outline" id="storeLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-windows"/></svg> Get it from Microsoft Store</a><a class="btn btn-outline" id="openInApp" href="#">Already installed? Open in the app</a></div>
     <p class="small muted" id="winNone">The installer has not been built on this server yet.</p>
     <p class="small muted" id="winInfo" hidden></p>
   </div>
@@ -112,6 +112,7 @@
 document.getElementById("openInApp").href="clouddesk://connect?server="+encodeURIComponent(location.origin);
 fetch("/api/desktop/available").then(r=>r.json()).then(a=>{
   const ok=!!a.windows; document.getElementById("winLink").hidden=!ok; document.getElementById("winNone").hidden=ok;
+  if(a.store){const s=document.getElementById("storeLink");s.href=a.store;s.hidden=false;}   // only with a real Store listing (MSSTORE_URL on the server)
   if(ok&&a.file){const i=document.getElementById("winInfo");
     i.textContent="Installer · "+Math.round((a.size||0)/1048576)+" MB"+(a.sha256?" · SHA-256 "+a.sha256:"");i.hidden=false;}
 }).catch(()=>{});
