@@ -82,7 +82,7 @@ Restricted-capability justifications (paste into "Submission options"):
 
   The camera tiles show Chromium's built-in test picture (the screenshots were taken automatically). For a nicer
   listing, retake 04–06 with real cameras (`node tests/store-screenshots.js`, see the file header).
-- **App tile icon (300 × 300) / Store logo:** from `build/icon.png` (1024 px) – export a 300 × 300 PNG.
+- **App tile icon (300 × 300) / Store logo:** `store/listing/StoreIcon-300x300.png` (made from the app icon `build/icon.png`).
 - **Privacy policy URL:** https://clouddesksite.com/cookie-policy.html (public "Privacy & Cookie Policy").
 - **Website:** https://clouddesksite.com · **Support:** https://clouddesksite.com/desktop-app.html and clouddesksite@gmail.com
   (the Contact page needs a login, so it is not used as the support URL).
