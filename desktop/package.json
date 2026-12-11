@@ -4,7 +4,7 @@
   "version": "2.5.0",
   "description": "CloudDesk meetings with Chrome Access and full Desktop Access",
   "author": "CloudDesk",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "main": "src/main.js",
   "scripts": {

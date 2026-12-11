@@ -63,12 +63,16 @@ function start() {
       return { origin: u.origin, at: st.mtimeMs };
     } catch { return null; }
   }
+  // The address built into this copy (config.json). Automated tests may give another one (they never use the real site).
+  function builtInServer() {
+    if (process.env.CLOUDDESK_USER_DATA && process.env.CLOUDDESK_TEST_BUILTIN_SERVER) return process.env.CLOUDDESK_TEST_BUILTIN_SERVER;
+    try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config.json"), "utf8")).server || ""; } catch { return ""; }
+  }
   function loadSettings() {
     if (process.env.CLOUDDESK_SERVER) return { server: process.env.CLOUDDESK_SERVER };
     let s = null;
     try { s = JSON.parse(fs.readFileSync(settingsFile(), "utf8")); } catch {}
-    let builtIn = { server: "" };
-    try { builtIn = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config.json"), "utf8")); } catch {}
+    const builtIn = { server: builtInServer() };
     s = s || { ...builtIn };
     const dl = downloadServer();
     if (dl && dl.at > (s.downloadServerAt || 0)) {
@@ -92,6 +96,12 @@ function start() {
     return u.origin;
   }
   const serverOrigin = () => cleanServer(settings.server || "");
+  // 2.5.1: the installed app always reaches the CloudDesk website. An old saved address that no longer answers (a
+  // dev tunnel, localhost, a test server...) is replaced by the built-in https address instead of asking for one.
+  // Dev mode (not installed, or CLOUDDESK_SERVER set) keeps the address page exactly as before.
+  const BUILT_IN = (() => { const o = cleanServer(builtInServer()); return o.startsWith("https:") || process.env.CLOUDDESK_USER_DATA ? o : ""; })();
+  const AUTO_SERVER = !!BUILT_IN && !process.env.CLOUDDESK_SERVER && (process.env.CLOUDDESK_USER_DATA ? !!process.env.CLOUDDESK_TEST_BUILTIN_SERVER : app.isPackaged);
+  const onBuiltIn = () => AUTO_SERVER && serverOrigin() === BUILT_IN;
   const fromServer = url => { try { return !!serverOrigin() && new URL(url).origin === serverOrigin(); } catch { return false; } };
   const fromAppFile = url => String(url || "").startsWith("file:") && decodeURI(url).replace(/\\/g, "/").includes("/ui/");
 
@@ -294,7 +304,15 @@ function start() {
     else showSetup("");
   }
   function showSetup(message) {
-    clearTimeout(loadTimer); pageLoaded = false; setupMessage = message;
+    clearTimeout(loadTimer); pageLoaded = false;
+    if (AUTO_SERVER && serverOrigin() !== BUILT_IN && !host) {
+      settings = { ...settings, server: BUILT_IN, previousServer: serverOrigin() || settings.server || "" };
+      saveSettings();
+      if (win && !win.isDestroyed()) win.loadURL(BUILT_IN + "/");
+      return;
+    }
+    if (onBuiltIn()) message = "CloudDesk cannot reach " + new URL(BUILT_IN).host + " right now. Check your internet connection - CloudDesk connects by itself as soon as it can.";
+    setupMessage = message;
     if (win && !win.isDestroyed()) win.loadFile(UI("setup.html"));
     waitForServer();
   }
@@ -651,7 +669,12 @@ function start() {
   });
 
   /* ---------- the app's own small windows ---------- */
-  ipcMain.handle("ui:setup-info", e => (trustedUi(e) ? { server: settings.server || "", message: setupMessage } : null));
+  ipcMain.handle("ui:setup-info", e => (trustedUi(e) ? { server: settings.server || "", message: setupMessage, builtIn: onBuiltIn() } : null));
+  ipcMain.handle("ui:retry", e => {                    // "Try again" on the reconnecting page
+    if (!trustedUi(e) || !serverOrigin()) return { ok: false };
+    openStartPage();
+    return { ok: true };
+  });
   ipcMain.handle("ui:save-server", (e, text) => {
     if (!trustedUi(e)) return { ok: false };
     const origin = cleanServer(String(text || "").trim());

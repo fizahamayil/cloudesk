@@ -3,7 +3,7 @@
   "version": "2.5.0",
   "private": true,
   "description": "CloudDesk for Android: a Capacitor shell around the live CloudDesk website (same backend, same accounts)",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "sync": "cap sync android",
     "open": "cap open android",

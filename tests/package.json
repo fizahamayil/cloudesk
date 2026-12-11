@@ -1,6 +1,7 @@
 {
   "name": "clouddesk-tests",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Automated checks for CloudDesk (API rules, email sign-up, Chrome extension, Chrome Access in both directions)",
   "scripts": {

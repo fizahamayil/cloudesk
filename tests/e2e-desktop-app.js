@@ -121,6 +121,62 @@ const micState = page => page.evaluate(() => document.querySelector('[data-actio
     check("...and remembers it", JSON.parse(fs.readFileSync(path.join(ud3, "settings.json"), "utf8")).server === "http://localhost:3000");
   }
 
+  // 2.5.1: the installed app never asks for a server address. CLOUDDESK_TEST_BUILTIN_SERVER stands in for the
+  // built-in https://clouddesksite.com (tests never use the real website).
+  {
+    const http = require("http");
+    const launch = (ud, extra = {}) => { const env = { ...process.env, CLOUDDESK_USER_DATA: ud, ...extra }; delete env.CLOUDDESK_SERVER;
+      return _electron.launch({ executablePath: ELECTRON, args: process.env.ELECTRON_PACKAGED ? ["--no-sandbox"] : ["--no-sandbox", APP], env }); };
+    const B = "http://localhost:3000";
+    // upgraded install: an old dev-tunnel / localhost address that no longer answers was saved by an older version
+    const udOld = path.join(TMP, "ud-stale"); fs.mkdirSync(udOld, { recursive: true });
+    fs.writeFileSync(path.join(udOld, "settings.json"), JSON.stringify({ server: "http://127.0.0.1:9", privacyNoticeShown: true, disableGpu: false }));
+    const a1 = await launch(udOld, { CLOUDDESK_TEST_BUILTIN_SERVER: B });
+    const w1 = await a1.firstWindow();
+    let sawSetup = false; w1.on("framenavigated", f => { if (f === w1.mainFrame() && /setup\.html/.test(f.url())) sawSetup = true; });
+    const got1 = await waitFor(() => /localhost:3000/.test(w1.url()) ? w1.url() : "", 20000);
+    check("upgraded install with an old unreachable address: connects to the CloudDesk website by itself", !!got1, w1.url());
+    check("...without showing the server address page", !sawSetup && !/setup\.html/.test(w1.url()));
+    await a1.close();
+    const s1 = JSON.parse(fs.readFileSync(path.join(udOld, "settings.json"), "utf8"));
+    check("...saves the website address and keeps the other settings", s1.server === B && s1.previousServer === "http://127.0.0.1:9" && s1.privacyNoticeShown === true && s1.disableGpu === false, JSON.stringify(s1));
+    const a1b = await launch(udOld, { CLOUDDESK_TEST_BUILTIN_SERVER: B });
+    const w1b = await a1b.firstWindow();
+    check("...and the next start opens it directly", !!(await waitFor(() => /localhost:3000/.test(w1b.url()) ? w1b.url() : "", 15000)), w1b.url());
+    await a1b.close();
+
+    // clean install: nothing saved -> the built-in website
+    const udNew = path.join(TMP, "ud-clean"); fs.mkdirSync(udNew, { recursive: true });
+    const a2 = await launch(udNew, { CLOUDDESK_TEST_BUILTIN_SERVER: B });
+    const w2 = await a2.firstWindow();
+    check("clean install: opens the CloudDesk website with no address to type", !!(await waitFor(() => /localhost:3000/.test(w2.url()) ? w2.url() : "", 15000)), w2.url());
+    await a2.close();
+
+    // existing install whose saved address works (e.g. a developer's own server): kept
+    const udDev = path.join(TMP, "ud-dev"); fs.mkdirSync(udDev, { recursive: true });
+    fs.writeFileSync(path.join(udDev, "settings.json"), JSON.stringify({ server: B }));
+    const a3 = await launch(udDev, { CLOUDDESK_TEST_BUILTIN_SERVER: "http://127.0.0.1:3996" });
+    const w3 = await a3.firstWindow();
+    check("existing install with a working saved address: keeps using it", !!(await waitFor(() => /localhost:3000/.test(w3.url()) ? w3.url() : "", 15000)), w3.url());
+    await a3.close();
+    check("...and does not change it", JSON.parse(fs.readFileSync(path.join(udDev, "settings.json"), "utf8")).server === B);
+
+    // the website itself cannot be reached (no internet): a "reconnecting" page, no address field, opens by itself later
+    const udOff = path.join(TMP, "ud-offline"); fs.mkdirSync(udOff, { recursive: true });
+    const OFF = "http://127.0.0.1:3997";
+    const a4 = await launch(udOff, { CLOUDDESK_TEST_BUILTIN_SERVER: OFF });
+    const w4 = await a4.firstWindow();
+    await waitFor(() => /setup\.html/.test(w4.url()), 15000);
+    await sleep(800);
+    const off = await w4.evaluate(() => ({ title: document.getElementById("title").textContent, form: document.getElementById("s").checkVisibility(),
+      retry: document.getElementById("retry").checkVisibility(), msg: document.getElementById("err").textContent, hints: [...document.querySelectorAll(".first")].some(e => e.checkVisibility()) }));
+    check("website unreachable: a 'Connecting to CloudDesk' page with Try again and no server address field", off.title === "Connecting to CloudDesk" && !off.form && off.retry && !off.hints && /cannot reach 127\.0\.0\.1:3997/.test(off.msg), JSON.stringify(off));
+    await shot(w4, "app-reconnecting");
+    const late = http.createServer((q, r) => { r.writeHead(200, { "content-type": q.url.startsWith("/api/") ? "application/json" : "text/html" }); r.end(q.url.startsWith("/api/") ? "{}" : "<!doctype html><title>back</title><p>up</p>"); }).listen(3997, "127.0.0.1");
+    check("...and opens the website by itself when it answers again", !!(await waitFor(() => /127\.0\.0\.1:3997\/$/.test(w4.url()) ? w4.url() : "", 20000)), w4.url());
+    await a4.close(); late.close();
+  }
+
   // ELECTRON_PACKAGED=1: ELECTRON_PATH is the installed app itself (resources/app inside), as the installer ships it
   const app = await _electron.launch({ executablePath: ELECTRON, args: process.env.ELECTRON_PACKAGED ? ["--no-sandbox"] : ["--no-sandbox", APP],
     env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, "ud"), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_INPUT_LOG: LOG, CLOUDDESK_TEST_AUTO_ALLOW: "1", CLOUDDESK_TEST_FAKE_MEDIA: "1", CLOUDDESK_TEST_FAKE_AUDIO_FILE: TONE_APP } });

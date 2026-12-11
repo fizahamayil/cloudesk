@@ -15,18 +15,27 @@ h1{font-size:21px;margin:0 0 8px}
 /* while CloudDesk is only waiting for the server, the first-run "which address" hints are not shown */
 .card:has(#wait:not([hidden])) .hint{display:none}
 .card:has(#wait:not([hidden])) form{margin-top:14px}
+/* 2.5.1: the installed app on its own website - no address to type, only "reconnecting" */
+#retry{margin-top:16px;padding:.72rem 1.4rem}#retry[hidden],#other[hidden],.card.builtin .first{display:none}
+.card.builtin #err{color:var(--muted);font-weight:500}
+#other{margin-top:14px;font-size:13px;color:var(--muted)}#other summary{cursor:pointer}#other form{margin-top:10px}
 #err{color:var(--red);min-height:1.4em;font-size:13px;font-weight:600}#err:empty{min-height:0}form{display:grid;gap:10px}form button{margin-top:4px;padding:.72rem 1rem}</style></head>
-<body><span class="blob b1"></span><span class="blob b2"></span><div class="card">
+<body><span class="blob b1"></span><span class="blob b2"></span><div class="card" id="card">
   <div class="logo"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></svg></span>CloudDesk</div>
-  <h1>Connect to your CloudDesk server</h1>
+  <h1 id="title">Connect to your CloudDesk server</h1>
   <p class="muted" style="margin:0" id="wait" hidden>Waiting for the server… CloudDesk opens it by itself as soon as it answers.</p>
-  <p class="muted" style="margin:0">Usually you never need this page: CloudDesk uses the website you downloaded it from. You can also open your CloudDesk website and press <b>Open in the app</b>.</p>
-  <ul class="hint"><li><i>1</i><span>Same computer as the server: <b>http://localhost:3000</b></span></li><li><i>2</i><span>Another computer: your website address, e.g. <b>https://…devtunnels.ms</b> or your live domain</span></li></ul>
+  <p class="muted first" style="margin:0">Usually you never need this page: CloudDesk uses the website you downloaded it from. You can also open your CloudDesk website and press <b>Open in the app</b>.</p>
+  <ul class="hint first"><li><i>1</i><span>Same computer as the server: <b>http://localhost:3000</b></span></li><li><i>2</i><span>Another computer: your website address, e.g. <b>https://…devtunnels.ms</b> or your live domain</span></li></ul>
+  <div id="slot"></div>
+  <button type="button" id="retry" hidden>Try again</button>
+  <details id="other" hidden><summary>Use a different server address</summary><div id="otherSlot"></div></details>
   <form id="f"><label for="s">Server address</label><input id="s" placeholder="https://your-server.example.com" autofocus spellcheck="false"><div id="err" role="alert"></div><button type="submit">Connect</button></form>
 </div>
 <script>
 s.value="http://localhost:3000";
 if(!window.ui){ err.textContent="CloudDesk could not start this page. Close CloudDesk and open it again."; }
-else ui.call("ui:setup-info").then(i=>{ if(i){ s.value=i.server||"http://localhost:3000"; err.textContent=i.message||""; wait.hidden=!(i.server&&i.message); } }).catch(()=>{});
+else ui.call("ui:setup-info").then(i=>{ if(i){ s.value=i.server||"http://localhost:3000"; err.textContent=i.message||""; wait.hidden=!(i.server&&i.message);
+  if(i.builtIn){ card.classList.add("builtin"); title.textContent="Connecting to CloudDesk"; slot.appendChild(err); retry.hidden=false; other.hidden=false; otherSlot.appendChild(f); s.removeAttribute("autofocus"); s.value=""; } } }).catch(()=>{});
+retry.addEventListener("click",async()=>{ retry.disabled=true; const r=await ui.call("ui:retry").catch(()=>null); if(!r||!r.ok) retry.disabled=false; });
 f.addEventListener("submit",async e=>{ e.preventDefault(); err.textContent="Connecting…"; const r=await ui.call("ui:save-server",s.value).catch(x=>({ok:false,message:String(x&&x.message||x)})); if(!r||!r.ok) err.textContent=(r&&r.message)||"That address cannot be used."; });
 </script></body></html>
