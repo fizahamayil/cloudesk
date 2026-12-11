@@ -1,0 +1,5 @@
+# SHA-256 of the CloudDesk Windows installers (computed 2026-12-11 06:38 UTC)
+# "production" = the file served at https://clouddesksite.com/downloads/desktop/windows (downloaded and hashed on that
+# date; it matched /api/desktop/available and the copy in desktop/dist).
+41e5730f4111e3676249c667036e852067965486f2ebb88ab6be7a125918c997  CloudDesk-Setup-2.5.0.exe   (production, 83,536,822 bytes)
+54665abe1ac16d8bbfa84be4ee5420282f7319dc8e3315f52b5ba57ac410bef7  CloudDesk-Setup-2.2.0.exe   (previous release, kept in desktop/dist, 88,939,734 bytes)

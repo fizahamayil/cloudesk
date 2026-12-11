@@ -65,6 +65,10 @@ body.meeting-page .toasts,body:has(.meet-head) .toasts{top:auto;bottom:1.2rem;ri
 /* ---------- 5. Footer: Certified & Verified ---------- */
 .site-trust{max-width:1200px;margin:0 auto;padding:1.2rem clamp(1rem,3vw,2rem);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
 .site-trust[hidden]{display:none}
+/* "Security scan" line: a scan result, not a certification - small and plain, separate from Certified & Verified */
+.site-footer .site-scan{max-width:1200px;box-sizing:border-box;margin:0 auto;padding:.6rem clamp(1rem,3vw,2rem);font-size:.8rem;color:var(--muted)}
+.site-scan a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.site-scan a:hover{color:var(--accent)}
 .site-trust h4{margin:0;font-size:.9rem;color:var(--text);display:flex;align-items:center;gap:.45rem;text-transform:none;letter-spacing:0}
 .site-trust h4 .ic{width:16px;height:16px;color:var(--accent)}
 .trust-badges{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0;padding:0}

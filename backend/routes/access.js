@@ -17,7 +17,6 @@
  */
 const express = require("express");
 const crypto = require("crypto");
-const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const AccessSession = require("../models/accessSession");
 const User = require("../models/user");
@@ -48,7 +47,6 @@ const safeEqual = (a, b) => {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
-const asDate = d => (d ? new Date(d) : null);
 
 module.exports = function createAccessRouter({ getRoom, isActive, pushServerMessage, onSessionEnded }) {
   const router = express.Router();

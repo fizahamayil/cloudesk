@@ -1,3 +1,53 @@
+# CloudDesk
+
+## What is CloudDesk
+
+CloudDesk is a one-to-one video meeting service with remote help built in. Two people meet in the browser or in the
+CloudDesk desktop app (Windows) with camera, microphone, chat and screen sharing. With the other person's permission,
+one participant can also control their Chrome browser (Chrome Access, through the CloudDesk Chrome extension) or their
+whole Windows desktop (Desktop Access, through the desktop app). Every access session ends with an activity report for
+both people. The live service is at https://clouddesksite.com.
+
+The project contains the website (HTML/CSS/JS in the root folder), the Node.js + Express + MongoDB backend
+(`backend/`), the Electron desktop app (`desktop/`), the Chrome extension (`extension/`) and the automated tests
+(`tests/`). The REST API is described in [docs/API.md](docs/API.md).
+
+## Getting started
+
+**Use it:** open https://clouddesksite.com, create an account and start or join a meeting. For Desktop Access, install
+the Windows app from the Download page.
+
+**Run your own server (development):**
+
+1. Install the current Node.js LTS (and MongoDB, or let the backend start its built-in database).
+2. Create `backend/.env` with your settings (the table in section 7 "Configuration" below lists them; the email
+   settings are needed for sign-up codes). On Windows, `CREATE-ENV-FILE.bat` creates and opens it.
+3. Start the server:
+   ```
+   cd backend
+   npm install
+   npm start
+   ```
+   On Windows you can also double-click `START-CLOUDDESK.bat`.
+4. Open http://localhost:3000. http://localhost:3000/api/health shows the database and email status.
+5. Desktop app (optional): `cd desktop && npm install && npm start`.
+
+More detail: sections 2–8 below and `INSTALL-WINDOWS.md`.
+
+## Reporting bugs and requesting features
+
+Please use GitHub Issues: https://github.com/fizahamayil/cloudesk/issues. Describe what you did, what you expected
+and what happened (with your browser / app version). Security problems: please write to clouddesksite@gmail.com
+instead of opening a public issue.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the process (fork, branch, pull request,
+review) and the requirements (code style, tests, no secrets in commits). CloudDesk is released under the
+[MIT License](LICENSE).
+
+---
+
 # CloudDesk 2.4.0 — Three admin live views + every meeting discoverable
 
 **New in 2.4.0:** Admin → Live Meeting Monitoring shows, for each meeting you open, *Camera 1 | Camera 2 | System view*

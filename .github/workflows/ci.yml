@@ -1,0 +1,50 @@
+# CI: lint + the fast tests on every push and pull request.
+# The tests start the backend with a test harness (in-memory data, a local test mail server); they need no production
+# secrets, no database server and no browser.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: "1"   # do not download a MongoDB binary during npm ci (the tests do not use it)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            tests/package-lock.json
+
+      - name: Install (root lint tools, backend, tests)
+        run: |
+          npm ci
+          npm ci --prefix backend
+          npm ci --prefix tests
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test - API
+        working-directory: tests
+        run: node api-test.js
+
+      - name: Test - login
+        working-directory: tests
+        run: node login-test.js
+
+      - name: Test - email (sign-up and password reset against a local test mail server)
+        working-directory: tests
+        run: node email-test.js

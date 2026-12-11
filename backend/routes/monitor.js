@@ -60,7 +60,6 @@ function setRecordings(r) { recordings = r; }
 // and whose screen / Chrome it shows. Chrome Access is shown from the controlling page (the live Chrome picture it
 // receives), but it belongs to the OTHER participant (the host of the Chrome Access), whose client decides the label.
 function systemView(people) {
-  const by = new Map(people.map(p => [p.pid, p]));
   const order = ["desktop-access", "screen", "chrome-access"];
   const src = people.filter(p => SYS_KINDS.has(p.sys)).sort((a, b) => order.indexOf(a.sys) - order.indexOf(b.sys))[0];
   if (!src) return null;

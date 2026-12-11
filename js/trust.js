@@ -13,6 +13,29 @@
   "use strict";
   var APPROVED = [];   // nothing approved yet (2026-12-10). See CERTIFICATIONS.md.
 
+  // "Security scan": public scan RESULTS (not certifications), each with the date it was checked and a link to the
+  // live result. Shown as one small line, separate from "Certified & Verified". Update the grade and date after a
+  // re-scan; never list a result that has not been checked. Evidence: certification-evidence/.
+  var SCANS = [
+    { text: "SSL Labs grade A+ (checked 11 Dec 2026)", url: "https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com" }
+  ];
+
+  function renderScans(footer) {
+    var list = SCANS.filter(function (s) { return s && s.text && /^https:\/\//.test(String(s.url || "")); });
+    if (!footer || !list.length || footer.querySelector(".site-scan")) return;
+    var p = document.createElement("p");
+    p.className = "site-scan";
+    p.appendChild(document.createTextNode("Security scan: "));
+    list.forEach(function (s, i) {
+      if (i) p.appendChild(document.createTextNode(" · "));
+      var a = document.createElement("a");
+      a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = s.text;
+      p.appendChild(a);
+    });
+    footer.insertBefore(p, footer.querySelector(".site-footer-bottom"));
+  }
+
   function current(list, now) {
     return list.filter(function (b) {
       if (!b || !b.name || !/^https:\/\//.test(String(b.url || ""))) return false;
@@ -23,6 +46,7 @@
 
   function render() {
     var footer = document.querySelector(".site-footer");
+    renderScans(footer);
     var list = current(APPROVED, new Date());
     if (!footer || !list.length || footer.querySelector(".site-trust")) return;
     var box = document.createElement("section");
@@ -52,6 +76,6 @@
     footer.insertBefore(box, footer.querySelector(".site-footer-bottom"));
   }
 
-  window.CloudDeskTrust = { current: current };   // for tests
+  window.CloudDeskTrust = { current: current, scans: SCANS };   // for tests
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
 })();

@@ -15,6 +15,9 @@ param(
   [string]$Version = ""                               # default: package.json version + ".0"
 )
 $ErrorActionPreference = "Stop"
+# absolute paths: .NET (System.Drawing) resolves relative paths against the process folder, not PowerShell's location
+if (-not [IO.Path]::IsPathRooted($AppDir)) { $AppDir = Join-Path (Get-Location).Path $AppDir }
+if (-not [IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path (Get-Location).Path $OutDir }
 $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
 if (-not $kit) { throw "Windows 10/11 SDK (makeappx.exe) not found" }
 $makeappx = $kit.FullName; $signtool = Join-Path $kit.DirectoryName "signtool.exe"

@@ -11,7 +11,9 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + name + (extra !== "" ? "  [" + extra + "]" : "")); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function waitFor(fn, timeout = 15000, step = 150) { const end = Date.now() + timeout; while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch {} await sleep(step); } return null; }
-const args = ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
+// --force-device-scale-factor=1: with Windows display scaling (e.g. 150 %) Chrome scales synthetic wheel deltas, so the
+// exact "scroll arrives as 120" check would depend on the test computer
+const args = ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--force-device-scale-factor=1"];
 const BASE = "http://localhost:3000";
 const fakeApp = () => {
   window.__inputs = []; window.__prep = []; window.__denyNext = false;
@@ -69,6 +71,9 @@ const fakeApp = () => {
   await guest.click("#joinForm button[type=submit]");
   await guest.waitForURL(/meeting\.html/, { timeout: 15000 });
   await waitFor(() => guest.evaluate(() => /Connected/.test(document.getElementById("meetStatus").textContent)), 30000);
+  // both sides: the host's own connection can report "Connected" a moment after the guest's, and a request sent before
+  // that is refused by the page ("Meeting connection is not ready yet")
+  await waitFor(() => host.evaluate(() => /Connected/.test(document.getElementById("meetStatus").textContent)), 30000);
   await sleep(1200);
 
   const buttons = await guest.evaluate(() => ({ c: document.querySelector('[data-action="request-access"]').textContent.trim(), d: document.querySelector('[data-action="request-desktop"]').textContent.trim() }));

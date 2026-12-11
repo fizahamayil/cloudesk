@@ -8,16 +8,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.1">
+<link rel="stylesheet" href="css/styles.css?v=2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.1">
-<link rel="stylesheet" href="css/pages.css?v=2.5.1">
-<script src="js/ux.js?v=2.5.1" defer></script>
-<script src="js/pwa.js?v=2.5.1" defer></script>
-<script src="js/trust.js?v=2.5.1" defer></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.2">
+<link rel="stylesheet" href="css/pages.css?v=2.5.2">
+<script src="js/ux.js?v=2.5.2" defer></script>
+<script src="js/pwa.js?v=2.5.2" defer></script>
+<script src="js/trust.js?v=2.5.2" defer></script>
+<script src="js/theme-init.js?v=2.5.2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -106,16 +106,8 @@
   </div>
   <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
 </footer>
-<script src="js/consent.js?v=2.5.1"></script>
-<script src="js/app.js?v=2.5.1"></script>
-<script>
-document.getElementById("openInApp").href="clouddesk://connect?server="+encodeURIComponent(location.origin);
-fetch("/api/desktop/available").then(r=>r.json()).then(a=>{
-  const ok=!!a.windows; document.getElementById("winLink").hidden=!ok; document.getElementById("winNone").hidden=ok;
-  if(a.store){const s=document.getElementById("storeLink");s.href=a.store;s.hidden=false;}   // only with a real Store listing (MSSTORE_URL on the server)
-  if(ok&&a.file){const i=document.getElementById("winInfo");
-    i.textContent="Installer · "+Math.round((a.size||0)/1048576)+" MB"+(a.sha256?" · SHA-256 "+a.sha256:"");i.hidden=false;}
-}).catch(()=>{});
-</script>
+<script src="js/consent.js?v=2.5.2"></script>
+<script src="js/app.js?v=2.5.2"></script>
+<script src="js/page-desktop-app.js?v=2.5.2"></script>
 </body>
 </html>

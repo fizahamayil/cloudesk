@@ -1,7 +1,7 @@
 {
   "name": "clouddesk-desktop",
   "productName": "CloudDesk",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "CloudDesk meetings with Chrome Access and full Desktop Access",
   "author": "CloudDesk",
   "license": "MIT",
@@ -16,8 +16,8 @@
     "koffi": "2.16.0"
   },
   "devDependencies": {
-    "electron": "37.2.0",
-    "electron-builder": "26.0.18"
+    "electron": "37.10.3",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "com.clouddesk.desktop",

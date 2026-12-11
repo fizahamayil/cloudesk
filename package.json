@@ -1,0 +1,14 @@
+{
+  "name": "clouddesk",
+  "private": true,
+  "license": "MIT",
+  "description": "CloudDesk: lint tooling for the website (js/) and the backend (backend/)",
+  "scripts": {
+    "lint": "eslint js backend sw.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.15.0"
+  }
+}

@@ -24,7 +24,7 @@
     var go = document.createElement("button"); go.type = "button"; go.className = "btn btn-primary btn-sm"; go.textContent = actionLabel;
     var no = document.createElement("button"); no.type = "button"; no.className = "btn btn-ghost btn-sm"; no.textContent = "Not now";
     go.addEventListener("click", function () { bar.hidden = true; onAction(); });
-    no.addEventListener("click", function () { bar.hidden = true; try { sessionStorage.setItem("clouddesk-pwa-dismissed", "1"); } catch (e) {} });
+    no.addEventListener("click", function () { bar.hidden = true; try { sessionStorage.setItem("clouddesk-pwa-dismissed", "1"); } catch {} });
     bar.append(span, go, no);
     bar.hidden = false;
   }
@@ -55,7 +55,7 @@
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     var dismissed = false;
-    try { dismissed = sessionStorage.getItem("clouddesk-pwa-dismissed") === "1"; } catch (err) {}
+    try { dismissed = sessionStorage.getItem("clouddesk-pwa-dismissed") === "1"; } catch {}
     if (dismissed || /meeting\.html$/.test(location.pathname)) return;
     showBar("Install CloudDesk for quick access from your home screen or Start menu.", "Install", function () {
       e.prompt();

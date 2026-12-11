@@ -4,6 +4,32 @@ Researched 2026-12-10. **Nothing below is approved yet.** The website footer sec
 (`js/trust.js`) shows only entries in its `APPROVED` list, and that list is empty. It stays hidden until a program
 really approves CloudDesk. Never list a pending application there.
 
+## Evidence summary (verified 2026-12-11)
+
+Genuine reports are in `certification-evidence/` (see its README for the Completed / Pending / Requires your action
+checklist).
+
+| Item | Verified status | Source / evidence |
+|---|---|---|
+| SSL Labs (Qualys) | **A+** (scan 2026-12-11; TLS 1.2/1.3 only, Let's Encrypt ECDSA certificate valid to 2027-03-10). A scan result, not a certification: shown in the website footer as a separate "Security scan" line (js/trust.js `SCANS`), never under "Certified & Verified" | https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com · `certification-evidence/ssl-labs/` |
+| Mozilla HTTP Observatory | **B+ (80/100)** live. The only failed test is the CSP (`script-src 'unsafe-inline'`, −20). The CSP fix (all inline scripts moved to files, `script-src 'self'`) is committed and tested locally but **not deployed**; the grade stays B+ here until it is deployed and a new scan confirms the result | https://developer.mozilla.org/en-US/observatory/analyze?host=clouddesksite.com · `certification-evidence/mozilla-observatory/` |
+| OpenSSF Best Practices | **In progress: project 17999, passing level 82 %** (not awarded). Applies since the MIT license (2026-12-11). Shown on the website only after it is awarded | https://www.bestpractices.dev/projects/17999 · `certification-evidence/openssf/` |
+| Windows App Certification Kit | **Overall PASS** on the test-signed MSIX (23/24 tests; the optional "Blocked executables" test reports Electron/Chromium binaries and the Desktop Access input helpers – only relevant for Windows S mode). A pre-check, not a Store certification | `certification-evidence/wack/` |
+| Code signing | **Not signed**: the production installer CloudDesk-Setup-2.5.0.exe (SHA-256 41e5730f…c997) has no signature | `certification-evidence/code-signing/` |
+| Microsoft Store | **Not submitted.** Package, listing and screenshots prepared (`desktop/store/`) | – |
+
+### Microsoft Store: steps that need your account
+
+1. Sign in at https://storedeveloper.microsoft.com with your Microsoft account and choose Individual (government ID
+   + selfie, free) or Company (D-U-N-S / business documents, free) – company if the publisher name should be a business.
+2. Accept the App Developer Agreement.
+3. Partner Center → Apps and games → New product → **MSIX or PWA app** → reserve the name "CloudDesk".
+4. Copy the identity values (Product identity page: Package/Identity/Name, Package/Identity/Publisher,
+   PublisherDisplayName) – I build the final MSIX with them (`desktop/store/build-msix.ps1`).
+5. Approve the privacy-policy wording about activity reports and admin monitoring, and a reviewer test account.
+6. Upload the package, the listing text and screenshots (prepared), fill in age rating and pricing (free), then
+   **you** press Submit. Certification takes up to about 3 business days.
+
 ## How to add an approved badge
 1. Get the approval and a public verification URL from the issuing organization (not a screenshot, not an email).
 2. Add one entry to `APPROVED` in `js/trust.js`: `{ name, issuer, url, expires }`. `url` must be the issuer's own page.
@@ -17,7 +43,7 @@ really approves CloudDesk. Never list a pending application there.
 | Google OAuth brand verification | https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification | No fee is published for brand verification with basic scopes (sign-in only) | Yes, if "Continue with Google" is used in production | Your name and logo on Google's sign-in screen. No public badge | **Not started.** Needs your Google Cloud console, a public homepage and a privacy policy on the same verified domain |
 | Google Search Console (domain ownership) | https://search.google.com/search-console | Yes | Yes | Proof of domain ownership (also needed for the OAuth step above). No public badge | **Not started.** Needs your Google account plus a DNS TXT record (you change DNS, not me) |
 | MDN HTTP Observatory | https://developer.mozilla.org/en-US/observatory | Yes, an open scan | Any public site | A security-header **grade**. A scan result, not a certification, so it is not shown as a badge | Can be run by anyone once the site is live. Our headers (CSP, HSTS, nosniff, frame-ancestors) are already set in `backend/server.js` |
-| OpenSSF Best Practices Badge | https://www.bestpractices.dev | Yes (self-certification) | **No.** It is for open-source projects with a public repository. CloudDesk is `UNLICENSED` / private | Badge | Not applicable unless CloudDesk is open-sourced |
+| OpenSSF Best Practices Badge | https://www.bestpractices.dev | Yes (self-certification) | **Yes, since 2026-12-11** (MIT license, public repository) | Badge | **In progress** (project 17999, 82 % of the passing level on 2026-12-11). https://www.bestpractices.dev/projects/17999 |
 | Chrome Web Store (publish the extension) | https://developer.chrome.com/docs/webstore/register | **No.** $5 one-time fee | Yes | Store listing and review. No badge | Paid, so not pursued without your approval |
 | Google Play (Android app) | https://support.google.com/googleplay/android-developer/answer/6112435 | **No.** $25 one-time fee plus ID | Yes, once the Android build exists | Store listing | Paid, so not pursued without your approval |
 | Apple Developer Program (macOS signing and notarization) | https://developer.apple.com/programs/ | **No.** $99 per year | Yes | Signed and notarized Mac app | Paid, so not pursued without your approval |

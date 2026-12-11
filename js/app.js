@@ -5,8 +5,6 @@
 
 window.CloudDesk = window.CloudDesk || {};
 
-const wait = (ms = 700) =>
-  new Promise(resolve => setTimeout(resolve, ms));
 
 const makeCode = () =>
   Array.from(
@@ -95,6 +93,7 @@ window.CloudDeskAuth = authStore;
 let micStream = null;
 let cameraStream = null;
 let screenStream = null;
+let remotePeerId = null;   // the other participant's id (was an undeclared global: reading it before the first connection threw)
 let tabAudioStream = null;   // Chrome Access: sound of the owner's shared tab (owner chose it in Chrome's tab picker)
 let desktopAudioStream = null;   // Desktop Access "Share audio": the shared computer's whole system sound (Windows loopback)
 // Mix microphone + captured browser/system audio during remote browser access.
@@ -104,7 +103,6 @@ let audioMixKey = "";
 let audioMixTrack = null;
 let peerConnection = null;
 let meetingSessionId = null;
-let meetingStartedAt = null;
 let unreadChatCount = 0;
 
 // Small helper used by the email-code / password-reset / contact features below.
@@ -272,7 +270,7 @@ CloudDesk.services = {
 
 (() => {
   if (window.__cdHandoff) return;            // a hand-off page logs in first, then loads the meeting again
-  const { services: api, data } = CloudDesk;
+  const { services: api } = CloudDesk;
 
   const $ = (selector, root = document) =>
     root.querySelector(selector);
@@ -319,7 +317,6 @@ let signalTimer = null;
 let signalCursor = 0;
 let localParticipantId = storeSafeId();
 window.__cdMeetingId = () => localParticipantId;   // 2.3.0: this page's participant id, read by js/meeting-privacy.js
-let chatMessages = [];
 let pendingIceCandidates = [];
 let meetingReady = false;
 let participantRoster = new Map();
@@ -1395,7 +1392,6 @@ function storeSafeId() {
       if (response.ok) {
         const result = await response.json();
         meetingSessionId = result.sessionId;
-        meetingStartedAt = Date.now();
         startMeetingHeartbeat();
       } else if (response.status === 412) {
         const result = await response.json().catch(() => ({}));
@@ -2243,7 +2239,6 @@ function storeSafeId() {
     })().finally(() => { IPS.pending = null; });
     return IPS.pending;
   }
-  function lookupPublicIp() { return lookupIps().then(s => s.list[0] || null); }   // the first address (older message field)
   // what the owner tells the other person (public addresses only; never the local network ones)
   const ownerIpFields = () => ({ ownerIp: IPS.list[0] || null, ownerIps: IPS.list, ownerIpErr: IPS.state === "error" ? IPS.error : "" });
   function peerIps(m) {                                // from the other person's netstate / ns message
@@ -3713,7 +3708,7 @@ function storeSafeId() {
     }, 1000);
   }
 
-  function openRemoteBrowserWorkspace(hostName) {
+  function openRemoteBrowserWorkspace() {
     const card = $("#remoteBrowserCard");
     if (!card) return;
     clearTimeout(RB.closeTimer);
@@ -4690,7 +4685,7 @@ function storeSafeId() {
           toast("Microphone on", "success");
         }
         renderParticipants();
-      } catch (err) {
+      } catch {
         toast("Microphone permission is required", "error");
       }
     }
@@ -4722,7 +4717,7 @@ function storeSafeId() {
           await broadcastMedia();
           toast("Camera on", "success");
         }
-      } catch (err) {
+      } catch {
         toast("Camera permission is required", "error");
       }
     }

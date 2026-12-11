@@ -56,7 +56,7 @@ router.post("/", async (req, res) => {
       message: "Room created successfully",
       room
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({
       message: "Could not create room"
     });
@@ -83,7 +83,7 @@ router.get("/:code", async (req, res) => {
     if (refusal && refusal.code !== "MEETING_LOCKED") return res.status(refusal.status).json({ message: refusal.message, code: refusal.code });
 
     res.json({ room });
-  } catch (err) {
+  } catch {
     res.status(500).json({
       message: "Could not find room"
     });

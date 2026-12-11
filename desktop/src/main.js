@@ -178,6 +178,10 @@ function start() {
   if (firstServer.startsWith("http:") && !isLocalHost(new URL(firstServer).hostname)) app.commandLine.appendSwitch("unsafely-treat-insecure-origin-as-secure", firstServer);
 
   app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");   // a covered window keeps running normally
+  // 2.5.1: HTTP/1.1 only. The CloudDesk server (nginx) does not offer HTTP/2 anyway, but on some networks the TLS
+  // handshake of this Chromium (138) that ASKS for h2 is reset (ERR_CONNECTION_RESET on every request, so the app
+  // stayed on the server-address page although the website was up). Without the h2 offer the same request works.
+  app.commandLine.appendSwitch("disable-http2");
   // 2.1.1 (Desktop Access smoothness): while the owner's CloudDesk window is minimized or behind other programs - the
   // normal case while someone controls the desktop - Chromium would otherwise lower the priority of the CloudDesk page,
   // which captures and encodes the screen and passes the controller's mouse on. Keep it at normal priority.

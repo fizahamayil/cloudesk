@@ -1,5 +1,4 @@
 require("./config");
-const jwt = require("jsonwebtoken");
 
 // Returns the logged-in user's id from "Authorization: Bearer <token>" (or ?token= for beacons), or null.
 function userIdFromRequest(req) {

@@ -33,10 +33,11 @@ app.use(cors((req, callback) => {
     callback(null, { origin: allowed });
 }));
 
-// Security headers on every answer. Inline scripts stay allowed because the existing pages use them.
+// Security headers on every answer. 2.5.2: no inline scripts (all page scripts are files in js/), so script-src is
+// 'self' only. Inline styles stay allowed: the pages and scripts set style attributes.
 const CONTENT_SECURITY_POLICY = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://images.unsplash.com",   // 2.2.1: the people in the home page's meeting picture
@@ -255,7 +256,6 @@ app.get("/admin", (req, res) => {
    participant, and only participants of THIS meeting can read its messages. A meeting holds at most 2 people.
    Chrome Access (request / decision / session) has its own server-enforced API in routes/access.js; the server
    tells both participants about every state change with an "access-state" message on this channel. */
-const jwt = require("jsonwebtoken");
 
 const signalRooms = new Map();           // code -> { messages, owners: Map<pid,userId>, members: Set<pid>, seen: Map<pid,ts>, left: Set<pid>, touched }
 let signalSequence = 0;

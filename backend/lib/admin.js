@@ -14,7 +14,7 @@ async function requireAdmin(req, res, next) {
     if (!admin) return res.status(401).json({ message: "Please sign in as admin.", code: "ADMIN_LOGIN_REQUIRED" });
     req.admin = admin;
     next();
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Could not check the admin session" });
   }
 }

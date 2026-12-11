@@ -297,7 +297,9 @@ const micState = page => page.evaluate(() => document.querySelector('[data-actio
 
   // the pointer: hover, click, right click, wheel, keys, text
   const box = await c.evaluate(() => { const v = document.getElementById("rdVideo"); const r = v.getBoundingClientRect(); const s = Math.min(r.width / v.videoWidth, r.height / v.videoHeight); return { x: r.left + (r.width - v.videoWidth * s) / 2, y: r.top + (r.height - v.videoHeight * s) / 2, w: v.videoWidth * s, h: v.videoHeight * s }; });
-  const disp = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds);
+  // the input log is in PHYSICAL screen pixels (what Windows SendInput uses); Electron reports the display in DIPs,
+  // so with display scaling (e.g. 150 %) the expected spot is converted to physical pixels the same way
+  const disp = await app.evaluate(({ screen }) => { const b = screen.getPrimaryDisplay().bounds; return process.platform === "win32" ? screen.dipToScreenRect(null, b) : b; });
   fs.writeFileSync(LOG, "");
   for (let i = 0; i <= 20; i++) await c.mouse.move(box.x + box.w * (0.1 + i * 0.03), box.y + box.h * 0.4);
   await sleep(500);

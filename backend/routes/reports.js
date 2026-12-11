@@ -118,7 +118,7 @@ function createReportsRouter({ pushServerMessage }) {
       const tz = Number(req.body && req.body.tz);
       if (Number.isFinite(tz)) fs.writeFileSync(path.join(dirOf(s._id), "tz"), String(Math.round(tz)));
       if (clean.length) fs.appendFileSync(path.join(dirOf(s._id), "events.jsonl"), clean.map(e => JSON.stringify(e)).join("\n") + "\n");
-    } catch (err) { return res.status(500).json({ message: "Could not save the activity" }); }
+    } catch { return res.status(500).json({ message: "Could not save the activity" }); }
     afterUpload(s);
     res.json({ ok: true, saved: clean.length });
   });

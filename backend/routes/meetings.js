@@ -1,6 +1,5 @@
 require("../lib/config");
 const express = require("express");
-const jwt = require("jsonwebtoken");
 const Meeting = require("../models/meeting");
 const Room = require("../models/room");
 const { validateMeetingClient } = require("../lib/extension");
@@ -47,7 +46,7 @@ router.post("/start", async (req, res) => {
     const now = new Date();
     const meeting = await Meeting.create({ userId, roomCode, startedAt: now, lastSeenAt: now });
     res.status(201).json({ sessionId: meeting._id });
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Could not start meeting session" });
   }
 });
@@ -62,7 +61,7 @@ router.post("/heartbeat", async (req, res) => {
     meeting.lastSeenAt = new Date();
     await meeting.save();
     res.json({ ok: true });
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Could not update meeting session" });
   }
 });
@@ -85,7 +84,7 @@ router.post("/end", async (req, res) => {
     // Only THIS meeting is ended. Other meetings of the same account keep running (stale ones are closed by the
     // heartbeat timeout below).
     res.json({ ok: true, durationSeconds });
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Could not end meeting session" });
   }
 });
@@ -156,7 +155,7 @@ router.get("/stats", async (req, res) => {
     }));
 
     res.json({ totalMeetings, totalSeconds, activeCount: activeSessions.length, activeSessions, recent });
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Could not load meeting stats" });
   }
 });

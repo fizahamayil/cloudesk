@@ -8,16 +8,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.1">
+<link rel="stylesheet" href="css/styles.css?v=2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.1">
-<link rel="stylesheet" href="css/pages.css?v=2.5.1">
-<script src="js/ux.js?v=2.5.1" defer></script>
-<script src="js/pwa.js?v=2.5.1" defer></script>
-<script src="js/trust.js?v=2.5.1" defer></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.2">
+<link rel="stylesheet" href="css/pages.css?v=2.5.2">
+<script src="js/ux.js?v=2.5.2" defer></script>
+<script src="js/pwa.js?v=2.5.2" defer></script>
+<script src="js/trust.js?v=2.5.2" defer></script>
+<script src="js/theme-init.js?v=2.5.2"></script>
 </head>
 <body >
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -77,8 +77,8 @@
       <div class="mock-top"><i></i><i></i><i></i><span>CloudDesk · Design review</span><span class="live-pill">LIVE</span></div>
       <div class="mock-body">
         <div class="mock-tiles">
-          <div class="mock-tile speaking ux-shine"><img class="mock-photo" src="https://images.unsplash.com/photo-1523651636407-1c94c6eb5f5c?auto=format&fit=crop&w=640&h=480&q=80&crop=faces" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="client-badge is-app">Desktop app</span><em><i class="mic-dot"></i>Sara</em></div>
-          <div class="mock-tile b ux-shine"><img class="mock-photo" src="https://images.unsplash.com/photo-1595380785068-8608441faa8e?auto=format&fit=crop&w=640&h=480&q=80&crop=faces" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="client-badge is-browser">Chrome</span><em>You</em></div>
+          <div class="mock-tile speaking ux-shine"><img class="mock-photo" src="https://images.unsplash.com/photo-1523651636407-1c94c6eb5f5c?auto=format&fit=crop&w=640&h=480&q=80&crop=faces" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" data-remove-on-error><span class="client-badge is-app">Desktop app</span><em><i class="mic-dot"></i>Sara</em></div>
+          <div class="mock-tile b ux-shine"><img class="mock-photo" src="https://images.unsplash.com/photo-1595380785068-8608441faa8e?auto=format&fit=crop&w=640&h=480&q=80&crop=faces" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" data-remove-on-error><span class="client-badge is-browser">Chrome</span><em>You</em></div>
           <div class="mock-share ux-cursor"><b>Desktop Access · controlling Sara's computer</b><div class="mock-bar w80"></div><div class="mock-bar w60"></div><div class="mock-bar w40"></div></div>
         </div>
         <div class="mock-side"><div class="mock-person"><i></i>Sara (Host)</div><div class="mock-person"><i class="b"></i>You</div><div class="mock-bar w80"></div><div class="mock-bar w60"></div></div>
@@ -134,7 +134,7 @@
 
 <section class="section lp-split reverse" id="security">
   <div class="lp-split-visual lp-photo ux-float ux-float-slow" aria-hidden="true">
-    <img class="lp-photo-img" src="https://images.unsplash.com/photo-1616587226157-48e49175ee20?auto=format&fit=crop&w=1100&h=820&q=80" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">
+    <img class="lp-photo-img" src="https://images.unsplash.com/photo-1616587226157-48e49175ee20?auto=format&fit=crop&w=1100&h=820&q=80" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" data-remove-on-error>
     <div class="lp-photo-card"><svg class="ic"><use href="#i-shield"/></svg><div><b>You stay in control</b><small>Take back control or revoke with one click</small></div></div>
   </div>
   <div class="lp-split-copy">
@@ -189,7 +189,7 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script src="js/consent.js?v=2.5.1"></script>
-<script src="js/app.js?v=2.5.1"></script>
+<script src="js/consent.js?v=2.5.2"></script>
+<script src="js/app.js?v=2.5.2"></script>
 </body>
 </html>

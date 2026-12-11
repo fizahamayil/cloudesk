@@ -9,9 +9,13 @@ process.env.PRESENCE_TIMEOUT_MS = "1500";
 process.env.PRESENCE_SWEEP_MS = "250";
 const GEO_PORT = 3197;
 process.env.GEOIP_URL = `http://127.0.0.1:${GEO_PORT}/{ip}`;
+// The server's own public IP is "unknown" until the 2.2.0 section below (no lookup ever leaves this computer: the
+// default self lookup is a real internet service, which made this test depend on the network).
+process.env.GEOIP_SELF_URL = `http://127.0.0.1:${GEO_PORT}/self-unknown`;
 const geoHits = [];
 const geo = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": "application/json" });
+  if (req.url === "/self-unknown") return res.end(JSON.stringify({ success: false, message: "unknown" }));
   if (req.url === "/self") return res.end(JSON.stringify({ success: true, ip: "203.0.113.77", city: "Faisalabad", region: "Punjab", country: "Pakistan" }));
   if (req.url.startsWith("/rev?")) {
     const q = new URL(req.url, "http://x").searchParams;
@@ -198,7 +202,7 @@ const openOf = id => harness.connectionStore.filter(c => c.userId === id && !c.d
   check("invalid coordinates are ignored", geoHits.filter(h => h.startsWith("rev:")).length === before);
   r = await req("GET", "/api/admin/users/" + B, { admin: ADMIN_TOKEN });
   check("admin detail shows the place source (precise / approx.)", (r.body.connections || []).some(c => c.locSource === "gps" && c.city === "Faisalabad"));
-  delete process.env.GEOIP_SELF_URL; delete process.env.REVERSE_GEO_URL;
+  process.env.GEOIP_SELF_URL = `http://127.0.0.1:${GEO_PORT}/self-unknown`; delete process.env.REVERSE_GEO_URL;
   const hdr = Buffer.from(JSON.stringify({ ...device, mac: "a4:b1:c2:d3:e4:99", computerName: "HEADER-PC" })).toString("base64");
   let rr = await fetch(BASE + "/api/presence/heartbeat", { method: "POST", headers: { "User-Agent": UA.app, "Content-Type": "application/json", Authorization: "Bearer " + tok(C), "X-CloudDesk-Device": hdr }, body: JSON.stringify({ page: "dashboard.html" }) }).then(x => x.json());
   check("desktop app: the device details also arrive in the app's own X-CloudDesk-Device header (page sent none)", conn(rr.connId) && conn(rr.connId).mac === "a4:b1:c2:d3:e4:99" && conn(rr.connId).computerName === "HEADER-PC");

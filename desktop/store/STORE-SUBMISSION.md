@@ -124,8 +124,8 @@ in the app press Accept and then Allow. Ctrl+Alt+Shift+X ends Desktop Access."
 
 | # | Step | Who | Time |
 |---|---|---|---|
-| 1 | Approve one UAC prompt so the local test certificate is trusted (install tests) | OWNER (10 s) | — |
-| 2 | Run the MSIX install/launch/update/uninstall/reinstall/side-by-side tests | Claude | ~1 h |
+| 1 | Approve one UAC prompt so the local test certificate is trusted (install tests) | OWNER (10 s) | **done** |
+| 2 | Run the MSIX install/launch/update/uninstall/reinstall/side-by-side tests | Claude | **done: 18/18** |
 | 3 | Create the Store account at storedeveloper.microsoft.com (Individual or Company, see §1) | OWNER | 15–30 min + Microsoft's check (minutes to 5 business days) |
 | 4 | Reserve the name "CloudDesk", copy the three identity values | OWNER (or Claude with you watching) | 5 min |
 | 5 | Rebuild the MSIX with the real identity, re-run tests, run the Windows App Certification Kit (needs admin) | Claude + one UAC prompt | ~1 h |
@@ -133,3 +133,20 @@ in the app press Accept and then Allow. Ctrl+Alt+Shift+X ends Desktop Access."
 | 7 | Fill the listing (§3), upload package, answer age rating, submit | OWNER clicks Submit (Claude prepares every field) | ~1 h |
 | 8 | Microsoft certification | Microsoft | usually up to 3 business days |
 | 9 | Set `MSSTORE_URL` on the server → "Get it from Microsoft Store" button appears on the Download page | Claude after your approval | 10 min |
+
+## 7. Submission readiness (checked 2026-12-11)
+
+| Check | Result |
+|---|---|
+| Package builds from the current app (Electron 37.10.3, app 2.5.0) | Yes: `CloudDesk-2.5.0.msix`, version 2.5.0.0, x64, full-trust desktop app, Windows 10 2004 (19041) or later |
+| Manifest | Display name CloudDesk; Application Id CloudDesk → CloudDesk.exe; capabilities internetClient, runFullTrust, unvirtualizedResources, microphone, webcam; `clouddesk://` protocol |
+| Logos in the package | StoreLogo 50x50, Square44x44 (+ unplated), Square150x150, Wide310x150 – all present, generated from build/icon.png |
+| Listing images | 6 screenshots 1366x768 (real app), Store icon 300x300 |
+| Install / start | The rebuilt package installs and starts from WindowsApps (window "CloudDesk"); MSIX lifecycle tests 18/18 |
+| Windows App Certification Kit | Overall **PASS** (`certification-evidence/wack/`); only the optional S-mode test "Blocked executables" reports Electron binaries and the Desktop Access helpers |
+| **Identity** | **Not final:** `CloudDesk.CloudDesk.Test` / `CN=CloudDesk Test` (test values). The upload package must be rebuilt with the Partner Center values (step 4–5), then WACK re-run |
+| Privacy policy | **Needs the owner's approval** of the activity-report / admin-monitoring wording (§5) |
+
+**Verdict:** technically ready; the package is not uploadable until it is rebuilt with your Partner Center identity
+(a 10-minute step once you give me the three values), and the privacy wording is approved.
+

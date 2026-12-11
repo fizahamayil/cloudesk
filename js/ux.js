@@ -46,5 +46,5 @@
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();
-  } catch (e) { /* purely decorative: never break the page */ }
+  } catch { /* purely decorative: never break the page */ }
 })();

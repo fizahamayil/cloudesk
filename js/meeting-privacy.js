@@ -88,7 +88,7 @@
       S.monitor = m;
       for (const s of r.body.signals || []) { S.after = Math.max(S.after, s.id); if (m && m.status === "active") await onMonitorSignal(s, m.id); }
       await syncMonitorTrack();
-    } catch (e) { /* the next poll tries again */ }
+    } catch { /* the next poll tries again */ }
     finally { S.polling = false; }
   }
 

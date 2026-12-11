@@ -8,16 +8,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/styles.css?v=2.5.1">
+<link rel="stylesheet" href="css/styles.css?v=2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=2.5.1">
-<link rel="stylesheet" href="css/pages.css?v=2.5.1">
-<script src="js/ux.js?v=2.5.1" defer></script>
-<script src="js/pwa.js?v=2.5.1" defer></script>
-<script src="js/trust.js?v=2.5.1" defer></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('clouddesk-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="css/theme.css?v=2.5.2">
+<link rel="stylesheet" href="css/pages.css?v=2.5.2">
+<script src="js/ux.js?v=2.5.2" defer></script>
+<script src="js/pwa.js?v=2.5.2" defer></script>
+<script src="js/trust.js?v=2.5.2" defer></script>
+<script src="js/theme-init.js?v=2.5.2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -92,17 +92,8 @@
     <div class="row end"><button class="btn btn-outline" data-modal-close>Cancel</button><button class="btn btn-danger" id="modalOk">Confirm</button></div>
   </div>
 </div>
-<script>
-(async () => {   // the list comes from the server (backend/lib/consent.js): exactly what CloudDesk stores
-  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  try {
-    const p = await (await fetch("/api/consent", { cache: "no-store" })).json();
-    document.getElementById("cpVersion").textContent = "Policy version " + p.policyVersion;
-    document.getElementById("cpCats").innerHTML = p.categories.map(c => { const items = p.items.filter(i => i.category === c.id); return `<h3>${esc(c.name)} ${c.required ? '<span class="pill">Always on</span>' : '<span class="pill scheduled">Only with your consent</span>'}</h3><p>${esc(c.description)}</p>` + (items.length ? `<div class="admin-table-wrap"><table class="admin-table cp-table"><thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Duration</th><th>Security</th></tr></thead><tbody>${items.map(i => `<tr><td class="mono">${esc(i.name)}</td><td>${esc(i.type)}</td><td>${esc(i.purpose)}</td><td>${esc(i.duration)}</td><td>${esc(i.security)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">Nothing in this category is used by CloudDesk.</p>'); }).join("");
-  } catch { document.getElementById("cpCats").innerHTML = '<p class="muted">The list could not be loaded.</p>'; }
-})();
-</script>
-<script src="js/consent.js?v=2.5.1"></script>
-<script src="js/app.js?v=2.5.1"></script>
+<script src="js/page-cookie-policy.js?v=2.5.2"></script>
+<script src="js/consent.js?v=2.5.2"></script>
+<script src="js/app.js?v=2.5.2"></script>
 </body>
 </html>
