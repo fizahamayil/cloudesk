@@ -11,13 +11,17 @@
  */
 (function () {
   "use strict";
-  var APPROVED = [];   // nothing approved yet (2026-12-10). See CERTIFICATIONS.md.
+  var APPROVED = [   // see CERTIFICATIONS.md
+    // awarded 2026-12-11 (project 17999, badge_level "passing" on bestpractices.dev)
+    { name: "OpenSSF Best Practices (passing)", issuer: "OpenSSF", url: "https://www.bestpractices.dev/en/projects/17999/passing", img: "https://www.bestpractices.dev/projects/17999/badge" }
+  ];
 
   // "Security scan": public scan RESULTS (not certifications), each with the date it was checked and a link to the
   // live result. Shown as one small line, separate from "Certified & Verified". Update the grade and date after a
   // re-scan; never list a result that has not been checked. Evidence: certification-evidence/.
   var SCANS = [
-    { text: "SSL Labs grade A+ (checked 11 Dec 2026)", url: "https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com" }
+    { text: "SSL Labs grade A+ (checked 11 Dec 2026)", url: "https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com" },
+    { text: "OpenSSF Scorecard 3.3/10 (checked 11 Dec 2026)", url: "https://scorecard.dev/viewer/?uri=github.com/fizahamayil/cloudesk" }
   ];
 
   function renderScans(footer) {

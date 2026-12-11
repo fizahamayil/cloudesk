@@ -3,7 +3,7 @@
 //  - the service worker installs; its cache holds ONLY public design files + the offline page
 //    (no /api answer, no page, no login token) even after a signed-in user used the dashboard
 //  - offline, a page opens the offline page; back online the normal page returns
-//  - the footer shows no certification badge while none is approved; expired / non-https entries are filtered
+//  - the footer shows only the approved certification badges; expired / non-https entries are filtered
 // Run: CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" node pwa-test.js
 process.env.PORT = "3000";   // the site calls the API on :3000 when served from another port (js/app.js API_URL)
 const path = require("path");
@@ -87,7 +87,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   check(`all ${pages.length} pages: manifest, theme-color, touch icon are real tags and the favicon is intact`, bad.length === 0, bad.join(","));
   await page.goto(BASE + "/dashboard.html"); await page.waitForTimeout(800);
-  check("footer: no certification badge shown (none approved)", (await page.locator(".site-trust").count()) === 0);
+  // 2.5.3: exactly the approved entries are shown (OpenSSF Best Practices, passing), each linking to the issuer's page
+  const shown = await page.evaluate(() => [...document.querySelectorAll(".site-trust a.trust-badge")].map(a => a.textContent + " -> " + a.href));
+  check("footer: shows only the approved badge (OpenSSF Best Practices, passing) with its official link", (await page.locator(".site-trust").count()) === 1 && shown.length === 1 && shown[0] === "OpenSSF Best Practices (passing) -> https://www.bestpractices.dev/en/projects/17999/passing", JSON.stringify(shown));
   const filtered = await page.evaluate(() => window.CloudDeskTrust.current([
     { name: "Ok", url: "https://example.org/verify" }, { name: "Expired", url: "https://example.org/x", expires: "2020-01-01" },
     { name: "Http", url: "http://example.org/x" }, { name: "Js", url: "javascript:alert(1)" }], new Date()).map(b => b.name).join(","));

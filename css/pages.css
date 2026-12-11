@@ -74,7 +74,7 @@ body.meeting-page .toasts,body:has(.meet-head) .toasts{top:auto;bottom:1.2rem;ri
 .trust-badges{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0;padding:0}
 .trust-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;border-radius:999px;background:var(--card);border:1px solid var(--card-border);color:var(--text)!important;font-size:.86rem;font-weight:700;text-decoration:none}
 .trust-badge:hover{border-color:rgba(249,115,98,.5)}
-.trust-badge img{width:20px;height:20px;object-fit:contain}
+.trust-badge img{width:auto;height:20px;max-width:180px;object-fit:contain}
 .trust-badge small{color:var(--muted);font-weight:600}
 
 /* ---------- 6. App install / update bar (PWA) ---------- */

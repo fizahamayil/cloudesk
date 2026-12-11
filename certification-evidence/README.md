@@ -11,7 +11,7 @@ happened: where a step is still open, its folder says so. Last updated 2026-12-1
 | `installers/SHA256SUMS.txt` | SHA-256 of the production installer (hashed from the live download) |
 | `wack/` | Windows App Certification Kit run on the test-signed MSIX (pre-submission check) |
 | `microsoft-store/` | Store submission receipt, certification report and listing URL (not submitted yet) |
-| `openssf/` | OpenSSF Best Practices badge: project 17999, in progress (82 %) + prepared answers |
+| `openssf/` | OpenSSF Best Practices badge: project 17999, **passing (11 Dec 2026)** + prepared answers |
 
 ## Checklist
 
@@ -46,6 +46,5 @@ happened: where a step is still open, its folder says so. Last updated 2026-12-1
 | Approve a reviewer test account for Microsoft | Your approval | – |
 | Submit to the Store | You press Submit in Partner Center (I prepare the package with your identity) | Partner Center |
 | Signed EXE for direct download | A paid, publicly trusted code-signing certificate (your decision + payment + identity check) | See CERTIFICATIONS.md |
-| OpenSSF badge | Finish the questionnaire of project 17999 (82 % now) with the repository owner's GitHub account; `openssf/criteria-draft.md` has the answers | https://www.bestpractices.dev/projects/17999 |
 | Deploy the CSP change and the website verification section | Your approval to deploy to production | – |
 | GitHub private vulnerability reporting | Turn it on: repository Settings → Code security → Private vulnerability reporting | GitHub |

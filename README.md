@@ -1,5 +1,7 @@
 # CloudDesk
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17999/badge)](https://www.bestpractices.dev/en/projects/17999/passing)
+
 ## What is CloudDesk
 
 CloudDesk is a one-to-one video meeting service with remote help built in. Two people meet in the browser or in the

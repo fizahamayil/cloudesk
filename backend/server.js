@@ -40,7 +40,7 @@ const CONTENT_SECURITY_POLICY = [
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://images.unsplash.com",   // 2.2.1: the people in the home page's meeting picture
+    "img-src 'self' data: blob: https://images.unsplash.com https://www.bestpractices.dev",   // 2.2.1: the people in the home page's meeting picture; 2.5.3: the OpenSSF badge image in the footer
     "media-src 'self' blob:",
     "connect-src 'self' https: wss: data: blob:",   // Chrome Access decodes its pictures with fetch("data:...")
     "object-src 'none'",
