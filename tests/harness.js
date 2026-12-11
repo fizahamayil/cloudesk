@@ -75,8 +75,12 @@ fakeModel(UserSession, userSessionStore);
 fakeModel(MonitorSession, monitorStore);
 fakeModel(Recording, recordingStore);
 fakeModel(Setting, settingStore);
+// 2.6.0 Premium payments
+const Payment = require(path.join(BACKEND, "models/payment"));
+const paymentStore = [];
+fakeModel(Payment, paymentStore);
 process.env.RECORDINGS_DIR = process.env.RECORDINGS_DIR || require("os").tmpdir() + "/clouddesk-test-recordings-" + process.pid;
 process.env.REPORTS_DIR = process.env.REPORTS_DIR || require("os").tmpdir() + "/clouddesk-test-reports-" + process.pid;
 
 require(path.join(BACKEND, "server.js"));
-module.exports = { roomStore, meetingStore, userStore, accessStore, connectionStore, adminStore, reportStore, auditStore, userSessionStore, monitorStore, recordingStore, settingStore };
+module.exports = { roomStore, meetingStore, userStore, accessStore, connectionStore, adminStore, reportStore, auditStore, userSessionStore, monitorStore, recordingStore, settingStore, paymentStore };

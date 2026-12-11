@@ -29,7 +29,7 @@ const CONSENT_VALID_MS = 120000;
 const UI = name => path.join(__dirname, "..", "ui", name);
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js"), UI_PRELOAD = path.join(__dirname, "ui-preload.js");
-const APP_BG = "#fdf6ec";   // window background = the theme's cream, so no old/dark colour is ever painted
+const APP_BG = "#f8efe9";   // window background = the theme's cream, so no old/dark colour is ever painted
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();                                    // already running: the first instance comes to the front (second-instance below)
@@ -440,7 +440,7 @@ function start() {
     closeOverlay();
     const width = 520, height = 46;
     overlay = new BrowserWindow({ width, height, x: Math.round(display.bounds.x + (display.bounds.width - width) / 2), y: display.bounds.y + 8,
-      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: "#17263f",
+      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: "#241714",
       webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
     overlay.setAlwaysOnTop(true, "screen-saver");
     overlay.loadFile(UI("overlay.html"));

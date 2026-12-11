@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign Up – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="img/clouddesk-icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#AE5A47">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/styles.css?v=2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.2">
 <link rel="stylesheet" href="css/pages.css?v=2.5.2">
 <script src="js/ux.js?v=2.5.2" defer></script>
@@ -43,7 +43,7 @@
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span><span class="brand-name">CloudDesk</span></a>
   <nav class="top-links" id="topLinks" aria-label="Main">
-    <a href="index.html">Home</a><a href="dashboard.html" data-auth-only hidden>Dashboard</a><a href="desktop-app.html">Download</a><a href="about.html" data-auth-only hidden>About</a><a href="contact.html" data-auth-only hidden>Contact</a>
+    <a href="index.html">Home</a><a href="dashboard.html" data-auth-only hidden>Dashboard</a><a href="desktop-app.html">Download</a><a href="subscription.html">Subscription</a><a href="about.html" data-auth-only hidden>About</a><a href="contact.html" data-auth-only hidden>Contact</a>
   </nav>
   <div class="top-actions">
     <button class="icon-btn" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
@@ -52,7 +52,7 @@
       <button class="avatar-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="User menu"><span class="avatar">CD</span></button>
       <div class="dropdown-menu" id="userMenuList" role="menu" hidden>
         <div class="dropdown-head"><b data-user-full-name>Signed in</b><small>CloudDesk account</small></div>
-        <a role="menuitem" href="dashboard.html"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a><a role="menuitem" href="create.html"><svg class="ic"><use href="#i-plus"/></svg>Create meeting</a><a role="menuitem" href="join.html"><svg class="ic"><use href="#i-login"/></svg>Join meeting</a>
+        <a role="menuitem" href="dashboard.html"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a><a role="menuitem" href="create.html"><svg class="ic"><use href="#i-plus"/></svg>Create meeting</a><a role="menuitem" href="join.html"><svg class="ic"><use href="#i-login"/></svg>Join meeting</a><a role="menuitem" href="subscription.html"><svg class="ic"><use href="#i-check"/></svg>Plans &amp; Billing</a>
         <hr>
         <button role="menuitem" data-action="logout"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
       </div>
@@ -88,7 +88,7 @@
 <footer class="site-footer">
   <div class="site-footer-inner">
     <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
-    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li><li><a href="subscription.html">Pricing</a></li></ul></div>
     <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
     <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
   </div>

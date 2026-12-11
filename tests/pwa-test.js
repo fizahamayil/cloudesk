@@ -83,17 +83,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       touch: !!document.querySelector('head link[rel="apple-touch-icon"]'),
       icon: (document.querySelector('link[rel="icon"]')?.getAttribute("href") || "")
     })).catch(() => ({}));
-    if (!h.manifest || !h.theme || !h.touch || /<link|<meta|manifest/.test(h.icon) || !/<\/svg>$/.test(h.icon)) bad.push(p);
+    if (!h.manifest || !h.theme || !h.touch || /<link|<meta|manifest/.test(h.icon) || h.icon !== "img/clouddesk-icon.svg") bad.push(p);   // 2.5.3: the single brand icon file
   }
   check(`all ${pages.length} pages: manifest, theme-color, touch icon are real tags and the favicon is intact`, bad.length === 0, bad.join(","));
   await page.goto(BASE + "/dashboard.html"); await page.waitForTimeout(800);
-  // 2.5.3: exactly the approved entries are shown (OpenSSF Best Practices, passing), each linking to the issuer's page
-  const shown = await page.evaluate(() => [...document.querySelectorAll(".site-trust a.trust-badge")].map(a => a.textContent + " -> " + a.href));
-  check("footer: shows only the approved badge (OpenSSF Best Practices, passing) with its official link", (await page.locator(".site-trust").count()) === 1 && shown.length === 1 && shown[0] === "OpenSSF Best Practices (passing) -> https://www.bestpractices.dev/en/projects/17999/passing", JSON.stringify(shown));
-  const filtered = await page.evaluate(() => window.CloudDeskTrust.current([
-    { name: "Ok", url: "https://example.org/verify" }, { name: "Expired", url: "https://example.org/x", expires: "2020-01-01" },
-    { name: "Http", url: "http://example.org/x" }, { name: "Js", url: "javascript:alert(1)" }], new Date()).map(b => b.name).join(","));
-  check("badge list keeps only https, unexpired entries", filtered === "Ok", filtered);
+  // 2.5.3: "Why trust CloudDesk": all 8 checks of js/trust.js. Each links to the issuer's own live page in a new tab;
+  // checks without a verified result are worded without one; Microsoft Store has no listing yet: "Coming Soon", no link
+  const shown = await page.evaluate(() => [...document.querySelectorAll(".site-trust .trust-badge")].map(a => a.querySelector("small").textContent + " | " + a.querySelector("strong").textContent + " -> " + (a.tagName === "A" ? a.href + " [" + a.target + " " + a.rel + "]" : "(no link)")));
+  check("footer: 'Why trust CloudDesk' shows all 8 badges with their official links (new tab, noopener); Store 'Coming Soon' without a link", (await page.locator(".site-trust").count()) === 1 && (await page.locator(".site-trust h4").textContent()) === "Why trust CloudDesk" && JSON.stringify(shown) === JSON.stringify([
+    "OpenSSF | Best Practices: Passing -> https://www.bestpractices.dev/en/projects/17999/passing [_blank noopener noreferrer]",
+    "OpenSSF | Baseline Level 1 -> https://www.bestpractices.dev/en/projects/17999/baseline-1 [_blank noopener noreferrer]",
+    "Qualys SSL Labs | A+ Encryption -> https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com [_blank noopener noreferrer]",
+    "SecurityHeaders | Grade A Headers -> https://securityheaders.com/?q=clouddesksite.com&followRedirects=on [_blank noopener noreferrer]",
+    "Mozilla Observatory | HTTP Security Scan -> https://developer.mozilla.org/en-US/observatory/analyze?host=clouddesksite.com [_blank noopener noreferrer]",
+    "Google Safe Browsing | Site Status Lookup -> https://transparencyreport.google.com/safe-browsing/search?url=clouddesksite.com [_blank noopener noreferrer]",
+    "Verisign DNSSEC | Domain Signing Check -> https://dnssec-analyzer.verisignlabs.com/clouddesksite.com [_blank noopener noreferrer]",
+    "Microsoft Store | Coming Soon -> (no link)"]), JSON.stringify(shown));
+  const footerText = await page.locator(".site-footer").textContent();
+  check("footer: no unverified result is claimed (no 'Secure Configuration', 'No Unsafe Content', 'Signed Domain', 'Get it from Microsoft', 'certified')", !/Secure Configuration|No Unsafe Content|Signed Domain|Get it from Microsoft|certified/i.test(footerText), footerText.slice(0, 120));
+  const listInfo = await page.evaluate(() => ({ total: window.CloudDeskTrust.checks.length, shown: window.CloudDeskTrust.checks.filter(c => c.show === true).length, storeUrl: window.CloudDeskTrust.checks[7].url }));
+  check("trust list: one list of 8 checks, all show: true, no invented Store URL", listInfo.total === 8 && listInfo.shown === 8 && listInfo.storeUrl === "", JSON.stringify(listInfo));
+  const filtered = await page.evaluate(() => window.CloudDeskTrust.visible([
+    { label: "Ok", text: "t", url: "https://example.org/verify", show: true }, { label: "Hidden", text: "t", url: "https://example.org/x", show: false },
+    { label: "NoFlag", text: "t", url: "https://example.org/x" }, { label: "Http", text: "t", url: "http://example.org/x", show: true },
+    { label: "Js", text: "t", url: "javascript:alert(1)", show: true }, { label: "NoUrl", text: "t", url: "", show: true },
+    { label: "Soon", text: "t", url: "", show: true, soon: true }, { label: "SoonWithUrl", text: "t", url: "https://example.org/x", show: true, soon: true }]).map(b => b.label).join(","));
+  check("trust list keeps only show: true entries with an https link, or 'coming soon' entries with no link", filtered === "Ok,Soon", filtered);
   check("no script errors", errors.length === 0, errors.join(" | ").slice(0, 200));
   await browser.close();
   console.log(`\n${pass}/${pass + fail} passed`);

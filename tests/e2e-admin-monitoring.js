@@ -91,7 +91,7 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
   await a.goto(BASE + "/admin#monitoring");
   await a.waitForSelector("#adminApp:not([hidden])", { timeout: 15000 });
   const navTxt = (await a.$$eval("#adminNav [data-view]", b => b.filter(x => !x.hidden).map(x => x.querySelector("span").textContent.trim()))).join("|");
-  check("1 / REC the admin sidebar has the 4 sections, Meeting Recordings removed", navTxt === "Dashboard Overview|Live Meeting Monitoring|System Data & Security|Audit Logs", navTxt);
+  check("1 / REC the admin sidebar has the 4 sections + Payments & Premium (2.6.0), Meeting Recordings removed", navTxt === "Dashboard Overview|Live Meeting Monitoring|System Data & Security|Audit Logs|Payments & Premium" && !/Recording/.test(navTxt), navTxt);
   const card = await waitFor(() => a.evaluate(() => { const c = document.querySelector('.mon-card[data-code="LIVE01"]'); return c && c.querySelectorAll(".mon-people li").length === 2 && c.querySelectorAll(".mstate.on").length >= 4 ? c.innerText : ""; }), 15000);
   check("3 the running meeting appears with both participants, camera + microphone on", !!card, card || await a.innerText("#monGrid"));
   check("4 the list refreshes by itself (no reload): status line says Live", /Live/.test(await a.innerText("#monUpdated")));

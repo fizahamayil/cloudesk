@@ -1,23 +1,47 @@
-# CloudDesk — certification and verification tracker
+# CloudDesk: independent security checks and verification tracker
 
-Researched 2026-12-10. **Nothing below is approved yet.** The website footer section "Certified & Verified"
-(`js/trust.js`) shows only entries in its `APPROVED` list, and that list is empty. It stays hidden until a program
-really approves CloudDesk. Never list a pending application there.
+The website footer section **"Why trust CloudDesk"** (`js/trust.js`, on every page that has the shared footer)
+is built from **one list** of 8 independent security checks. Since 11 Dec 2026 (owner's decision) **all 8 are shown**
+(`show: true`), as equal-size badges: an icon, the issuer and a short title. Each badge opens the issuer's own live
+page in a new tab, except Microsoft Store, which has no listing yet.
 
-## Evidence summary (verified 2026-12-11)
+These are **public checks or scan results, not certifications**. Only OpenSSF Best Practices is a badge awarded to
+the project (by self-assessment against the OpenSSF criteria). None of them is a government, Google, Mozilla,
+Microsoft or audit certification.
 
-Genuine reports are in `certification-evidence/` (see its README for the Completed / Pending / Requires your action
-checklist).
+Rules for the list:
+- A badge title states a **result** only when that result is verified on the issuer's own page. A check without a
+  verified passing result is shown with a **neutral title** that names the check, not a result.
+- Never invent or round up a result, and never invent a URL.
+- If a result gets worse or is withdrawn, change the title to the neutral wording (or set `show: false`) the same day.
+- Generic icons only (shield / lock / search / globe / store); no issuer logos. Microsoft Store is the only
+  exception: once the app is published, use Microsoft's official "Get it from Microsoft" badge artwork.
+
+## The footer list (checked 11 Dec 2026)
+
+| # | Issuer | Badge title (UI) | Link | `show` | Verified status | What changes the title |
+|---|---|---|---|---|---|---|
+| 1 | OpenSSF | Best Practices: Passing | https://www.bestpractices.dev/en/projects/17999/passing | true | **Passing**: badge awarded 11 Dec 2026 (project 17999) | – |
+| 2 | OpenSSF | Baseline Level 1 | https://www.bestpractices.dev/en/projects/17999/baseline-1 | true | **Passing**: Baseline Level 1 achieved 11 Dec 2026 (100%) | – |
+| 3 | Qualys SSL Labs | A+ Encryption | https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com | true | **Passing**: grade A+ (TLS 1.2/1.3 only, Let's Encrypt ECDSA certificate valid to 2027-03-10). A scan, not a certification | – |
+| 4 | SecurityHeaders | Grade A Headers | https://securityheaders.com/?q=clouddesksite.com&followRedirects=on | true | **Passing**: grade A on the live site. The scanner still notes a missing Permissions-Policy and `unsafe-inline` in `script-src`; both are fixed in the code but **not deployed** yet | – |
+| 5 | Mozilla Observatory | HTTP Security Scan *(neutral)* | https://developer.mozilla.org/en-US/observatory/analyze?host=clouddesksite.com | true | **Pending**: live grade **B+ (80/100)**; the only failed test is the CSP `script-src 'unsafe-inline'` (−20). Fixed in the code (`script-src 'self'`), not deployed. The badge does not claim a grade | After deployment **and** a new scan showing A or A+: title "Secure Configuration" |
+| 6 | Google Safe Browsing | Site Status Lookup *(neutral)* | https://transparencyreport.google.com/safe-browsing/search?url=clouddesksite.com | true | Google's Transparency Report said "No unsafe content found" on 11 Dec 2026. This is a status lookup, **not** a Google certification or endorsement; the badge does not claim a result and has no Google logo | With the owner's explicit approval: title "No Unsafe Content" (never "Google certified") |
+| 7 | Verisign DNSSEC | Domain Signing Check *(neutral)* | https://dnssec-analyzer.verisignlabs.com/clouddesksite.com | true | **Not enabled**: the domain is **not** DNSSEC-signed (no DS record in `.com`, checked 11 Dec 2026). The linked analyzer currently shows that; the badge does not claim a signed domain | After DNSSEC is enabled at the registrar/DNS host and the analyzer shows all checks green: title "Signed Domain" |
+| 8 | Microsoft Store | Coming Soon *(not a link)* | none (no listing exists) | true | **Not submitted**: package, listing and screenshots prepared (`desktop/store/`) | After Microsoft publishes the app: real `https://apps.microsoft.com/detail/...` URL, title "Get it from Microsoft", official badge artwork, remove `soon` |
+
+Note for visitors who click: badges 5 and 7 open live checks that currently show **B+** (Observatory) and **unsigned**
+(DNSSEC). The titles are worded so that they do not claim otherwise.
+
+## Other evidence (not in the footer)
+
+Genuine reports are in `certification-evidence/` (see its README).
 
 | Item | Verified status | Source / evidence |
 |---|---|---|
-| SSL Labs (Qualys) | **A+** (scan 2026-12-11; TLS 1.2/1.3 only, Let's Encrypt ECDSA certificate valid to 2027-03-10). A scan result, not a certification: shown in the website footer as a separate "Security scan" line (js/trust.js `SCANS`), never under "Certified & Verified" | https://www.ssllabs.com/ssltest/analyze.html?d=clouddesksite.com · `certification-evidence/ssl-labs/` |
-| Mozilla HTTP Observatory | **B+ (80/100)** live. The only failed test is the CSP (`script-src 'unsafe-inline'`, −20). The CSP fix (all inline scripts moved to files, `script-src 'self'`) is committed and tested locally but **not deployed**; the grade stays B+ here until it is deployed and a new scan confirms the result | https://developer.mozilla.org/en-US/observatory/analyze?host=clouddesksite.com · `certification-evidence/mozilla-observatory/` |
-| OpenSSF Best Practices | **Approved: passing (11 Dec 2026)**, project 17999. Shown in the website footer under "Certified & Verified" (js/trust.js `APPROVED`) and in README.md | https://www.bestpractices.dev/en/projects/17999/passing · `certification-evidence/openssf/` |
-| OpenSSF Scorecard | **3.3 / 10** (published 2026-12-11 by `.github/workflows/scorecard.yml`, commit a938474). A scan score, not a certification: shown in the website footer's "Security scan" line (js/trust.js `SCANS`), never under "Certified & Verified" | https://scorecard.dev/viewer/?uri=github.com/fizahamayil/cloudesk · badge https://api.scorecard.dev/projects/github.com/fizahamayil/cloudesk/badge |
-| Windows App Certification Kit | **Overall PASS** on the test-signed MSIX (23/24 tests; the optional "Blocked executables" test reports Electron/Chromium binaries and the Desktop Access input helpers – only relevant for Windows S mode). A pre-check, not a Store certification | `certification-evidence/wack/` |
-| Code signing | **Not signed**: the production installer CloudDesk-Setup-2.5.0.exe (SHA-256 41e5730f…c997) has no signature | `certification-evidence/code-signing/` |
-| Microsoft Store | **Not submitted.** Package, listing and screenshots prepared (`desktop/store/`) | – |
+| OpenSSF Scorecard | **3.3 / 10** (published 2026-12-11 by `.github/workflows/scorecard.yml`). A scan score; not shown in the footer | https://scorecard.dev/viewer/?uri=github.com/fizahamayil/cloudesk |
+| Windows App Certification Kit | **Overall PASS** on the test-signed MSIX (23/24 tests; the optional "Blocked executables" test reports Electron/Chromium binaries and the Desktop Access input helpers, only relevant for Windows S mode). A pre-check, not a Store certification | `certification-evidence/wack/` |
+| Code signing | **Not signed**: the production installer has no signature | `certification-evidence/code-signing/` |
 
 ### Microsoft Store: steps that need your account
 
@@ -31,10 +55,11 @@ checklist).
 6. Upload the package, the listing text and screenshots (prepared), fill in age rating and pricing (free), then
    **you** press Submit. Certification takes up to about 3 business days.
 
-## How to add an approved badge
-1. Get the approval and a public verification URL from the issuing organization (not a screenshot, not an email).
-2. Add one entry to `APPROVED` in `js/trust.js`: `{ name, issuer, url, expires }`. `url` must be the issuer's own page.
-3. If the approval expires or is withdrawn, delete the entry the same day.
+## How to change a badge title to a result
+1. Confirm the result on the issuer's own public page (not a screenshot, not an email).
+2. In `js/trust.js`, change that entry's `text` to the result wording from the table above (for Microsoft Store also
+   set the real `url` and remove `soon`). Update the table with the date checked.
+3. If the result gets worse or is withdrawn, go back to the neutral title (or set `show: false`) the same day.
 
 ## Programs researched
 

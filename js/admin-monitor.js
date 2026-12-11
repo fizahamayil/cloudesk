@@ -40,7 +40,7 @@
   const can = p => S.perms.has(p);
 
   /* ---------------- navigation ---------------- */
-  const VIEWS = ["overview", "monitoring", "system", "audit"];          // 2.4.0: Meeting Recordings removed
+  const VIEWS = ["overview", "monitoring", "system", "audit", "payments"];   // 2.4.0: Meeting Recordings removed; 2.6.0: payments (js/admin-payments.js)
   function clearTimers() { S.timers.forEach(clearInterval); S.timers = []; }
   function every(ms, fn) { fn(); S.timers.push(setInterval(fn, ms)); }
   function show(view, anchor) {
@@ -56,6 +56,7 @@
     if (view === "monitoring") { if (S.mtab === "all") every(10000, loadAllMeetings); else every(3000, loadMeetings); }
     if (view === "system") { if (anchor) S.stab = anchor; showTab(S.stab); }
     if (view === "audit") every(10000, loadAudit);
+    if (view === "payments") window.dispatchEvent(new CustomEvent("clouddesk-admin-payments"));   // 2.6.0: js/admin-payments.js
     window.scrollTo({ top: 0 });
   }
   $$("#adminNav [data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));

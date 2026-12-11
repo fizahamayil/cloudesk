@@ -115,6 +115,11 @@ const google = http.createServer((req, res) => {
     { _id: U.jake, name: "Jake Miller", email: "jakemiller@gmail.com", password: await bcrypt.hash("Secret123!", 8) },
     { _id: U.sara, name: "Sara Khan", email: "sarakhan@gmail.com", password: "x" },
     { _id: U.omar, name: "Omar Ali", email: "omarali@gmail.com", password: "x" });
+  // 2.6.0: "My IP" is CloudDesk Premium. The controller's account gets Premium as after an approved payment.
+  const givePremium = id => {
+    Object.assign(harness.userStore.find(x => String(x._id) === id), { subscriptionStatus: "active", premiumSince: new Date(), premiumUntil: new Date(Date.now() + 30 * 86400000) });
+    require(path.resolve(__dirname, "../backend/lib/subscription")).forget(id);
+  };
 
   /* ================= A) Remember me ================= */
   if (want("A")) {
@@ -274,6 +279,14 @@ const google = http.createServer((req, res) => {
     seen.length = 0;
     await shop.reload(); await shop.waitForLoadState("load").catch(() => {});
     check("D Owner's IP: the website sees the owner's address", lastFrom("/page") === "127.0.0.1", String(lastFrom("/page")));
+    // Basic: the upgrade dialog, nothing goes through the app
+    seen.length = 0;
+    await c.click('[data-action="rb-net"][data-mode="participant"]');
+    const dlg = await waitFor(() => c.evaluate(() => { const d = document.querySelector(".premium-modal"); return d ? d.textContent : null; }), 8000, 200);
+    check("D Basic account: 'My IP' opens the 'Unlock with CloudDesk Premium' dialog", !!dlg && /Unlock with CloudDesk Premium/.test(dlg), String(dlg));
+    await c.click('.premium-modal [data-premium="later"]');
+    check("D Basic account: the route stays on the owner's IP", await c.evaluate(() => document.getElementById("rbNet").dataset.mode === "owner"));
+    givePremium(U.omar);
     seen.length = 0;
     await c.click('[data-action="rb-net"][data-mode="participant"]');
     const via = await waitFor(() => lastFrom("/page"), 20000);
@@ -293,6 +306,7 @@ const google = http.createServer((req, res) => {
   if (want("E")) {
     const { app: oa, page: o } = await launchApp("dnet-owner", { CLOUDDESK_TEST_PROXY: "1", CLOUDDESK_ALLOW_LOCAL: "1" });
     const { app: ca, page: c } = await launchApp("dnet-ctrl", { CLOUDDESK_TEST_BIND: "127.0.0.2", CLOUDDESK_ALLOW_LOCAL: "1" });
+    givePremium(U.omar);                                   // 2.6.0: "My IP" is CloudDesk Premium
     await loginAs(o, U.sara, "Sara Khan"); await loginAs(c, U.omar, "Omar Ali");
     const code = await createMeeting(o, "Desktop IP");
     await joinMeeting(c, code);

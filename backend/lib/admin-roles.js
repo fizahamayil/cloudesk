@@ -18,7 +18,8 @@ const PERMISSIONS = [
   "monitor.view",
   "recordings.view", "recordings.download", "recordings.delete",
   "sessions.view", "sessions.revoke",
-  "logs.view", "system.view", "retention.manage"
+  "logs.view", "system.view", "retention.manage",
+  "payments.view", "payments.manage", "payments.settings"     // 2.6.0 Premium payments (Super Admin only)
 ];
 const ROLES = {
   superadmin: PERMISSIONS,

@@ -7,13 +7,13 @@
 /* ---------- 1. Form + information panel (login, sign-up, password reset, join, create) ---------- */
 .center-view.split{display:grid;grid-template-columns:minmax(0,460px) minmax(0,460px);justify-content:center;align-items:stretch;gap:clamp(1.5rem,4vw,3.5rem);min-height:calc(100vh - 230px);padding:clamp(1rem,3vw,2.5rem) 0}
 .center-view.split>.card{width:100%;max-width:460px;justify-self:end;display:flex;flex-direction:column;justify-content:center}
-.side-panel{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#f7ead6;
-  background:linear-gradient(150deg,#17263f 0%,#1f3a5f 58%,#3b4a6b 100%);box-shadow:var(--card-shadow);border:1px solid rgba(255,255,255,.08)}
-.side-panel::before{content:"";position:absolute;z-index:-1;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:#f97362;filter:blur(70px);opacity:.38;pointer-events:none}
-.side-panel::after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:#f7c59f;filter:blur(80px);opacity:.14;pointer-events:none}
-[data-theme=dark] .side-panel{background:linear-gradient(150deg,#1f304b 0%,#22385a 60%,#2b3f60 100%);border-color:rgba(255,255,255,.12)}
+.side-panel{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#fbf3ee;
+  background:linear-gradient(150deg,#1f1512 0%,#3a2520 58%,#6b4034 100%);box-shadow:var(--card-shadow);border:1px solid rgba(255,255,255,.08)}
+.side-panel::before{content:"";position:absolute;z-index:-1;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:var(--glow);filter:blur(70px);opacity:.38;pointer-events:none}
+.side-panel::after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:#e8c0a8;filter:blur(80px);opacity:.14;pointer-events:none}
+[data-theme=dark] .side-panel{background:linear-gradient(150deg,#2a1a16 0%,#3a241e 60%,#5a372d 100%);border-color:rgba(255,255,255,.12)}
 .side-panel h2{color:#fff;font-size:clamp(1.5rem,2.4vw,1.95rem);margin:.2rem 0 .7rem}
-.side-panel h2 .grad{background:linear-gradient(135deg,#ffc2b6,#f97362);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.side-panel h2 .grad{background:linear-gradient(135deg,#f6c9b2,#d98a6e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .sp-eyebrow{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffb3a7}
 .sp-intro{margin:0 0 1.4rem;color:rgba(247,234,214,.82);font-size:1rem;line-height:1.55}
 .sp-list{list-style:none;margin:0;padding:0;display:grid;gap:1.05rem}
@@ -21,12 +21,12 @@
 .sp-list b{display:block;color:#fff;font-size:1rem;margin-bottom:.15rem}
 .sp-list span:not(.sp-ic){display:block;color:rgba(247,234,214,.78);font-size:.92rem;line-height:1.5}
 .sp-list code{background:rgba(255,255,255,.12);color:#fff;padding:.05rem .35rem;border-radius:6px;font-size:.88em;letter-spacing:.06em}
-.sp-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(249,115,98,.18);color:#ffb3a7;border:1px solid rgba(249,115,98,.28)}
+.sp-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(var(--accent-rgb),.18);color:#ffb3a7;border:1px solid rgba(var(--accent-rgb),.28)}
 .sp-ic .ic{width:19px;height:19px}
 .sp-foot{position:relative;display:block;margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.12);color:rgba(247,234,214,.8);font-size:.9rem;line-height:1.5}
 .sp-foot:has(>.ic){padding-left:1.7rem}
 .sp-foot>.ic{position:absolute;left:0;top:1.2rem;width:18px;height:18px;color:#ffb3a7}
-.side-panel a{color:#ffc2b6;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.side-panel a{color:#f6c9b2;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .side-panel a:hover{color:#fff}
 .side-panel em{font-style:normal;color:#fff;font-weight:700}
 .sp-split{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1.4rem}
@@ -61,21 +61,33 @@
 
 /* ---------- 4. Meeting room: notices never cover the meeting code ---------- */
 body.meeting-page .toasts,body:has(.meet-head) .toasts{top:auto;bottom:1.2rem;right:1.2rem}
+/* 2.5.3: Mic / Camera while the device is starting */
+.ctrl[aria-busy=true]{cursor:progress;opacity:.75;animation:ctrl-starting 1s ease-in-out infinite alternate}
+@keyframes ctrl-starting{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.ctrl[aria-busy=true]{animation:none}}
 
-/* ---------- 5. Footer: Certified & Verified ---------- */
-.site-trust{max-width:1200px;margin:0 auto;padding:1.2rem clamp(1rem,3vw,2rem);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
+/* ---------- 5. Footer: "Why trust CloudDesk" (2.5.3: equal-size badges in a grid; the list is in js/trust.js) ---------- */
+.site-trust{max-width:1200px;box-sizing:border-box;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2rem) 1.6rem;border-top:1px solid var(--line)}
 .site-trust[hidden]{display:none}
-/* "Security scan" line: a scan result, not a certification - small and plain, separate from Certified & Verified */
-.site-footer .site-scan{max-width:1200px;box-sizing:border-box;margin:0 auto;padding:.6rem clamp(1rem,3vw,2rem);font-size:.8rem;color:var(--muted)}
-.site-scan a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.site-scan a:hover{color:var(--accent)}
-.site-trust h4{margin:0;font-size:.9rem;color:var(--text);display:flex;align-items:center;gap:.45rem;text-transform:none;letter-spacing:0}
-.site-trust h4 .ic{width:16px;height:16px;color:var(--accent)}
-.trust-badges{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0;padding:0}
-.trust-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;border-radius:999px;background:var(--card);border:1px solid var(--card-border);color:var(--text)!important;font-size:.86rem;font-weight:700;text-decoration:none}
-.trust-badge:hover{border-color:rgba(249,115,98,.5)}
-.trust-badge img{width:auto;height:20px;max-width:180px;object-fit:contain}
-.trust-badge small{color:var(--muted);font-weight:600}
+.site-footer .site-trust h4{margin:0;font-size:1.05rem;font-weight:800;color:var(--text);text-transform:none;letter-spacing:-.01em}
+.site-footer .site-trust .site-trust-sub{max-width:none;margin:.35rem 0 1rem;font-size:.88rem;color:var(--muted)}
+/* .site-footer ul is a one-column grid (styles.css): this list is a grid of equal badges instead */
+.site-footer .trust-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;list-style:none;margin:0;padding:0}
+.site-footer .trust-badges li{display:flex;min-width:0}
+.trust-badge{display:flex;align-items:center;gap:.8rem;width:100%;min-height:68px;box-sizing:border-box;padding:.8rem 1rem;border-radius:12px;background:var(--card);border:1px solid var(--card-border);color:var(--text)!important;text-decoration:none!important;transition:border-color .15s,transform .15s,box-shadow .15s}
+.trust-badge:hover{border-color:rgba(var(--accent-rgb),.6);transform:translateY(-1px);box-shadow:0 6px 16px rgba(var(--accent-rgb),.12)}
+.trust-badge:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trust-badge.is-soon{cursor:default}
+.trust-badge.is-soon:hover{transform:none;box-shadow:none;border-color:var(--card-border)}
+.trust-badge.is-soon strong{color:var(--muted)}
+.trust-badge-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:rgba(var(--accent-rgb),.13);color:var(--accent)}
+.trust-badge-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.trust-badge-txt{display:flex;flex-direction:column;gap:.12rem;line-height:1.25;min-width:0}
+.trust-badge-txt small{font-size:.75rem;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trust-badge-txt strong{font-size:.93rem;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.trust-badge{transition:none}.trust-badge:hover{transform:none}}
+@media (max-width:960px){.site-footer .trust-badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.site-footer .trust-badges{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- 6. App install / update bar (PWA) ---------- */
 .pwa-bar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:center;
@@ -94,7 +106,7 @@ body.meeting-page .toasts,body:has(.meet-head) .toasts{top:auto;bottom:1.2rem;ri
 .mt-lg{margin-top:1.6rem}
 .resource-links{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.55rem}
 .resource-links a{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem .85rem;border-radius:12px;border:1px solid var(--line);color:var(--text)!important;text-decoration:none;transition:border-color .2s,background-color .2s}
-.resource-links a:hover{border-color:rgba(249,115,98,.5);background:var(--primary-50)}
+.resource-links a:hover{border-color:rgba(var(--accent-rgb),.5);background:var(--primary-50)}
 .resource-links .ic{flex:none;width:18px;height:18px;margin-top:.15rem;color:var(--accent)}
 .resource-links b{display:block;font-size:.95rem}
 .resource-links small{display:block;color:var(--muted);font-size:.85rem;margin-top:.1rem}
@@ -135,3 +147,48 @@ section.card.prose p{max-width:80ch}
 .page-more .value-grid:has(>:nth-child(4)){grid-template-columns:repeat(4,1fr)}
 @media(max-width:1100px){.page-more .value-grid:has(>:nth-child(4)){grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){.page-more .value-grid,.page-more .value-grid:has(>:nth-child(4)){grid-template-columns:1fr}}
+
+/* ---------- 16. Plans, Easypaisa checkout and the Premium dialog (subscription.html, meeting, dashboard, admin; page-only rules are in css/subscription.css) ---------- */
+.premium-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.08rem .5rem;border-radius:999px;font-size:.7rem;font-weight:750;letter-spacing:.02em;line-height:1.5;background:var(--accent-grad);color:var(--on-grad);vertical-align:middle;white-space:nowrap}
+.pill.danger-pill,.pill.rejected{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red,#dc2626)}
+.pill.scheduled{color:var(--text)}
+.premium-modal{z-index:300}   /* above the Chrome Access "full window" viewer (200); below the "moved away" cover (9000) */
+.premium-modal-box{max-width:440px;text-align:left;display:grid;gap:.75rem}
+.premium-modal-box h3{margin:0;font-size:1.3rem}
+.premium-modal-badge{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accent-grad);color:var(--on-grad)}
+.premium-modal-badge .ic,.premium-modal-badge svg{width:26px;height:26px}
+.premium-modal-text{margin:0;color:var(--muted);line-height:1.55}
+.premium-modal-actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.4rem}
+.dash-plan{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.dash-plan p{margin:.15rem 0 0}
+.billing-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem}
+.billing-list{display:grid;gap:.75rem}
+.billing-item{display:grid;gap:.5rem;padding:1rem;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+.billing-item header{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.billing-item dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.35rem 1rem;margin:0}
+.billing-item dt{font-size:.72rem;color:var(--muted)}
+.billing-item dd{margin:0;font-weight:600;word-break:break-word}
+.billing-item .mismatch{color:var(--red,#dc2626)}
+.billing-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.billing-actions textarea{flex:1 1 100%;min-height:2.6rem}
+.billing-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1rem}
+.billing-settings .full{grid-column:1/-1}
+.billing-tabs .btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.billing-tabs .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+
+@media (max-width:760px){.billing-settings{grid-template-columns:1fr}}
+.dash-plan{padding:.9rem 1.1rem;margin-bottom:1rem}
+.dash-plan h3{margin:0;font-size:1rem;display:flex;align-items:center;gap:.45rem}
+.dash-plan-actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.dash-plan-upgrade{font-size:.85rem;font-weight:650;color:var(--accent-text)}
+/* meeting: CloudDesk Basic time notice (start, once) and the 58/59-minute warnings - compact, above the video grid */
+.plan-banner{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.4rem .75rem;border-radius:10px;margin:0 0 .6rem;background:var(--surface-2);border:1px solid var(--border);font-size:.86rem;font-weight:600;line-height:1.35}
+.plan-banner[hidden]{display:none}
+.plan-banner [data-plan-text]{flex:1 1 12rem;min-width:0}
+.plan-banner .ic{width:16px;height:16px;flex:0 0 16px;color:var(--accent-text)}
+.plan-banner.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45)}
+.plan-banner-link{margin-left:auto;font-size:.8rem;font-weight:650;color:var(--accent-text);white-space:nowrap}
+@media (max-width:600px){
+  .plan-banner{font-size:.8rem;padding:.35rem .6rem;gap:.4rem}
+  .plan-banner.is-intro .plan-banner-link{display:none}   /* the short start notice stays on two lines at most */
+}

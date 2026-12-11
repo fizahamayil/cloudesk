@@ -490,7 +490,7 @@ body.rb-full { overflow: hidden; }
 @media(max-width:960px){
   .auth-page .topbar .top-links{display:flex;position:static;flex-direction:row;margin:0 0 0 .5rem;padding:0;border:0;background:none}
   .auth-page .topbar .top-links a{padding:0}
-  .auth-page .topbar .top-links a:not([href="index.html"]){display:none}
+  .auth-page .topbar .top-links a:not([href="index.html"]):not([href="subscription.html"]){display:none}
 }
 
 /* ---------- Browser control extension status (dashboard, create meeting, install guide) ---------- */
@@ -1144,7 +1144,7 @@ main.admin-main,main:has(.meet-grid){max-width:1440px}
 #participants li{flex-wrap:wrap;row-gap:.3rem}
 #participants li .grow{flex:1 1 calc(100% - 48px)}
 #participants li .client-badge{margin-left:42px}
-.meet-grid{grid-template-columns:minmax(0,1fr) 300px}
+@media(min-width:961px){.meet-grid{grid-template-columns:minmax(0,1fr) 300px}}   /* wide screens only: phones/tablets keep the one-column meeting layout above */
 .lp-hero::before{background:radial-gradient(ellipse 48% 52% at 72% 32%,color-mix(in srgb,var(--primary) 14%,transparent),transparent 100%),radial-gradient(ellipse 36% 42% at 14% 28%,color-mix(in srgb,var(--violet) 10%,transparent),transparent 100%)}
 .mock-float.f-b{right:-20px;top:46%;bottom:auto}
 /* create / join cards and the install guide (2.2.0) */

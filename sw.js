@@ -12,7 +12,7 @@ const PRECACHE = [
   "/offline.html",
   "/css/styles.css?v=" + VERSION, "/css/theme.css?v=" + VERSION, "/css/pages.css?v=" + VERSION,
   "/js/theme-init.js?v=" + VERSION, "/js/page-offline.js?v=" + VERSION,
-  "/img/icon-192.png", "/img/icon-512.png"
+  "/img/icon-192.png", "/img/icon-512.png", "/img/clouddesk-icon.svg"
 ];
 const STATIC = /^\/(?:css|js|img)\/[A-Za-z0-9_.-]+$/;
 const NEVER = /^\/(?:api|downloads|admin)(?:\/|$)/;

@@ -50,6 +50,33 @@ review) and the requirements (code style, tests, no secrets in commits). CloudDe
 
 ---
 
+# Plans: Basic and Premium (subscription.html)
+
+- **Basic** (free, every account by default): at most 5 different meetings per account (counted on the server per
+  account; rejoining the same meeting is not counted again), meetings up to 60 minutes (a notice at the start, warnings at 58 and 59 minutes; then the
+  meeting ends cleanly). "My IP" is locked.
+- **Premium** ($1/month): unlimited meetings, no CloudDesk meeting time limit for meetings the account creates, and "My IP" during Chrome
+  Access / Desktop Access. The plan is stored and checked on the server only (`/api/subscription/*`); website and
+  Windows app read the same account.
+- **subscription.html** (Plans & Billing): current subscription (plan, status, start, expiry, days remaining), plans and
+  comparison, "Subscribe to Premium", payment history, FAQ. The dashboard only shows a small summary card.
+- **Card checkout: Safepay hosted checkout** (`backend/lib/safepay.js`, routes in `backend/routes/subscription.js`).
+  "Subscribe Now" → `POST /api/subscription/safepay/session` (server decides amount = the PKR price set in Admin →
+  Payments & Premium, currency PKR, account = login) → Safepay's page → `POST /api/subscription/safepay/webhook`
+  (HMAC-SHA512 `x-sfpy-signature` checked; tracker, order id, amount and currency must match; duplicates ignored) →
+  Premium for ONE month. Returning to `subscription.html?checkout=return` only shows the server's status; it never
+  activates anything. Unpaid sessions become "expired" after 2 hours; failed / cancelled payments are recorded.
+  Premium does **not** renew automatically (one-time monthly payment; Safepay subscription plans are not wired in).
+  Checkout stays unavailable until these are set (environment only, never in the repository):
+  `SAFEPAY_ENV` (`sandbox` default, `production` only when set), `SAFEPAY_API_KEY`, `SAFEPAY_WEBHOOK_SECRET`,
+  `SAFEPAY_SECRET_KEY` (kept for later API use), `APP_BASE_URL` (e.g. `https://your-domain`). In the Safepay dashboard
+  set the webhook URL to `APP_BASE_URL/api/subscription/safepay/webhook`. Test: `cd tests && npm run test:safepay`.
+- **Manual Easypaisa verification (backend + Admin → Payments & Premium)** remains available for the owner but is OFF by
+  default ("Accept new payment submissions") and is not offered on the customer page. Approval gives exactly one month.
+- **Optional environment variables:** `EASYPAISA_NUMBER` (default `03245549695`), `PREMIUM_MEETING_MAX_MINUTES`.
+
+---
+
 # CloudDesk 2.4.0 — Three admin live views + every meeting discoverable
 
 **New in 2.4.0:** Admin → Live Meeting Monitoring shows, for each meeting you open, *Camera 1 | Camera 2 | System view*

@@ -1,0 +1,85 @@
+/* CloudDesk 2.6.0 subscription.html (Plans & Billing). Shared bits (Premium chip, dialog, dashboard card, admin) stay in pages.css. */
+.plan-status{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:1.1rem 1.3rem}
+.plan-status h2{font-size:1.1rem;margin:0 0 .2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.plan-status p{margin:0}
+.plan-status.is-premium{border-color:rgba(var(--accent-rgb),.45)}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-bottom:1.25rem;align-items:stretch}
+.plan-card{position:relative;display:flex;flex-direction:column;gap:.6rem;padding:1.6rem}
+.plan-card.featured{border:1.5px solid rgba(var(--accent-rgb),.55);box-shadow:var(--shadow-hover)}
+.plan-card.is-current{outline:2px solid rgba(var(--accent-rgb),.35);outline-offset:3px}
+.plan-card-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.plan-card-head h2{margin:0;font-size:1.35rem}
+.plan-current{font-size:.72rem;font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--primary-50);color:var(--accent-text);border:1px solid var(--card-border)}
+.plan-ribbon{position:absolute;top:1rem;right:1rem;display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:999px;background:var(--accent-grad);color:var(--on-grad);font-size:.74rem;font-weight:750}
+.plan-ribbon .ic{width:14px;height:14px}
+.plan-price{margin:.2rem 0 0;display:flex;align-items:baseline;gap:.25rem}
+.plan-price b{font-size:2.6rem;line-height:1;letter-spacing:-.02em}
+.plan-price span{color:var(--muted);font-weight:600}
+.plan-features{list-style:none;padding:0;margin:.4rem 0 .8rem;display:grid;gap:.55rem;flex:1}
+.plan-features li{position:relative;padding-left:1.75rem;line-height:1.45}
+.plan-features .ic{position:absolute;left:0;top:.12rem;width:18px;height:18px;color:var(--accent-text)}
+.plan-features li.locked{color:var(--muted)}
+.plan-features li.locked .ic{color:var(--muted)}
+.plan-cta{align-self:stretch;justify-content:center}
+.plan-cta.is-static{pointer-events:none;opacity:.75}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.plan-compare-card,.checkout,.pay-history{margin-bottom:1.25rem;padding:1.5rem}
+.plan-compare-card h2,.checkout h2,.pay-history h2{font-size:1.2rem;margin:0 0 .9rem}
+.plan-compare{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
+.plan-compare th,.plan-compare td{text-align:left;padding:.65rem .75rem;border-bottom:1px solid var(--border);vertical-align:top}
+.plan-compare thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.plan-compare tbody th{font-weight:600}
+.plan-compare td.yes{color:var(--text);font-weight:600}
+.plan-compare td.yes::before{content:"✓ ";color:var(--accent-text)}
+.plan-compare td.no{color:var(--muted)}
+.plan-compare td.no::before{content:"🔒 ";font-size:.8em}
+.plan-note{margin:.9rem 0 0}
+.checkout-unset{display:flex;gap:.6rem;align-items:flex-start;padding:.85rem 1rem;border-radius:12px;background:var(--amber-50,rgba(245,158,11,.12));border:1px solid rgba(245,158,11,.35);margin:0 0 1rem}
+.checkout-unset .ic{flex:0 0 18px;width:18px;height:18px;margin-top:.15rem}
+.checkout-steps{list-style:none;counter-reset:st;padding:0;margin:0 0 1rem;display:grid;gap:.9rem}
+.checkout-steps>li{counter-increment:st;position:relative;padding-left:2.6rem;display:grid;gap:.25rem}
+.checkout-steps>li::before{content:counter(st);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:.85rem;background:var(--accent-grad);color:var(--on-grad)}
+.checkout-steps>li>span{color:var(--muted)}
+.checkout-steps.is-disabled{opacity:.55}
+.pay-box{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;padding:.9rem 1rem;margin:.35rem 0;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
+.pay-box>div{display:grid;gap:.1rem}
+.pay-box small{color:var(--muted);font-size:.75rem}
+.pay-box b{font-size:1.2rem;letter-spacing:.02em}
+.pay-box .btn{margin-left:auto}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.checkout-account{margin:0 0 1rem}
+.checkout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;align-items:end}
+.checkout-form .field:nth-child(3),.checkout-form .form-msg,.checkout-form button{grid-column:1/-1}
+.checkout-form button{justify-self:start}
+.form-msg{margin:0;padding:.65rem .85rem;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--text)}
+.form-msg.ok{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.35)}
+.pricing-faq-head{margin-top:2rem}
+
+/* subscription.html only */
+.sub-head{margin-bottom:1rem}
+.sub-jump{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 1.25rem}
+.sub-jump a{padding:.35rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.85rem;font-weight:600;text-decoration:none}
+.sub-jump a:hover,.sub-jump a:focus-visible{border-color:rgba(var(--accent-rgb),.5);color:var(--accent-text)}
+.subscription-page section{scroll-margin-top:84px}
+.sub-current{padding:1.4rem 1.5rem;margin-bottom:1.5rem}
+.sub-current-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+.sub-current-head h2{margin:0;font-size:1.2rem}
+.sub-current.is-premium{border-color:rgba(var(--accent-rgb),.45)}
+.sub-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem 1.25rem;margin:0 0 .8rem}
+.sub-facts>div{padding:.7rem .85rem;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
+.sub-facts dt{font-size:.74rem;color:var(--muted);margin-bottom:.15rem}
+.sub-facts dd{margin:0;font-weight:700;font-size:1.02rem}
+.sub-section-head{margin:2rem 0 1rem;max-width:none;text-align:left}
+.sub-section-head h2{margin-left:0}
+.plan-card h3{margin:0;font-size:1.35rem}
+.plan-compare-card h3{font-size:1.15rem;margin:0 0 .9rem}
+.history-table{min-width:560px}
+.sub-faq{margin-bottom:1rem}
+#subscribeBtn[disabled]{opacity:.6;cursor:not-allowed}
+@media (max-width:760px){
+  .plan-grid{grid-template-columns:1fr}
+  .plan-card{padding:1.3rem}
+  .plan-price b{font-size:2.2rem}
+  .plan-compare-card,.checkout,.pay-history,.sub-current{padding:1.1rem}
+  .sub-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

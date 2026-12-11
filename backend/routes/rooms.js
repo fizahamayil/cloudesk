@@ -14,6 +14,10 @@ router.post("/", async (req, res) => {
       return res.status(403).json({ message: "Your account can join meetings but not create them. Ask the administrator.", code: "ACCOUNT_RESTRICTED" });
     }
 
+    // 2.6.0: CloudDesk Basic - at most 5 different meetings per account
+    const quota = await require("../lib/subscription").meetingAccessCheck(userId, "");
+    if (quota) return res.status(quota.status).json({ message: quota.message, code: quota.code, limit: quota.limit });
+
     const { code, options, extensionProof } = req.body || {};
     // The meeting name is chosen by the host: one line, no control characters, at most 60 characters.
     const name = typeof req.body?.name === "string"
@@ -81,6 +85,9 @@ router.get("/:code", async (req, res) => {
     // 2.3.0: ended / locked by the Super Admin, or this person was removed from it
     const refusal = require("../lib/platform").joinRefusal(room, joiner);
     if (refusal && refusal.code !== "MEETING_LOCKED") return res.status(refusal.status).json({ message: refusal.message, code: refusal.code });
+    // 2.6.0: CloudDesk Basic - at most 5 different meetings per account (a meeting already entered stays open)
+    const quota = await require("../lib/subscription").meetingAccessCheck(joiner, room.code);
+    if (quota) return res.status(quota.status).json({ message: quota.message, code: quota.code, limit: quota.limit });
 
     res.json({ room });
   } catch {

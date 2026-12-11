@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin – CloudDesk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<link rel="icon" href="img/clouddesk-icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#AE5A47">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/styles.css?v=2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/theme.css?v=2.5.2">
 <link rel="stylesheet" href="css/pages.css?v=2.5.2">
 <script src="js/ux.js?v=2.5.2" defer></script>
@@ -157,6 +157,7 @@
     <button type="button" data-view="monitoring" data-perm="monitor.view"><svg class="ic"><use href="#i-cam"/></svg><span>Live Meeting Monitoring</span><b class="nav-count" id="navLiveCount" hidden></b></button>
     <button type="button" data-view="system" data-perm="system.view"><svg class="ic"><use href="#i-shield"/></svg><span>System Data &amp; Security</span></button>
     <button type="button" data-view="audit" data-perm="logs.view"><svg class="ic"><use href="#i-list"/></svg><span>Audit Logs</span></button>
+    <button type="button" data-view="payments" data-perm="payments.view"><svg class="ic"><use href="#i-key"/></svg><span>Payments &amp; Premium</span><b class="nav-count" id="navPayCount" hidden></b></button>
   </nav>
   <div class="admin-views">
   <section class="admin-view" data-panel="overview">
@@ -278,6 +279,22 @@
   </section>
 
   <!-- ===== Audit logs ===== -->
+  <section class="admin-view" data-panel="payments" hidden>
+    <div class="page-head admin-head">
+      <div><p class="eyebrow">Payments &amp; Premium</p><h1>Easypaisa payments</h1><p class="muted">Customers send the Premium price to the Easypaisa number below and submit the transaction ID. Check each transaction in the Easypaisa account before approving: approval gives the customer's account Premium for exactly one month. Every decision is written to the audit log with your name.</p></div>
+    </div>
+    <section class="card admin-table-card">
+      <div class="billing-tabs" role="tablist" aria-label="Payments">
+        <button type="button" class="btn btn-sm" data-ptab="pending" aria-pressed="true">Pending verification <b id="payCountPending"></b></button>
+        <button type="button" class="btn btn-sm" data-ptab="approved" aria-pressed="false">Verified</button>
+        <button type="button" class="btn btn-sm" data-ptab="rejected" aria-pressed="false">Rejected</button>
+        <button type="button" class="btn btn-sm" data-ptab="all" aria-pressed="false">History (all)</button>
+        <button type="button" class="btn btn-sm" data-ptab="subscribers" aria-pressed="false">Premium accounts</button>
+        <button type="button" class="btn btn-sm" data-ptab="settings" data-perm="payments.settings" aria-pressed="false">Payment settings</button>
+      </div>
+      <div id="payPanel" class="billing-list" aria-live="polite"></div>
+    </section>
+  </section>
   <section class="admin-view" data-panel="audit" hidden>
     <div class="page-head admin-head">
       <div><p class="eyebrow">Audit logs</p><h1>Admin actions</h1><p class="muted">Every admin sign-in, monitoring request and view, session revocation and setting change: who, what and when.</p></div>
@@ -341,5 +358,6 @@
 <script src="js/consent.js?v=2.5.2"></script>
 <script src="js/admin.js?v=2.5.2"></script>
 <script src="js/admin-monitor.js?v=2.5.2"></script>
+<script src="js/admin-payments.js?v=2.5.2"></script>
 </body>
 </html>

@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><title>CloudDesk</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'">
 <link rel="stylesheet" href="style.css">
-<style>html,body{overflow:hidden;background:#17263f;background-image:linear-gradient(140deg,#0f1a2e,#17263f,#1f2d45);color:#f7ead6}body{display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;height:46px;-webkit-app-region:drag;user-select:none;font-size:13px;border-radius:12px}
+<style>html,body{overflow:hidden;background:#241714;background-image:linear-gradient(140deg,#1a1210,#241714,#3a241e);color:#fbf3ee}body{display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;height:46px;-webkit-app-region:drag;user-select:none;font-size:13px;border-radius:12px}
 .live{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;flex:none}
 #d{width:7px;height:7px;border-radius:50%;background:#fff;flex:none;animation:p 1.4s infinite}@keyframes p{50%{opacity:.35}}
 #m{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}button{-webkit-app-region:no-drag;padding:.3rem .75rem;font-size:12.5px;border-radius:8px;box-shadow:none}
-button.ghost{background:rgba(255,255,255,.08);color:#f7ead6;border-color:rgba(255,255,255,.18);backdrop-filter:none}button.ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(249,115,98,.6)}</style></head>
+button.ghost{background:rgba(255,255,255,.08);color:#fbf3ee;border-color:rgba(255,255,255,.18);backdrop-filter:none}button.ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(181,97,79,.6)}</style></head>
 <body><span class="live"><span id="d"></span>LIVE</span><span id="m">Someone is controlling your desktop</span><button class="ghost" id="p">Pause</button><button class="danger" id="s">Stop</button>
 <script>
 ui.onOverlay(st=>{ m.textContent=(st.paused?"Paused: ":"")+(st.name||"Someone")+(st.paused?" can only watch":" is controlling your desktop"); p.textContent=st.paused?"Resume":"Pause"; d.parentNode.style.background=st.paused?"#D97706":"#DC2626"; d.parentNode.lastChild.textContent=st.paused?"PAUSED":"LIVE"; });

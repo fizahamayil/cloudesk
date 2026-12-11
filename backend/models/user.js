@@ -37,7 +37,14 @@ const userSchema = new mongoose.Schema({
     suspendReason: { type: String, default: "" },
     // 2.3.1 cookie consent of this account (synced between the website and the desktop app): { version, functional,
     // analytics, marketing, at, source } - choices only, never personal data
-    consent: { type: Object, default: null }
+    consent: { type: Object, default: null },
+    // 2.6.0 subscription (lib/subscription.js). Without these fields (all existing accounts) the account is Basic.
+    // Set ONLY by an administrator's approval of a verified payment (routes/subscription.js), never by the user.
+    subscriptionStatus: { type: String, default: "" },   // "" (never Premium) | "active" | "expired" | "cancelled"
+    premiumSince: { type: Date, default: null },
+    premiumUntil: { type: Date, default: null, index: true },
+    // 2.6.0: distinct meeting codes this account entered while on Basic (at most BASIC_MEETING_ACCESS)
+    meetingAccessCodes: { type: [String], default: undefined }
 }, {
     timestamps: true
 });

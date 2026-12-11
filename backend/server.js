@@ -40,7 +40,7 @@ const CONTENT_SECURITY_POLICY = [
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://images.unsplash.com https://www.bestpractices.dev",   // 2.2.1: the people in the home page's meeting picture; 2.5.3: the OpenSSF badge image in the footer
+    "img-src 'self' data: blob: https://images.unsplash.com",   // 2.2.1: the people in the home page's meeting picture
     "media-src 'self' blob:",
     "connect-src 'self' https: wss: data: blob:",   // Chrome Access decodes its pictures with fetch("data:...")
     "object-src 'none'",
@@ -48,12 +48,31 @@ const CONTENT_SECURITY_POLICY = [
     "form-action 'self'",
     "frame-ancestors 'none'"
 ].join("; ");
+// 2.5.3: browser features. Only what CloudDesk uses is allowed, and only for its own pages ("self"): camera and
+// microphone (meetings), display-capture (Share / Desktop Access), geolocation (optional location in the presence
+// view), fullscreen (Desktop Access view), clipboard-write (copy the meeting code), autoplay (remote video and audio),
+// picture-in-picture (the browser's own video button). Everything else is switched off for every frame.
+const PERMISSIONS_POLICY = [
+    "camera=(self)", "microphone=(self)", "display-capture=(self)", "geolocation=(self)", "fullscreen=(self)",
+    "clipboard-write=(self)", "autoplay=(self)", "picture-in-picture=(self)",
+    "clipboard-read=()", "payment=()", "usb=()", "serial=()", "hid=()", "bluetooth=()", "midi=()",
+    "accelerometer=()", "gyroscope=()", "magnetometer=()", "screen-wake-lock=()", "xr-spatial-tracking=()",
+    "idle-detection=()", "publickey-credentials-get=()", "browsing-topics=()"
+].join(", ");
 app.disable("x-powered-by");
 app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+    res.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
+    // 2.5.3: COOP - other sites' windows cannot keep a handle to CloudDesk pages (no page here relies on window.opener;
+    // Google sign-in is a redirect, the extension talks through the page's own window). CORP - CloudDesk's files can
+    // be loaded only by CloudDesk itself (www. included); navigations and CORS API calls are not affected.
+    // Not sent: COEP (require-corp would block the home page pictures and Google Fonts, which are
+    // served without CORP / CORS headers).
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+    res.setHeader("Cross-Origin-Resource-Policy", "same-site");
     if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=15552000");
     if (req.path === "/admin.html" || req.path === "/admin" || req.path.startsWith("/api/admin")) {   // admin data never cached; never in search engines
         res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -61,6 +80,9 @@ app.use((req, res, next) => {
     }
     next();
 });
+// 2.6.0 the Premium payment form may carry a receipt picture (max 1.5 MB as base64): a larger body for that route only
+app.use("/api/subscription/payments", express.json({ limit: "2.5mb" }));
+app.use("/api/subscription/safepay/webhook", express.json({ limit: "64kb", verify: (req, res, buf) => { req.rawBody = Buffer.from(buf); } }));
 app.use(express.json());
 
 // General limit per visitor for the whole API (signaling polls several times a second, so it has its own higher limit).
@@ -221,6 +243,10 @@ app.use("/api/admin/recordings", recordingRoutes.adminRouter);
 app.use("/api/admin", adminSystem.router);
 app.use("/api/monitor", monitorRoutes.participantRouter);
 app.use("/api/recordings", recordingRoutes.participantRouter);
+// 2.6.0 Basic / Premium plans + manual Easypaisa payment verification (routes/subscription.js)
+const subscriptionRoutes = require("./routes/subscription");
+app.use("/api/subscription", subscriptionRoutes.router);
+app.use("/api/admin/billing", subscriptionRoutes.adminRouter);
 app.use("/api/admin", require("./routes/admin"));
 dbReady.then(() => require("./lib/user-sessions").loadRevoked()).catch(err => console.error("[sessions] start:", err.message));
 dbReady.then(() => recordingRoutes.closeLeftovers()).catch(err => console.error("[recordings] start:", err.message));
@@ -305,6 +331,14 @@ const access = require("./routes/access")({ getRoom: roomOf, isActive, pushServe
 app.use("/api/access", access.router);
 setInterval(() => { access.sweep().catch(err => console.error("[access] sweep:", err.message)); }, 1500).unref();
 live.init({ signalRooms, isActive });          // 2.3.0 admin monitoring / recordings read the signaling state
+// 2.6.0 meeting time limit of the host's plan, counted and enforced here on the server (lib/meeting-limits.js)
+const meetingLimits = require("./lib/meeting-limits");
+meetingLimits.init({ signalRooms, isActive, pushMessage, access });
+setInterval(() => { meetingLimits.tick().catch(err => console.error("[limits] tick:", err.message)); }, 1000).unref();
+// an ended Premium month turns the account back into Basic (the plan check itself never trusts an old date either)
+const subscriptionLib = require("./lib/subscription");
+dbReady.then(() => subscriptionLib.expireSweep()).catch(err => console.error("[subscription] expiry:", err.message));
+setInterval(() => { subscriptionLib.expireSweep().catch(err => console.error("[subscription] expiry:", err.message)); }, 10 * 60 * 1000).unref();
 // 2.3.0 Super Admin: platform-wide meeting + account control (never through the host)
 const platform = require("./lib/platform");
 dbReady.then(() => platform.load()).catch(err => console.error("[platform] start:", err.message));
@@ -335,6 +369,10 @@ app.post("/api/signal/:code", requireSignalUser, async (req, res) => {
         return res.status(403).json({ message: "This participant id belongs to another user" });
     }
     // Only people who joined this meeting (peer-join accepted below) may send anything else into it.
+    // 2.6.0 a meeting ended by its plan's time limit accepts nothing more (no new offers / ICE: the call cannot be rebuilt)
+    if ((room.planEnded || meetingLimits.isEnded(code)) && type !== "peer-left" && type !== "call-ended" && type !== "peer-join") {
+        return res.status(410).json({ message: "This meeting reached its time limit and has ended.", code: "PLAN_LIMIT_REACHED" });
+    }
     if (type !== "peer-join" && !room.members.has(sender)) {
         if (type === "peer-left" || type === "call-ended") return res.json({ ok: true });
         return res.status(403).json({ message: "Join the meeting first" });
@@ -360,6 +398,9 @@ app.post("/api/signal/:code", requireSignalUser, async (req, res) => {
             const refusal = require("./lib/platform").joinRefusal(roomDoc, req.signalUserId);
             const alreadyIn = [...room.owners.entries()].some(([pid, uid]) => uid === req.signalUserId && room.members.has(pid) && !room.left.has(pid));
             if (refusal && !(refusal.code === "MEETING_LOCKED" && alreadyIn)) return res.status(refusal.status).json({ message: refusal.message, code: refusal.code });
+            // 2.6.0: CloudDesk Basic - at most 5 different meetings per account (counted once per meeting, on the server)
+            const quota = await subscriptionLib.meetingAccessRecord(req.signalUserId, code);
+            if (quota) return res.status(quota.status).json({ message: quota.message, code: quota.code, limit: quota.limit });
         }
         const otherUsers = new Set();
         for (const pid of room.members) {

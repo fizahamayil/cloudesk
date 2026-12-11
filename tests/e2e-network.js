@@ -149,6 +149,27 @@ function loginInit(ctx, user, name) {
   await shop.waitForLoadState("load").catch(() => {});
   check("Owner's IP: the website sees the OWNER's address", (lastHit("/") || {}).via === "127.0.0.1", JSON.stringify(lastHit("/")));
 
+  /* ---------- 2.6.0: My IP is CloudDesk Premium ---------- */
+  // a) Basic account: the upgrade dialog, nothing changes
+  await guest.click('[data-action="rb-net"][data-mode="participant"]');
+  const dlg = await waitFor(() => guest.evaluate(() => { const d = document.querySelector(".premium-modal"); return d ? d.textContent : null; }), 8000, 200);
+  check("Basic: 'My IP' opens the 'Unlock with CloudDesk Premium' dialog", !!dlg && /Unlock with CloudDesk Premium/.test(dlg) && /Upgrade to Premium/.test(dlg) && /Maybe Later/.test(dlg), dlg);
+  await guest.click('.premium-modal [data-premium="later"]');
+  check("Basic: the route stays on the owner's IP", (await net(guest)).mode === "owner");
+  // b) a page that LIES about its plan (tampered script): the OWNER's page asks the server and refuses
+  await guest.evaluate(() => { const P = window.CloudDeskPremium; window.__realPremium = P; window.CloudDeskPremium = Object.freeze({ ...P, me: async () => ({ plan: "premium" }) }); });
+  hits.length = 0;
+  await guest.click('[data-action="rb-net"][data-mode="participant"]');
+  const dlg2 = await waitFor(() => guest.evaluate(() => !!document.querySelector(".premium-modal")), 15000, 200);
+  check("tampered Basic page: the owner's page refuses after asking the server (dialog shown, route unchanged)", !!dlg2 && (await net(guest)).mode === "owner", JSON.stringify(await net(guest)));
+  check("tampered Basic page: no request went through the participant", !hits.some(h => h.via === "127.0.0.2"));
+  await guest.click('.premium-modal [data-premium="later"]');
+  await guest.evaluate(() => { window.CloudDeskPremium = window.__realPremium; });   // undo the tampering
+  // c) the controller's account gets Premium (as after an approved payment)
+  const g = harness.userStore.find(u => String(u._id) === GUEST_ID);
+  Object.assign(g, { subscriptionStatus: "active", premiumSince: new Date(), premiumUntil: new Date(Date.now() + 30 * 86400000) });
+  require(path.resolve(__dirname, "../backend/lib/subscription")).forget(GUEST_ID);
+
   /* ---------- My IP ---------- */
   hits.length = 0;
   await guest.click('[data-action="rb-net"][data-mode="participant"]');

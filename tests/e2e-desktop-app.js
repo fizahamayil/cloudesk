@@ -240,8 +240,11 @@ const micState = page => page.evaluate(() => document.querySelector('[data-actio
   await waitFor(() => w.evaluate(() => { const v = document.getElementById("remoteVideo"); return !!(v && v.srcObject); }), 20000, 400);
 
   // microphones on, both sides
-  for (const p of [w, c]) { if ((await micState(p)) !== "true") await p.click('[data-action="mic"]'); }
-  await sleep(800);
+  // 2.5.3: a press shows at once that the microphone is starting (or on); the device itself may take a few seconds
+  const pressFeedback = [];
+  for (const p of [w, c]) { if ((await micState(p)) !== "true") { await p.click('[data-action="mic"]'); await sleep(300); pressFeedback.push(await p.evaluate(() => { const b = document.querySelector('[data-action="mic"]'); return b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-busy") === "true"; })); } }
+  check("pressing Mic shows 'starting' or 'on' at once on both sides (never a silent off button)", pressFeedback.every(Boolean), JSON.stringify(pressFeedback));
+  await waitFor(async () => (await micState(w)) === "true" && (await micState(c)) === "true", 15000, 300);
   check("microphone buttons show ON on both sides", (await micState(w)) === "true" && (await micState(c)) === "true", (await micState(w)) + "/" + (await micState(c)) + " " + await c.evaluate(() => [...document.querySelectorAll(".toast")].map(t => t.textContent).join("|")) + " || " + await w.evaluate(() => [...document.querySelectorAll(".toast")].map(t => t.textContent).join("|")));
   const heardByCtrl = await waitFor(async () => { const l = await level(c); return l > 0.02 ? l : null; }, 12000, 300);
   const heardByOwner = await waitFor(async () => { const l = await level(w); return l > 0.02 ? l : null; }, 12000, 300);

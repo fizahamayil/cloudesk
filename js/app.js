@@ -105,6 +105,13 @@ let peerConnection = null;
 let meetingSessionId = null;
 let unreadChatCount = 0;
 
+// 2.6.0: the server refused because this Basic account has used its 5 meetings -> the Premium dialog
+function meetingQuotaUpsell(result) {
+  if (!result || result.code !== "MEETING_QUOTA_REACHED" || !window.CloudDeskPremium) return false;
+  window.CloudDeskPremium.showUpgrade({ text: (result.message || "CloudDesk Basic includes 5 meetings per account.") + " Premium is $1/month." });
+  return true;
+}
+
 // Small helper used by the email-code / password-reset / contact features below.
 async function postJson(path, body) {
   let response;
@@ -207,6 +214,7 @@ CloudDesk.services = {
     const result = await response.json();
 
     if (!response.ok) {
+      meetingQuotaUpsell(result);                              // 2.6.0: Basic - 5 meetings per account
       throw new Error(result.message || "Could not create room");
     }
 
@@ -233,6 +241,7 @@ CloudDesk.services = {
     const result = await response.json();
 
     if (!response.ok) {
+      meetingQuotaUpsell(result);                              // 2.6.0: Basic - 5 meetings per account
       throw new Error(result.message || "Room not found");
     }
 
@@ -329,7 +338,7 @@ function storeSafeId() {
 
   const go = url => location.assign(url);
   // After logging in, go back to the page that asked for the login (e.g. join.html), otherwise the dashboard.
-  const RETURN_PAGES = ["dashboard.html", "about.html", "contact.html", "create.html", "join.html", "meeting.html"];
+  const RETURN_PAGES = ["dashboard.html", "about.html", "contact.html", "create.html", "join.html", "meeting.html", "subscription.html"];
   const rememberReturn = p => { try { if (RETURN_PAGES.includes(p)) sessionStorage.setItem("clouddesk-after-login", p); } catch {} };
   const afterLogin = () => {
     let p = "";
@@ -560,6 +569,8 @@ function storeSafeId() {
       "active",
       a.getAttribute("href") === page
     );
+    a.toggleAttribute("aria-current", a.getAttribute("href") === page);
+    if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "page");
   });
 
   $("#menuBtn")?.addEventListener("click", e => {
@@ -1544,6 +1555,8 @@ function storeSafeId() {
           signalAuthWarned = true;
           meetingLoginExpired();
         }
+        // 2.6.0: the server ended this CloudDesk Basic meeting at its time limit (if the page missed the notice)
+        if (response.status === 410 && body.code === "PLAN_LIMIT_REACHED" && type !== "peer-join") setTimeout(() => leaveByAdmin(body.message, { plan: true }), 0);
         return { ok: response.ok, status: response.status, message: body.message || "", body };
       } catch {
         // Polling will retry/continue; keep the UI responsive.
@@ -2281,8 +2294,38 @@ function storeSafeId() {
   function hostNetSend() {
     rbSend({ t: "netstate", mode: NETH.mode, active: NETH.active, paused: NETH.paused || !!RBX.paused, unsupported: NETH.unsupported, ...ownerIpFields() });
   }
+  // 2.6.0: "My IP" is a CloudDesk Premium feature. The OWNER's page (whose computer/Chrome would change its network
+  // route) asks the SERVER whether the person in control of this access session has Premium, and refuses otherwise.
+  // Nothing the controller's page says about its own plan is trusted.
+  const MYIP_LOCKED = "\"My IP\" is a CloudDesk Premium feature: the person in control needs Premium to use it.";
+  async function myIpAllowed(sessionId) {
+    try {
+      const r = await fetch(`${API_URL}/api/subscription/access/${encodeURIComponent(sessionId)}/my-ip`, { headers: { Authorization: "Bearer " + (authStore.get("clouddesk-token") || "") }, cache: "no-store" });
+      const b = await r.json().catch(() => ({}));
+      if (r.ok) return { allowed: b.allowed === true, text: MYIP_LOCKED };
+    } catch { /* refused below */ }
+    return { allowed: false, text: "\"My IP\" could not be checked with CloudDesk right now. Try again in a moment." };
+  }
+  // controller: say it straight away when this account is on Basic (the owner's page still checks with the server)
+  async function myIpUpsell() {
+    const P = window.CloudDeskPremium;
+    if (!P) return false;
+    const me = await P.me(true).catch(() => null);      // fresh: the account may have been upgraded meanwhile
+    if (!me || me.plan === "premium") return false;
+    P.showUpgrade();
+    return true;
+  }
   async function hostSetNet(mode) {
     if (!RB.hosting || !RBX.sessionId || (mode !== "owner" && mode !== "participant")) return;
+    if (mode === "participant") {
+      const chk = await myIpAllowed(RBX.sessionId);
+      if (!chk.allowed) {
+        rbSend({ t: "notice", text: chk.text });
+        rbSend({ t: "netstate", mode: NETH.mode, active: NETH.active, paused: NETH.paused || !!RBX.paused, unsupported: false, locked: true, ...ownerIpFields() });
+        toast(`${RB.requesterName || "The participant"} asked to use their own IP. ${chk.text}`, "info");
+        return;
+      }
+    }
     try {
       const st = await ext().call("netMode", { sessionId: RBX.sessionId, mode }, 20000);
       NETH.mode = st.mode === "participant" ? "participant" : "owner";
@@ -2344,6 +2387,7 @@ function storeSafeId() {
   }
   async function setMyNet(mode) {
     if (!RB.controlling || NET.busy || (mode !== "owner" && mode !== "participant") || mode === NET.mode) return;
+    if (mode === "participant" && await myIpUpsell()) return;            // 2.6.0: Premium feature
     if (mode === "participant" && desk() && desk().relay) {
       // In the CloudDesk app the app itself makes the requests on this computer's connection (no extension needed).
       try { const r = await desk().relay.enable(true); if (!r || !r.relay) { toast("The CloudDesk app could not switch on \"My IP\".", "warn"); return; } }
@@ -2376,9 +2420,10 @@ function storeSafeId() {
     NET.mode = m.mode === "participant" ? "participant" : "owner";
     NET.active = !!m.active; NET.paused = !!m.paused;
     const pips = peerIps(m); if (pips) NET.ownerIps = pips;
-    if (NET.busy && (NET.mode === NET.want || m.unsupported)) {
+    if (NET.busy && (NET.mode === NET.want || m.unsupported || m.locked)) {
       NET.busy = false; clearTimeout(NET.timer);
-      if (!m.unsupported) toast(NET.mode === "participant" ? "Websites in the shared tab now see YOUR IP address" : "Websites in the shared tab now see the owner's IP address", "success");
+      if (m.locked) { NET.want = NET.mode; window.CloudDeskPremium?.showUpgrade(); }
+      else if (!m.unsupported) toast(NET.mode === "participant" ? "Websites in the shared tab now see YOUR IP address" : "Websites in the shared tab now see the owner's IP address", "success");
     }
     if (NET.mode === "owner" && !NET.busy) relayOff();
     renderNet();
@@ -2617,13 +2662,13 @@ function storeSafeId() {
       else if (ev.type === "close") dnSend({ t: "x", id: ev.id });
     });
   }
-  async function dnHostState(error) {                 // owner -> controller
+  async function dnHostState(error, extra) {          // owner -> controller
     let st = null;
     try { st = desk()?.net ? await desk().net.state() : null; } catch {}
     DN.mode = st && st.mode === "participant" ? "participant" : "owner";
     DN.systemProxy = !!(st && st.systemProxy);
     DN.supported = !!(st && st.systemProxySupported);
-    dnSend({ t: "ns", mode: DN.mode, paused: RD.paused, systemProxy: DN.systemProxy, supported: DN.supported, ...ownerIpFields(), error: error || "" });
+    dnSend({ t: "ns", mode: DN.mode, paused: RD.paused, systemProxy: DN.systemProxy, supported: DN.supported, ...ownerIpFields(), error: error || "", ...(extra || {}) });
     renderDesktopHostBar();
   }
   function onDesktopNetMessage(ev) {
@@ -2638,7 +2683,15 @@ function storeSafeId() {
         const want = m.mode === "participant" ? "participant" : "owner";
         (async () => {
           let error = "";
-          try { const st = await desk().net.setMode(want); if (st && st.error) error = st.error; } catch (err) { error = String(err.message || err); }
+          if (want === "participant") {                // 2.6.0: Premium feature, checked with the server
+            const chk = await myIpAllowed(RD.sessionId);
+            if (!chk.allowed) {
+              toast(`${RD.requesterName || "The participant"} asked to use their own IP. ${chk.text}`, "info");
+              dnHostState(chk.text, { locked: true });
+              return;
+            }
+          }
+          try { const st = await desk().net.setMode(want);if (st && st.error) error = st.error; } catch (err) { error = String(err.message || err); }
           if (!error && want === "participant") toast(`${RD.requesterName || "The participant"} chose their own IP: this computer now goes online through their connection`, "info");
           if (!error && want === "owner") toast("This computer uses its own internet connection (your IP) again", "info");
           dnHostState(error);
@@ -2655,7 +2708,8 @@ function storeSafeId() {
         const pips = peerIps(m); if (pips) DN.ownerIps = pips;
         if (DN.busy && (DN.mode === DN.want || m.error)) {
           DN.busy = false; clearTimeout(DN.timer);
-          if (m.error) toast("The network route could not be changed: " + String(m.error).slice(0, 200), "warn");
+          if (m.locked) { DN.want = DN.mode; if (DN.mode !== "participant") desk()?.tunnel?.enable(false).catch?.(() => {}); window.CloudDeskPremium?.showUpgrade(); }
+          else if (m.error) toast("The network route could not be changed: " + String(m.error).slice(0, 200), "warn");
           else toast(DN.mode === "participant" ? "The other computer now goes online with YOUR IP address" : "The other computer uses its own IP address again", "success");
         }
         if (DN.mode === "owner" && !DN.busy) desk()?.tunnel?.enable(false).catch?.(() => {});
@@ -2687,6 +2741,7 @@ function storeSafeId() {
   }
   async function setDesktopNet(mode) {
     if (!RD.controlling || DN.busy || (mode !== "owner" && mode !== "participant") || mode === DN.mode) return;
+    if (mode === "participant" && await myIpUpsell()) return;            // 2.6.0: Premium feature
     if (mode === "participant") {
       if (!desk() || !desk().tunnel) { toast("My IP for Desktop Access needs the CloudDesk app on your computer too.", "warn"); return; }
       try { await desk().tunnel.enable(true); } catch (err) { toast("Your CloudDesk app could not switch on \"My IP\": " + err.message, "error"); return; }
@@ -3895,27 +3950,103 @@ function storeSafeId() {
   // 2.3.0: the Super Admin ended this meeting, removed this participant, or keeps them out (server decision; the
   // host cannot override it). Leave cleanly: Chrome / Desktop Access ends, camera + microphone stop, back to the dashboard.
   let adminRemoved = false;
-  async function leaveByAdmin(message) {
+  // 2.6.0: also used when the SERVER ends a CloudDesk Basic meeting at its time limit (opts.plan): the same clean exit,
+  // with plan wording and the "Unlock with CloudDesk Premium" dialog instead of an immediate jump to the dashboard.
+  async function leaveByAdmin(message, opts = {}) {
     if (adminRemoved) return;
     adminRemoved = true;
     rejectedFull = true;                                       // no further signals are handled
     meetingEndedByHost = true;
     if (signalTimer) clearInterval(signalTimer);
-    try { if (RB.hosting || RB.starting) await revokeAccess("An administrator ended the session"); } catch {}
-    try { if (RD.hosting || RD.starting) await endDesktopHosting(true, "An administrator ended the session"); } catch {}
+    const why = opts.plan ? "The meeting reached its time limit" : "An administrator ended the session";
+    try { if (RB.hosting || RB.starting) await revokeAccess(why); } catch {}
+    try { if (RD.hosting || RD.starting) await endDesktopHosting(true, why); } catch {}
     try { if (RB.controlling) endControlling(true); } catch {}
     try { if (RD.controlling) endDesktopControlling(true); } catch {}
     participantRoster.clear();
     closePeer(true);
     const remote = $("#remoteVideo");
     if (remote) remote.srcObject = null;
-    setStatus($("#meetStatus"), "ended", "Ended by an administrator");
-    toast(message || "An administrator ended this meeting.", "error");
+    setStatus($("#meetStatus"), "ended", opts.plan ? "Ended: time limit" : "Ended by an administrator");
+    toast(message || (opts.plan ? "This meeting reached the time limit of CloudDesk Basic." : "An administrator ended this meeting."), opts.plan ? "warn" : "error");
     try { await endMeetingSession(); } catch {}
     api.leaveMeeting();
+    if (opts.plan) {
+      planBanner(message || "This meeting reached the 60-minute limit of CloudDesk Basic and has ended.", true);
+      const fallback = setTimeout(() => go("dashboard.html"), 60000);
+      if (window.CloudDeskPremium) {
+        window.CloudDeskPremium.showUpgrade({
+          text: "This meeting reached the 60-minute limit of CloudDesk Basic. Upgrade for just $1/month to unlock extended sessions and advanced network controls.",
+          onLater: () => { clearTimeout(fallback); go("dashboard.html"); },
+        });
+      }
+      return;
+    }
     setTimeout(() => go("dashboard.html"), 3500);
   }
   const ADMIN_REFUSALS = new Set(["ENDED_BY_ADMIN", "REMOVED_BY_ADMIN", "MEETING_LOCKED"]);
+  const PLAN_REFUSAL = "PLAN_LIMIT_REACHED";
+
+  // 2.6.0: CloudDesk Basic meeting time (60 minutes). The SERVER counts the meeting's time (it is not reset by a reload
+  // or reconnect) and ends the meeting; the page shows:
+  //   - once when the meeting starts: "This meeting has a 60-minute limit…" (hides itself after a few seconds)
+  //   - at 58 and 59 minutes: a compact warning at the top (sent by the server; after a reload it is rebuilt from the
+  //     server's counted time, not from a timer in this page)
+  const INTRO_MS = 7000;
+  let planBannerTimer = null;
+  function planBanner(text, kind) {
+    let bar = $("#planBanner");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "planBanner";
+      bar.className = "plan-banner";
+      bar.setAttribute("role", "status");
+      bar.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-plan-text></span><a class="plan-banner-link" href="subscription.html">Upgrade to Premium</a>';
+      const grid = $(".meet-grid");
+      if (!grid) return;
+      grid.parentNode.insertBefore(bar, grid);
+    }
+    clearTimeout(planBannerTimer);
+    bar.hidden = false;
+    bar.querySelector("[data-plan-text]").textContent = text;
+    bar.classList.toggle("warn", kind === "warn");
+    bar.classList.toggle("is-intro", kind === "intro");
+    if (kind === "intro") planBannerTimer = setTimeout(() => { if (bar.classList.contains("is-intro")) bar.hidden = true; }, INTRO_MS);
+  }
+  const endsIn = secondsLeft => `Your meeting will end in ${secondsLeft <= 60 ? "1 minute" : "2 minutes"}.`;
+  async function loadMeetingPlan() {
+    if (!roomCode) return;
+    // "My IP" buttons carry a Premium chip for Basic accounts (display only: the owner's page checks with the server)
+    window.CloudDeskPremium?.me().then(me => {
+      if (!me || me.plan === "premium") return;
+      $$('[data-action="rb-net"][data-mode="participant"],[data-action="rd-net"][data-mode="participant"]').forEach(b => {
+        if (!b.querySelector(".premium-chip")) { b.append(" ", window.CloudDeskPremium.chip()); b.title = "CloudDesk Premium: " + b.title; }
+      });
+    });
+    try {
+      // the meeting's counted time from the server (a few tries: a busy moment must not lose the notice)
+      let p = null;
+      for (let i = 0; i < 4 && !p; i++) {
+        if (i) await new Promise(res => setTimeout(res, 1500));
+        try {
+          const r = await fetch(`${API_URL}/api/subscription/meeting/${encodeURIComponent(roomCode)}`, { headers: { Authorization: "Bearer " + (authStore.get("clouddesk-token") || "") }, cache: "no-store" });
+          if (r.ok) p = await r.json();
+          else if (r.status === 401 || r.status === 404) return;
+        } catch { /* try again */ }
+      }
+      if (!p || !p.limitSeconds || p.ended) return;          // Premium host: no CloudDesk time limit
+      const left = Math.max(0, p.limitSeconds - (p.usedSeconds || 0));
+      if (left <= 120) { planBanner(endsIn(left), "warn"); return; }   // reload / reconnect in the last 2 minutes
+      const key = "clouddesk-plan-intro-" + roomCode;          // once per meeting (display state only, no rule)
+      let shown = false;
+      try { shown = sessionStorage.getItem(key) === "1"; sessionStorage.setItem(key, "1"); } catch {}
+      if (!shown) planBanner(`This meeting has a ${Math.round(p.limitSeconds / 60)}-minute limit. You'll be warned before it ends.`, "intro");
+    } catch { /* the banner is only information: the server enforces the limit */ }
+  }
+  function onPlanNotice(data) {
+    if (!data || data.kind !== "meeting-limit") return;
+    planBanner(data.message || endsIn(data.secondsLeft || 60), "warn");
+  }
 
   async function leaveBecauseFull() {
     if (rejectedFull) return;
@@ -4335,6 +4466,18 @@ function storeSafeId() {
       return;
     }
 
+    // 2.6.0: CloudDesk Basic time limit (only the SERVER writes these)
+    if (type === "plan-notice") {
+      if (from !== "__server__") return;
+      onPlanNotice(data);
+      return;
+    }
+    if (type === "plan-action") {
+      if (from !== "__server__") return;
+      if (data.action === "end") await leaveByAdmin(data.message, { plan: true });
+      return;
+    }
+
     if (type === "peer-join") {
       // The same person continues in another window (desktop app -> Google Chrome for Chrome Access, or back).
       // The server only passes "takeover" on when that id really belongs to the same account.
@@ -4457,6 +4600,7 @@ function storeSafeId() {
     const r = await signal("peer-join", { name: state.user || "Participant", participantId: localParticipantId, role: roomRole, mic: state.mic });
     if (r.ok) setStatus($("#meetStatus"), "connected", "Ready");
     else if (ADMIN_REFUSALS.has(r.body && r.body.code)) await leaveByAdmin(r.message);
+    else if (r.body && r.body.code === PLAN_REFUSAL) await leaveByAdmin(r.message, { plan: true });
   }
 
   async function pollSignals() {
@@ -4582,11 +4726,19 @@ function storeSafeId() {
       const joined = await signal("peer-join", { name: state.user || "Participant", participantId: localParticipantId, role: roomRole, mic: state.mic, ...(takeover ? { takeover } : {}) });
       if (joined.status === 409) { await leaveBecauseFull(); return; }
       if (ADMIN_REFUSALS.has(joined.body && joined.body.code)) { await leaveByAdmin(joined.message); return; }
+      if (joined.body && joined.body.code === PLAN_REFUSAL) { await leaveByAdmin(joined.message, { plan: true }); return; }
+      if (joined.body && joined.body.code === "MEETING_QUOTA_REACHED") {          // 2.6.0: Basic - 5 meetings per account
+        setStatus($("#meetStatus"), "error", "Meeting limit reached");
+        try { await endMeetingSession(); } catch {}
+        if (!meetingQuotaUpsell(joined.body)) toast(joined.message, "error");
+        return;
+      }
       if (joined.status === 404) { toast("This meeting does not exist (check the code).", "error"); setStatus($("#meetStatus"), "error", "Meeting not found"); return; }
       renderParticipants();
       signalTimer = setInterval(pollSignals, 400);
       await pollSignals();
       rptLoad();                                             // 2.2.1: activity reports of earlier access sessions in this meeting
+      loadMeetingPlan();                                     // 2.6.0: CloudDesk Basic meetings show their time limit
       setStatus($("#meetStatus"), "connected", "Ready");
       if (!state.mic) toast("Your microphone is off. Press Mic to talk.", "info");
     } catch (err) {
@@ -4600,6 +4752,20 @@ function storeSafeId() {
   }
 
   /* ---------- GLOBAL CLICK ACTIONS ---------- */
+
+  // 2.5.3: a microphone / camera that is slow to start (device busy, OS permission prompt) no longer leaves its button
+  // silently "off": the button shows "starting" at once (aria-busy), more presses are ignored until the device
+  // answers (no second, racing start), and after 1.5 s a note says what is happening. The button then follows the
+  // real state (on when the device started, unchanged with the usual error message when it did not).
+  const mediaStarting = new Set();
+  async function startDevice(kind, constraints, label) {
+    const btns = $$('[data-action="' + kind + '"]');
+    mediaStarting.add(kind);
+    btns.forEach(b => b.setAttribute("aria-busy", "true"));
+    const slow = setTimeout(() => toast("Starting the " + label + "…", "info"), 1500);
+    try { return await navigator.mediaDevices.getUserMedia(constraints); }
+    finally { clearTimeout(slow); mediaStarting.delete(kind); btns.forEach(b => b.removeAttribute("aria-busy")); }
+  }
 
   document.addEventListener("click", async e => {
     const element = e.target.closest("[data-action]");
@@ -4658,6 +4824,7 @@ function storeSafeId() {
     }
 
     if (action === "mic") {
+      if (mediaStarting.has("mic")) return;   // already starting: wait for the device
       try {
         if (state.mic) {
           // Mic turned OFF: sirf audio tracks stop karo — camera pe koi asar nahi
@@ -4672,10 +4839,10 @@ function storeSafeId() {
           toast("Microphone muted");
         } else {
           // Mic turned ON: video: false — camera bilkul mat chhedna
-          const stream = await navigator.mediaDevices.getUserMedia({
+          const stream = await startDevice("mic", {
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
             video: false  // 100% independent — camera pe zero effect
-          });
+          }, "microphone");
           stream.getVideoTracks().forEach(t => t.stop()); // safety net: koi orphan video nahi
           micStream = new MediaStream(stream.getAudioTracks());
           state.mic = true;
@@ -4691,6 +4858,7 @@ function storeSafeId() {
     }
 
     if (action === "cam") {
+      if (mediaStarting.has("cam")) return;   // already starting: wait for the device
       try {
         if (state.cam) {
           // Camera turned OFF explicitly: stop video tracks only (mic pe koi asar nahi)
@@ -4707,7 +4875,7 @@ function storeSafeId() {
         } else {
           // Camera turned ON explicitly (laptop camera light turns on)
           // audio: false — bilkul zaroori hai, warna browser mic bhi saath activate kar deta hai
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          const stream = await startDevice("cam", { video: true, audio: false }, "camera");
           stream.getAudioTracks().forEach(t => t.stop()); // safety net: koi orphan audio nahi
           cameraStream = new MediaStream(stream.getVideoTracks());
           state.cam = true;

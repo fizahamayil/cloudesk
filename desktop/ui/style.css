@@ -1,43 +1,45 @@
 /* CloudDesk desktop app pages (startup screen, server address, screen picker, control bar)
-   "Navy · Cream · Coral" - the same tokens and look as the website (css/theme.css). Manrope is bundled (manrope.ttf),
+   "Rose Gold Espresso" - the same tokens and look as the website (css/theme.css). Inter is bundled (inter.woff2),
    so the very first frame already uses the right font, even offline. */
-@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:block;src:url(manrope.ttf) format("truetype")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:block;src:url(inter.woff2) format("woff2")}
 :root{color-scheme:light;
-  --bg:#fdf6ec;--bg-gradient:linear-gradient(135deg,#fdf6ec,#f7ead6,#f2e0cc);
-  --text:#17263f;--muted:#5d6b82;
-  --accent:#f97362;--accent-strong:#d9513f;--accent-text:#d9513f;
-  --accent-grad:linear-gradient(135deg,#1f3a5f,#f97362);--navy:#1f3a5f;
-  --glow:#ff8a65;
-  --card:rgba(255,255,255,0.6);--card-border:rgba(255,255,255,0.8);--card-shadow:0 14px 34px rgba(60,40,50,0.14);
-  --line:#efe2d2;--on-accent:#ffffff;
-  --surface:#fffaf3;--surface2:#f8eddf;--border:#efe2d2;--border-2:#e4d2bd;
+  --bg:#f8efe9;--bg-gradient:linear-gradient(150deg,#faf3ee 0%,#f4e5dc 55%,#edd5c8 100%);
+  --text:#1f1512;--muted:#6e5a53;
+  --accent:#b5614f;--accent-strong:#9c4f3e;--accent-text:#9c4f3e;
+  --accent-grad:linear-gradient(135deg,#7a3b2e,#b5614f);--navy:#3a2520;
+  --glow:#e8a083;
+  --card:rgba(255,255,255,0.62);--card-border:rgba(181,97,79,0.16);--card-shadow:0 14px 34px rgba(90,50,40,0.12);
+  --line:#ecdcd3;--on-accent:#ffffff;
+  --surface:#fffaf7;--surface2:#f6e9e2;--border:#ecdcd3;--border-2:#e0c8bc;
   --red:#DC2626;--amber:#D97706;--green:#16A34A;
   /* names the pages already use */
-  --primary:var(--accent);--primary-600:var(--accent-strong);--primary-50:rgba(249,115,98,.12);--grad:var(--accent-grad);
-  --ring:0 0 0 4px rgba(249,115,98,.22);--shadow:var(--card-shadow);--btn-shadow:0 8px 20px rgba(249,115,98,0.28)}
+  --primary:var(--accent);--primary-600:var(--accent-strong);--primary-50:rgba(181,97,79,.10);--grad:var(--accent-grad);
+  --ring:0 0 0 4px rgba(181,97,79,.22);--shadow:var(--card-shadow);--btn-shadow:0 8px 20px rgba(181,97,79,0.26)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background-color:var(--bg);background-image:var(--bg-gradient);background-attachment:fixed;color:var(--text);font:500 14px/1.55 "Manrope","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.08}
-button{font:inherit;font-weight:700;border:1px solid transparent;border-radius:10px;padding:.6rem 1.1rem;color:var(--on-accent);background:var(--accent-grad);background-size:140% 100%;box-shadow:var(--btn-shadow);cursor:pointer;transition:background-position .2s,box-shadow .2s,transform .15s}
-button:hover{background-position:100% 0;box-shadow:0 12px 26px rgba(249,115,98,.36)}
+body{background-color:var(--bg);background-image:var(--bg-gradient);background-attachment:fixed;color:var(--text);font:400 14px/1.55 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:800;letter-spacing:-.03em;line-height:1.08}
+button{font:inherit;font-weight:650;border:1px solid transparent;border-radius:10px;padding:.6rem 1.1rem;color:var(--on-accent);background:var(--accent);box-shadow:var(--btn-shadow);cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .15s}
+button:hover{background:var(--accent-strong);box-shadow:0 12px 26px rgba(181,97,79,.34)}
+button:active{transform:scale(.98)}
 button:focus-visible{outline:none;box-shadow:var(--ring)}
-button.ghost{background:var(--card);color:var(--text);border-color:var(--card-border);box-shadow:0 4px 14px rgba(60,40,50,.08);backdrop-filter:blur(10px)}
-button.ghost:hover{border-color:rgba(249,115,98,.5)}
+button.ghost{background:var(--card);color:var(--text);border-color:var(--card-border);box-shadow:0 4px 14px rgba(90,50,40,.08);backdrop-filter:blur(10px)}
+button.ghost:hover{border-color:rgba(181,97,79,.5)}
 button.danger{background:var(--red);box-shadow:none}button.danger:hover{filter:brightness(.94)}
-input{font:inherit;width:100%;padding:.68rem .85rem;border-radius:10px;border:1px solid var(--border-2);background:rgba(255,255,255,.75);color:var(--text)}
+input{font:inherit;width:100%;padding:.68rem .85rem;border-radius:10px;border:1px solid var(--border-2);background:rgba(255,255,255,.78);color:var(--text)}
 input:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
 label{font-weight:700;font-size:13px}
 .muted{color:var(--muted)}
-/* logo mark: cloud icon on the navy -> coral gradient */
-.mark{width:40px;height:40px;border-radius:10px;background:var(--accent-grad);display:grid;place-items:center;box-shadow:var(--btn-shadow);flex:none}
+/* logo mark: the CloudDesk icon (same artwork as img/clouddesk-icon.svg, inline because these pages allow no images) */
+.mark{width:40px;height:40px;display:grid;place-items:center;flex:none;filter:drop-shadow(0 4px 10px rgba(181,97,79,.28))}
+.mark>svg{width:100%;height:100%;display:block}
 /* glass card */
 .card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;box-shadow:var(--card-shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-/* soft coral glow blobs for depth */
+/* soft rose-gold glow blobs for depth */
 .blob{position:fixed;z-index:-1;border-radius:50%;background:var(--glow);filter:blur(60px);pointer-events:none}
-.blob.b1{width:320px;height:320px;right:-60px;top:-80px;opacity:.38}
-.blob.b2{width:240px;height:240px;left:-70px;bottom:-60px;opacity:.22}
+.blob.b1{width:320px;height:320px;right:-60px;top:-80px;opacity:.34}
+.blob.b2{width:240px;height:240px;left:-70px;bottom:-60px;opacity:.2}
 /* spinner + pill */
-.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(249,115,98,.25);border-top-color:var(--accent);animation:cd-spin .8s linear infinite;flex:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(181,97,79,.25);border-top-color:var(--accent);animation:cd-spin .8s linear infinite;flex:none}
 @keyframes cd-spin{to{transform:rotate(360deg)}}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--card-border);color:var(--accent-text);font-weight:700;font-size:12.5px;backdrop-filter:blur(10px)}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}

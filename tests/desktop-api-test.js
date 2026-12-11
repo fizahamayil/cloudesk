@@ -36,7 +36,10 @@ const session = (sid, token, onEnded = () => {}) => new HostSession({ server: BA
 
 (async () => {
   await sleep(600);
-  harness.userStore.push(...[1, 2, 3, 4].map(n => ({ _id: U(n), name: "User " + n, email: `u${n}@example.com` })));
+  harness.userStore.push(...[1, 2, 3, 4].map(n => ({ _id: U(n), name: "User " + n, email: `u${n}@example.com`,
+    // 2.6.0: these accounts take part in many meetings in this test; Basic allows 5 per account, so they have Premium
+    // (as after an approved payment). The 5-meeting rule itself is tested in subscription-test.js.
+    subscriptionStatus: "active", premiumSince: new Date(), premiumUntil: new Date(Date.now() + 30 * 86400000) })));
 
   // ---- secrets and server code can never be downloaded
   for (const p of ["/%62ackend/data/jwt-secret.txt", "/backend%2fdata/jwt-secret.txt", "/%62ackend/data/access-signing-key.pem", "/%62ackend/server.js", "/%62ackend/.env", "/backend/.env", "/CHANGES%2emd", "/README.md", "/%74ests/harness.js", "/%6cegacy/desktop-agent/START-AGENT%2ebat", "/desktop/package.json", "/%64esktop/src/main.js", "/.env", "/START-CLOUDDESK.bat", "/js/../backend/server.js", "/js/%2e%2e/backend/server.js", "/css/..%2fbackend%2fserver.js"]) {

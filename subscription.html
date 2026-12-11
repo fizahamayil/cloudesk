@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans &amp; Billing – CloudDesk</title>
+<link rel="icon" href="img/clouddesk-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#AE5A47">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="css/styles.css?v=2.5.2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/theme.css?v=2.5.2">
+<link rel="stylesheet" href="css/pages.css?v=2.5.2">
+<link rel="stylesheet" href="css/subscription.css?v=2.5.2">
+<script src="js/ux.js?v=2.5.2" defer></script>
+<script src="js/pwa.js?v=2.5.2" defer></script>
+<script src="js/trust.js?v=2.5.2" defer></script>
+<script src="js/theme-init.js?v=2.5.2"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"/></symbol><symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M21.2 8H12M3.9 6.1 8.5 14M10.9 21.9 15.5 14"/></symbol><symbol id="i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.6 4.3 21 3v8.5h-9.4zM3 12.6h7.5v7.1L3 18.6zM11.6 12.6H21V21l-9.4-1.3z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></symbol><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol><symbol id="i-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4z"/></symbol>
+</defs></svg>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span><span class="brand-name">CloudDesk</span></a>
+  <nav class="top-links" id="topLinks" aria-label="Main">
+    <a href="index.html">Home</a><a href="dashboard.html" data-auth-only hidden>Dashboard</a><a href="desktop-app.html">Download</a><a href="subscription.html">Subscription</a><a href="about.html" data-auth-only hidden>About</a><a href="contact.html" data-auth-only hidden>Contact</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
+    <div id="guestActions" class="row"><a class="btn btn-ghost btn-sm" href="login.html">Log in</a><a class="btn btn-primary btn-sm" href="signup.html">Get started</a></div>
+    <div id="userMenu" class="dropdown" hidden>
+      <button class="avatar-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="User menu"><span class="avatar">CD</span></button>
+      <div class="dropdown-menu" id="userMenuList" role="menu" hidden>
+        <div class="dropdown-head"><b data-user-full-name>Signed in</b><small>CloudDesk account</small></div>
+        <a role="menuitem" href="dashboard.html"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a><a role="menuitem" href="create.html"><svg class="ic"><use href="#i-plus"/></svg>Create meeting</a><a role="menuitem" href="join.html"><svg class="ic"><use href="#i-login"/></svg>Join meeting</a><a role="menuitem" href="subscription.html"><svg class="ic"><use href="#i-check"/></svg>Plans &amp; Billing</a>
+        <hr>
+        <button role="menuitem" data-action="logout"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
+      </div>
+    </div>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main class="subscription-page">
+<div class="page-head sub-head"><div>
+  <p class="eyebrow">Plans &amp; Billing</p>
+  <h1>Your CloudDesk <span class="grad">subscription</span></h1>
+  <p class="muted">See your plan and its expiry, compare Basic and Premium, subscribe to Premium and follow your payments.</p>
+</div></div>
+
+<nav class="sub-jump" aria-label="On this page">
+  <a href="#current">Current subscription</a><a href="#plans">Plans</a><a href="#pay">Subscribe</a><a href="#history">Payment history</a><a href="#faq">Questions</a>
+</nav>
+
+<!-- 2. current subscription -->
+<section class="card sub-current" id="current" aria-labelledby="currentTitle">
+  <div class="sub-current-head"><h2 id="currentTitle">Current subscription</h2><span class="premium-chip" id="subChip" hidden>Premium</span></div>
+  <div id="subGuest">
+    <p class="muted">Log in to see your plan, its status and your payments.</p>
+    <div class="row wrap"><a class="btn btn-primary" id="loginToManage" href="login.html">Log in</a><a class="btn btn-outline" href="signup.html">Create a free account</a></div>
+  </div>
+  <div id="subDetails" hidden aria-live="polite">
+    <dl class="sub-facts">
+      <div><dt>Plan</dt><dd id="subPlan">—</dd></div>
+      <div><dt>Status</dt><dd id="subStatus">—</dd></div>
+      <div><dt>Started</dt><dd id="subStart">—</dd></div>
+      <div><dt>Expires</dt><dd id="subEnd">—</dd></div>
+      <div><dt>Days remaining</dt><dd id="subDays">—</dd></div>
+      <div><dt>Meetings used</dt><dd id="subMeetings">—</dd></div>
+    </dl>
+    <p class="small muted" id="subNote"></p>
+    <div class="row wrap" id="subActions"></div>
+  </div>
+</section>
+
+<!-- 1. plans -->
+<section id="plans" aria-labelledby="plansTitle">
+  <div class="section-head sub-section-head"><p class="eyebrow">Plans</p><h2 id="plansTitle">Basic or Premium</h2></div>
+  <div class="plan-grid">
+    <article class="card plan-card" id="planBasic">
+      <header class="plan-card-head"><h3>Basic</h3><span class="plan-current" data-current="basic" hidden>Current plan</span></header>
+      <p class="plan-price"><b>$0</b><span>/month</span></p>
+      <p class="muted small">Free. Everything you need to meet and help someone.</p>
+      <ul class="plan-features">
+        <li><svg class="ic"><use href="#i-check"/></svg>Video and audio meetings, chat</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Screen sharing, camera and microphone</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Join with a meeting code</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Chrome Access and Desktop Access (with consent)</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Activity report (PDF) after every access session</li>
+        <li><svg class="ic"><use href="#i-clock"/></svg>Up to <b>5 meetings</b> per account</li>
+        <li><svg class="ic"><use href="#i-clock"/></svg>Meetings up to <b>60 minutes</b></li>
+        <li class="locked"><svg class="ic"><use href="#i-lock"/></svg>“My IP” network choice <span class="premium-chip">Premium</span></li>
+      </ul>
+      <a class="btn btn-outline plan-cta" id="basicCta" href="signup.html">Get started free</a>
+    </article>
+    <article class="card plan-card featured" id="planPremium">
+      <span class="plan-ribbon"><svg class="ic"><use href="#i-crown"/></svg>Premium</span>
+      <header class="plan-card-head"><h3>Premium</h3><span class="plan-current" data-current="premium" hidden>Current plan</span></header>
+      <p class="plan-price"><b>$<span id="usdPrice">1</span></b><span>/month</span></p>
+      <p class="muted small">Monthly, by debit or credit card. Cancel any time.</p>
+      <ul class="plan-features">
+        <li><svg class="ic"><use href="#i-check"/></svg>Everything in Basic</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Unlimited meetings (no 5-meeting limit)</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Meetings longer than 60 minutes (no CloudDesk time limit)</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>“My IP”: during Chrome Access or Desktop Access, the shared tab or computer can go online through <b>your</b> connection</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Same plan on the website and in the Windows app</li>
+      </ul>
+      <a class="btn btn-primary plan-cta" id="premiumCta" href="#pay">Upgrade to Premium</a>
+    </article>
+  </div>
+  <div class="card plan-compare-card">
+    <h3 id="compareTitle">Compare the plans</h3>
+    <div class="table-scroll">
+    <table class="plan-compare" aria-labelledby="compareTitle">
+      <thead><tr><th scope="col">Feature</th><th scope="col">Basic</th><th scope="col">Premium</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td>$0/month</td><td>$<span data-usd>1</span>/month</td></tr>
+        <tr><th scope="row">Video and audio meetings, chat</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Screen sharing, camera, microphone</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Join with a meeting code</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Chrome Access and Desktop Access</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Number of meetings</th><td>5 per account</td><td class="yes">Unlimited</td></tr>
+        <tr><th scope="row">Meeting length</th><td>60 minutes per meeting</td><td class="yes">No CloudDesk time limit</td></tr>
+        <tr><th scope="row">“My IP” network choice</th><td class="no">Locked</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Billing</th><td>—</td><td>Monthly by card; cancel any time</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small muted plan-note">The 5-meeting limit counts the different meetings an account joins or hosts while on Basic. The time limit applies to the meeting's host: a meeting created by a Premium account has no CloudDesk time limit for both people. “My IP” is chosen by the person in control, so that person needs Premium. Basic meetings show the 60-minute limit when they start and a warning 2 minutes and 1 minute before the end.</p>
+  </div>
+</section>
+
+<!-- 3. Premium checkout (card, hosted by a payment provider) -->
+<section class="card checkout" id="pay" aria-labelledby="payTitleH">
+  <h2 id="payTitleH">Subscribe to Premium</h2>
+  <p class="muted">$<span data-usd>1</span>/month, paid by debit or credit card on Safepay's secure payment page. CloudDesk never sees or stores your card number or CVV. Premium starts only after Safepay has confirmed the payment and lasts one month; it does not renew automatically – you renew it here when you choose.</p>
+  <div id="checkoutGuest" class="checkout-guest">
+    <div class="row wrap"><a class="btn btn-primary" id="loginToUpgrade" href="login.html">Log in to subscribe</a><a class="btn btn-outline" href="signup.html">Create a free account</a></div>
+  </div>
+  <div id="checkoutBody" hidden>
+    <p class="checkout-unset" id="cardUnavailable" role="status"><svg class="ic"><use href="#i-clock"/></svg><span id="cardUnavailableText">Card checkout is not available yet.</span></p>
+    <p class="small muted" id="checkoutMode" hidden></p>
+    <button type="button" class="btn btn-primary" id="subscribeBtn" disabled aria-describedby="cardUnavailableText">Subscribe to Premium</button>
+    <p class="form-msg" id="checkoutResult" role="status" hidden></p>
+    <p class="small muted checkout-account">Account: <b id="payAccount">—</b></p>
+  </div>
+</section>
+
+<!-- 4. payment history -->
+<section class="card pay-history" id="history" aria-labelledby="historyTitle">
+  <h2 id="historyTitle">Payment history</h2>
+  <p class="muted" id="historyEmpty">Your payments appear here.</p>
+  <div class="table-scroll" id="historyTable" hidden><table class="plan-compare history-table"><thead><tr><th scope="col">Submitted</th><th scope="col">Transaction ID</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Premium period</th></tr></thead><tbody id="payRows"></tbody></table></div>
+</section>
+
+<!-- 5. FAQ -->
+<section id="faq" aria-labelledby="faqTitle">
+  <div class="section-head sub-section-head"><p class="eyebrow">Questions</p><h2 id="faqTitle">Good to know</h2></div>
+  <div class="faq-list sub-faq">
+    <details><summary>How many meetings can I join on Basic?</summary><p>Each CloudDesk account on Basic can take part in 5 different meetings (as host or participant). The count belongs to your account, so it is the same on every browser, computer and in the Windows app. Rejoining a meeting you are already counted for (after a reload or a lost connection) does not use another one. When all 5 are used, CloudDesk asks you to upgrade; Premium has no meeting limit.</p></details>
+    <details><summary>How long can a meeting last?</summary><p>On Basic, a meeting can last 60 minutes. CloudDesk shows the limit when the meeting starts and warns everyone 2 minutes and 1 minute before the end, then ends the meeting cleanly; you can start a new meeting at any time. Meetings created by a Premium account have no CloudDesk time limit.</p></details>
+    <details><summary>What do I get with Premium?</summary><p>Meetings longer than 60 minutes and the “My IP” network choice during Chrome Access and Desktop Access. Everything else in CloudDesk is the same on both plans.</p></details>
+    <details><summary>How is my payment verified?</summary><p>Card payments are handled by the payment provider on its own secure page. CloudDesk activates Premium only after the provider has confirmed the payment to CloudDesk's server. Card checkout is being set up and is not available yet; this page shows when it opens.</p></details>
+    <details><summary>When does Premium end, and how does renewal work?</summary><p>Premium runs for one month at a time. Your current plan, its start date, its expiry date and the days remaining are shown at the top of this page. When Premium ends, your account goes back to Basic automatically; your meetings, reports and account data stay.</p></details>
+    <details><summary>A question about a payment?</summary><p>Contact CloudDesk through the <a href="contact.html">Contact</a> page and include the date of the payment.</p></details>
+    <details><summary>Does “My IP” change my public IP address?</summary><p>No. CloudDesk cannot change anyone's IP address. During Chrome Access or Desktop Access, “My IP” lets the shared Chrome tab or computer load websites through the internet connection of the person in control, so websites see that person's existing IP address.</p></details>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>CloudDesk</a><p>Video meetings with Chrome Access and Desktop Access: help anyone with their computer, from anywhere.</p><a class="footer-admin" href="admin">Admin authorities</a></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#features">Features</a></li><li><a href="desktop-app.html">Desktop app</a></li><li><a href="extension-install.html">Chrome extension</a></li><li><a href="subscription.html">Pricing</a></li></ul></div>
+    <div><h4>Account</h4><ul><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create account</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html#privacy">Privacy</a></li></ul></div>
+  </div>
+  <div class="site-footer-bottom"><span>&copy; 2026 CloudDesk. All rights reserved.</span></div>
+</footer>
+<script src="js/consent.js?v=2.5.2"></script>
+<script src="js/app.js?v=2.5.2"></script>
+<script src="js/premium.js?v=2.5.2"></script>
+<script src="js/page-subscription.js?v=2.5.2"></script>
+</body>
+</html>

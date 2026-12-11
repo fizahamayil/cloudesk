@@ -27,6 +27,7 @@ function joinRefusal(roomDoc, userId) {
   const o = (roomDoc && roomDoc.options) || {};
   if (o.endedByAdmin) return { status: 410, code: "ENDED_BY_ADMIN", message: "This meeting was ended by an administrator." };
   if (Array.isArray(o.blockedUsers) && o.blockedUsers.map(String).includes(String(userId))) return { status: 403, code: "REMOVED_BY_ADMIN", message: "An administrator removed you from this meeting." };
+  if (o.endedByPlan) return { status: 410, code: "PLAN_LIMIT_REACHED", message: `This meeting reached the ${Number(o.endedByPlanMinutes) || 60}-minute limit of CloudDesk Basic and has ended. Start a new meeting, or upgrade to Premium for longer meetings.` };   // 2.6.0
   if (o.locked) return { status: 423, code: "MEETING_LOCKED", message: "An administrator locked this meeting: nobody new can join." };
   return "";
 }
