@@ -149,7 +149,7 @@ h3,.brand-name,.brand{font-family:var(--font)}
 .brand{font-weight:800;letter-spacing:-.02em;color:var(--text)!important}
 
 /* logo mark: exactly img/clouddesk-icon.svg, the single CloudDesk icon (also favicon, PWA, desktop app, installer) */
-.brand-mark,.auth-logo{position:relative;display:grid;place-items:center;flex:none;background:url(../img/clouddesk-icon.svg?v=2.6.1) center/100% 100% no-repeat!important;color:#fff;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 10px rgba(var(--accent-rgb),.28))}
+.brand-mark,.auth-logo{position:relative;display:grid;place-items:center;flex:none;background:url(../img/clouddesk-icon.svg?v=2.6.2) center/100% 100% no-repeat!important;color:#fff;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 10px rgba(var(--accent-rgb),.28))}
 .brand-mark{width:32px;height:32px}
 .auth-logo{width:46px;height:46px;margin-bottom:.4rem}
 .brand-mark>svg,.auth-logo>svg{display:block;visibility:hidden}   /* the inline outline cloud stays in the HTML (accessibility / no markup change) */
@@ -334,15 +334,17 @@ input::placeholder,textarea::placeholder,[data-theme=dark] input::placeholder,[d
 .cta-band .btn-outline:hover{background:var(--card);border-color:rgba(var(--accent-rgb),.5)}
 
 /* ---------- 10. Dashboard / create / join / desktop app card ---------- */
-.desktop-dl{border-radius:14px;background:var(--accent-grad);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:var(--btn-shadow),var(--card-shadow)}
-.desktop-dl h3{color:#fff}
-.desktop-dl p,.desktop-dl-note{color:rgba(255,255,255,.88)}
-.desktop-dl small{color:rgba(255,255,255,.76)}
-.desktop-dl .desktop-dl-warn{color:#ffe0b8}
+/* 2.6.2: the Desktop App card follows the theme (was a fixed sage block with a white button in both modes) */
+.desktop-dl{border-radius:14px;background-color:var(--surface);background-image:linear-gradient(135deg,var(--primary-50),transparent 62%);color:var(--text);border:1px solid var(--card-border);border-left:3px solid var(--accent);box-shadow:var(--card-shadow)}
+.desktop-dl h3{color:var(--text)}
+.desktop-dl p,.desktop-dl-note{color:var(--muted)}
+.desktop-dl small{color:var(--muted)}
+.desktop-dl .desktop-dl-warn{color:var(--amber)}
 .desktop-dl-icon{border-radius:14px}
-.desktop-dl .desktop-dl-download{background:#fff;color:#2a333d;border-color:#fff;box-shadow:0 6px 16px rgba(15,20,24,.2)}
-.desktop-dl .desktop-dl-download:hover{background:#f1f5f2;color:#2a333d}
-.desktop-dl .desktop-dl-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.55)}
+.desktop-dl .desktop-dl-download{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:var(--btn-shadow)}
+.desktop-dl .desktop-dl-download:hover{background:var(--accent-strong);color:var(--on-accent)}
+.desktop-dl #desktopLaunchBtn,.desktop-dl .desktop-dl-ghost{background:var(--card);color:var(--text);border:1px solid var(--border-2);box-shadow:none}
+.desktop-dl #desktopLaunchBtn:hover,.desktop-dl .desktop-dl-ghost:hover{background:var(--card);color:var(--text);border-color:rgba(var(--accent-rgb),.6)}
 .ext-gate{border-radius:12px}
 .steps code{background:var(--surface-2)}
 ol.steps li::marker{color:var(--accent)}
