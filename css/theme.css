@@ -149,7 +149,7 @@ h3,.brand-name,.brand{font-family:var(--font)}
 .brand{font-weight:800;letter-spacing:-.02em;color:var(--text)!important}
 
 /* logo mark: exactly img/clouddesk-icon.svg, the single CloudDesk icon (also favicon, PWA, desktop app, installer) */
-.brand-mark,.auth-logo{position:relative;display:grid;place-items:center;flex:none;background:url(../img/clouddesk-icon.svg?v=2.6.2) center/100% 100% no-repeat!important;color:#fff;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 10px rgba(var(--accent-rgb),.28))}
+.brand-mark,.auth-logo{position:relative;display:grid;place-items:center;flex:none;background:url(../img/clouddesk-icon.svg?v=2.6.3) center/100% 100% no-repeat!important;color:#fff;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 10px rgba(var(--accent-rgb),.28))}
 .brand-mark{width:32px;height:32px}
 .auth-logo{width:46px;height:46px;margin-bottom:.4rem}
 .brand-mark>svg,.auth-logo>svg{display:block;visibility:hidden}   /* the inline outline cloud stays in the HTML (accessibility / no markup change) */

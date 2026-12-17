@@ -543,7 +543,7 @@ function storeSafeId() {
     document.documentElement.dataset.theme = theme;
     store.set("clouddesk-theme", theme);
     // 2.6.0: strictly necessary display setting - remembered on this device for everyone (js/theme-init.js reads it before paint)
-    try { localStorage.setItem("clouddesk-theme", theme); } catch {}
+    try { localStorage.setItem("clouddesk-theme", theme); localStorage.setItem("clouddesk-theme-set", "1"); } catch {}   // 2.6.3: marks a real choice (js/theme-init.js)
   });
 
 
