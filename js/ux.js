@@ -1,4 +1,4 @@
-/* Rose Gold Espresso theme: visual helpers only (no app behaviour).
+/* Slate & Sage theme: visual helpers only (no app behaviour).
    1. Reveal on scroll: content that starts below the fold fades in and rises a few pixels as it enters the screen
       (classes "ux-reveal" / "ux-in", styled in css/theme.css), siblings in a row slightly staggered. Each element
       animates once; content already on screen is never hidden; without JavaScript, or with reduced motion, nothing

@@ -6,13 +6,14 @@
  *  - Login tokens live in the page's own storage as before; this worker never reads or stores them.
  * Update: a new version waits until the page asks it to take over (js/pwa.js shows "Update available - Reload").
  */
-const VERSION = "2.6.0";
+const VERSION = "2.6.1";
 const CACHE = "clouddesk-static-" + VERSION;
 const PRECACHE = [
   "/offline.html",
   "/css/styles.css?v=" + VERSION, "/css/theme.css?v=" + VERSION, "/css/pages.css?v=" + VERSION,
   "/js/theme-init.js?v=" + VERSION, "/js/page-offline.js?v=" + VERSION,
-  "/img/icon-192.png", "/img/icon-512.png", "/img/clouddesk-icon.svg"
+  "/img/icon-192.png?v=" + VERSION, "/img/icon-512.png?v=" + VERSION, "/img/clouddesk-icon.svg?v=" + VERSION,
+  "/img/favicon-32.png?v=" + VERSION, "/img/favicon-16.png?v=" + VERSION
 ];
 const STATIC = /^\/(?:css|js|img)\/[A-Za-z0-9_.-]+$/;
 const NEVER = /^\/(?:api|downloads|admin)(?:\/|$)/;

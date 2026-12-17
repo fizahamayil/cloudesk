@@ -8,7 +8,7 @@ body{display:grid;place-items:center;overflow:hidden;user-select:none;cursor:def
 .wrap{display:grid;justify-items:center;gap:18px;text-align:center;padding:32px 40px}
 .logo{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800;letter-spacing:-.02em}
 .logo .mark{width:48px;height:48px}
-.bar{width:180px;height:4px;border-radius:999px;background:rgba(181,97,79,.16);overflow:hidden}
+.bar{width:180px;height:4px;border-radius:999px;background:rgba(var(--accent-rgb),.16);overflow:hidden}
 .bar i{display:block;width:40%;height:100%;border-radius:999px;background:var(--accent-grad);animation:slide 1.3s ease-in-out infinite}
 @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -16,7 +16,7 @@ body{display:grid;place-items:center;overflow:hidden;user-select:none;cursor:def
 <body>
 <span class="blob b1"></span><span class="blob b2"></span>
 <div class="wrap">
-  <div class="logo"><span class="mark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x=".5" y=".5" width="23" height="23" rx="5.4" fill="#AE5A47"/><path transform="translate(12 12.3) scale(.8) translate(-12.15 -10.75)" fill="#FFFFFF" d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></svg></span>CloudDesk</div>
+  <div class="logo"><span class="mark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x=".5" y=".5" width="23" height="23" rx="5.4" fill="#557A5C"/><path transform="translate(12 12.3) scale(.8) translate(-12.15 -10.75)" fill="#FFFFFF" d="M18 10a6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 17.5h11a3.8 3.8 0 0 0 0-7.5z"/></svg></span>CloudDesk</div>
   <span class="pill"><span class="spin" aria-hidden="true"></span>Starting CloudDesk…</span>
   <div class="bar" aria-hidden="true"><i></i></div>
 </div>

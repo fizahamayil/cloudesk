@@ -107,7 +107,7 @@ fs.writeFileSync(path.join(userData, "settings.json"), JSON.stringify({ server: 
 const fakeFetch = [];
 const electron = {
   app: { requestSingleInstanceLock: () => lock, quit: () => quitCalled++, on: (e, f) => appEvents.on(e, f), whenReady: () => whenReady, getPath: () => userData, commandLine: { appendSwitch() {} }, isReady: () => true, relaunch() {}, exit() {} },
-  BrowserWindow: FakeWindow, Menu: { setApplicationMenu() {}, buildFromTemplate: t => t },
+  BrowserWindow: FakeWindow, nativeTheme: { themeSource: "system" }, Menu: { setApplicationMenu() {}, buildFromTemplate: t => t },
   desktopCapturer: { getSources: async () => [{ id: "screen:1:0", name: "Screen", display_id: "1", thumbnail: { toDataURL: () => "data:," } }] },
   dialog: { showMessageBox: async (w, o) => { dialogs.push(o); return { response: dialogAnswer }; }, showMessageBoxSync: () => 0 },
   globalShortcut: { register: (k, f) => { electron.__hotkey = [k, f]; return true; }, unregister() { electron.__hotkey = null; }, unregisterAll() {} },

@@ -56,6 +56,20 @@ contextBridge.exposeInMainWorld("CloudDeskDesktop", {
   }
 });
 
+// 2.6.0: the app's own screens (startup, setup, screen picker) use the same dark / light mode as the website. The page
+// keeps it in <html data-theme> (js/theme-init.js, the theme button); only that one word is passed on.
+if (location.protocol !== "file:") {
+  let last = "";
+  const sendTheme = () => {
+    const t = document.documentElement && document.documentElement.getAttribute("data-theme");
+    if ((t === "dark" || t === "light") && t !== last) { last = t; ipcRenderer.send("cd:theme", t); }
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    sendTheme();
+    new MutationObserver(sendTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  });
+}
+
 // The app's own pages shown in this same window (first-run "Server address" page). Without this the page had no way
 // to read or save the address, so the field stayed empty and Connect did nothing. The main process accepts these
 // calls only from the app's own files.

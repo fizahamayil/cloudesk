@@ -542,8 +542,8 @@ function storeSafeId() {
 
     document.documentElement.dataset.theme = theme;
     store.set("clouddesk-theme", theme);
-    // 2.3.1: remembered across visits only with functional cookie consent (otherwise only for this tab)
-    try { if (window.CloudXConsent && CloudXConsent.allows("functional")) localStorage.setItem("clouddesk-theme", theme); else localStorage.removeItem("clouddesk-theme"); } catch {}
+    // 2.6.0: strictly necessary display setting - remembered on this device for everyone (js/theme-init.js reads it before paint)
+    try { localStorage.setItem("clouddesk-theme", theme); } catch {}
   });
 
 

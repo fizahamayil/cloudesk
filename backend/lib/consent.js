@@ -19,7 +19,7 @@ const CATEGORIES = [
   { id: "necessary", name: "Strictly necessary", required: true,
     description: "Keep you signed in, keep the admin session, protect against misuse and make meetings work. Always on: CloudDesk cannot work without them." },
   { id: "functional", name: "Functional", required: false,
-    description: "Remember your choices on this device: dark / light mode, the email addresses you signed in with (for quick sign-in), and the pointer setting of Desktop Access. Off: these are forgotten when you close CloudDesk." },
+    description: "Remember your choices on this device: the email addresses you signed in with (for quick sign-in), and the pointer setting of Desktop Access. Off: these are forgotten when you close CloudDesk." },
   { id: "analytics", name: "Analytics", required: false,
     description: "Anonymous usage and performance statistics. CloudDesk does not use any analytics tool today, so nothing is collected even when this is on. If one is ever added, it only runs when you allowed it here." },
   { id: "marketing", name: "Marketing", required: false,
@@ -35,7 +35,7 @@ const ITEMS = [
   { name: "clouddesk-admin-token", type: "Browser storage (sessionStorage, admin page only)", category: "necessary", purpose: "The admin session.", duration: "2 hours or until Sign out / the tab closes", security: "this tab only" },
   { name: "clouddesk-room-*, clouddesk-flow, clouddesk-conn-id, clouddesk-after-login, clouddesk-takeover, clouddesk-accept-hint", type: "Browser storage (sessionStorage)", category: "necessary", purpose: "The meeting you are in, the sign-up step you are at, your online-status connection, where to return after login, moving a meeting between the app and Chrome.", duration: "until the tab / app closes", security: "this tab only" },
   { name: "settings.json (desktop app)", type: "File in the app's own folder", category: "necessary", purpose: "The CloudDesk server address and the graphics setting of the desktop app.", duration: "until changed", security: "this computer only" },
-  { name: "clouddesk-theme", type: "Browser storage", category: "functional", purpose: "Dark / light mode. Without functional consent it is kept only until the tab closes.", duration: "until changed", security: "this site only" },
+  { name: "clouddesk-theme", type: "Browser storage (localStorage)", category: "necessary", purpose: "The dark / light mode you chose with the theme button (dark when nothing is saved). A display setting you asked for, kept whatever your cookie choice: only the word \"dark\" or \"light\", never sent to the server, no tracking.", duration: "until you change it or clear the browser", security: "this site only" },
   { name: "clouddesk-recent-emails", type: "Browser storage (localStorage)", category: "functional", purpose: "Email addresses you signed in with on this device, offered on the login form.", duration: "until changed", security: "this site only; never sent to the server" },
   { name: "clouddesk-rd-pointer", type: "Browser storage (localStorage)", category: "functional", purpose: "Desktop Access: show your own pointer or the shared one.", duration: "until changed", security: "this site only" }
 ];

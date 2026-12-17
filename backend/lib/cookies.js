@@ -27,7 +27,7 @@ const BROWSER_STORAGE = [
   { name: "clouddesk-token", where: "browser storage (this device)", purpose: "user login token; sent only in the Authorization header", visibleToAdmin: false },
   { name: "clouddesk-admin-token", where: "session storage (this tab)", purpose: "admin session; ends after 2 hours or on Sign out", visibleToAdmin: false },
   { name: "cloudx-consent", where: "browser storage", purpose: "the visitor's cookie choice (strictly necessary)", visibleToAdmin: false },
-  { name: "clouddesk-theme", where: "browser storage", purpose: "light / dark mode (functional: remembered only with consent)", visibleToAdmin: false }
+  { name: "clouddesk-theme", where: "browser storage", purpose: "the dark / light mode the visitor chose (strictly necessary display setting; never sent to the server)", visibleToAdmin: false }
 ];
 
 module.exports = { COOKIES, setAppCookie, list, BROWSER_STORAGE };

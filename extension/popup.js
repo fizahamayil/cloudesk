@@ -47,3 +47,17 @@ pauseBtn.addEventListener("click", async () => {
 
 refresh();
 setInterval(refresh, 1500);
+
+// 2.6.0: the popup follows the website's dark / light mode. It reads the mode of an open CloudDesk tab (only that one
+// word) and remembers it for the next time the popup opens; without a CloudDesk tab the last mode stays (dark at first).
+(async () => {
+  try {
+    const tabs = (await chrome.tabs.query({})).filter(t => t.url && self.isCloudDeskUrl && self.isCloudDeskUrl(t.url));
+    const tab = tabs.find(t => t.active) || tabs[0];
+    if (!tab) return;
+    const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id },
+      func: () => { try { return localStorage.getItem("clouddesk-theme") || document.documentElement.getAttribute("data-theme"); } catch { return null; } } });
+    const t = r && r.result;
+    if (t === "dark" || t === "light") { document.documentElement.dataset.theme = t; try { localStorage.setItem("clouddesk-theme", t); } catch {} }
+  } catch {}
+})();

@@ -39,7 +39,7 @@
   $("#themeToggle").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { if (window.CloudXConsent && CloudXConsent.allows("functional")) localStorage.setItem("clouddesk-theme", next); else localStorage.removeItem("clouddesk-theme"); } catch {}   // 2.3.1 functional consent
+    try { sessionStorage.setItem("clouddesk-theme", next); localStorage.setItem("clouddesk-theme", next); } catch {}   // 2.6.0: strictly necessary, remembered for everyone
   });
 
   /* ---------- toasts ---------- */

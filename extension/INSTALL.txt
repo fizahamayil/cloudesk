@@ -1,4 +1,4 @@
-CloudDesk Browser Control 1.9.0 - quick install (Google Chrome, Windows or Mac)
+CloudDesk Browser Control 1.9.3 - quick install (Google Chrome, Windows or Mac)
 
 Download this ZIP from YOUR CloudDesk server (Dashboard > Install Chrome Extension). It contains server-key.js,
 the public key of that server: the extension only accepts approvals signed by it.
@@ -9,13 +9,13 @@ the public key of that server: the extension only accepts approvals signed by it
 2. Open  chrome://extensions  in Chrome.
 3. Turn ON "Developer mode" (top right).
 4. Click "Load unpacked" and select that folder.
-5. Make sure "CloudDesk Browser Control" is switched ON and shows Version 1.9.0.
+5. Make sure "CloudDesk Browser Control" is switched ON and shows Version 1.9.3.
    Click "Details" and check "Site access" = "On all sites" (the default). "On click" blocks CloudDesk.
 6. Open the CloudDesk dashboard. The card turns green ("Installed - ready") by itself
    within a few seconds. If it does not, press "Check Extension".
 
 Updating: Chrome never updates an unpacked extension by itself. In chrome://extensions REMOVE every
-"CloudDesk Browser Control" card first, then Load unpacked again from THIS folder (Version 1.9.0).
+"CloudDesk Browser Control" card first, then Load unpacked again from THIS folder (Version 1.9.3).
 
 Works on: http://localhost:<any port>, http://127.0.0.1:<any port>, https://*.devtunnels.ms
 

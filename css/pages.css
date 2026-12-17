@@ -1,39 +1,39 @@
 /* =====================================================================================================================
    PAGE LAYOUT LAYER (2.5.0) — loaded after css/theme.css on every page.
    Layout only: the two-column "form + information panel" pages, spacing fixes, the Certified & Verified footer block,
-   the PWA install / update bar. Colours come from the theme tokens, so light (Cream) and dark (Navy) both work.
+   the PWA install / update bar. Colours come from the theme tokens, so light and dark (Slate & Sage) both work.
    ===================================================================================================================== */
 
 /* ---------- 1. Form + information panel (login, sign-up, password reset, join, create) ---------- */
 .center-view.split{display:grid;grid-template-columns:minmax(0,460px) minmax(0,460px);justify-content:center;align-items:stretch;gap:clamp(1.5rem,4vw,3.5rem);min-height:calc(100vh - 230px);padding:clamp(1rem,3vw,2.5rem) 0}
 .center-view.split>.card{width:100%;max-width:460px;justify-self:end;display:flex;flex-direction:column;justify-content:center}
-.side-panel{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#fbf3ee;
-  background:linear-gradient(150deg,#1f1512 0%,#3a2520 58%,#6b4034 100%);box-shadow:var(--card-shadow);border:1px solid rgba(255,255,255,.08)}
+.side-panel{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.6rem,3vw,2.4rem);border-radius:18px;color:#eef2f0;
+  background:linear-gradient(150deg,#161d22 0%,#2a333d 58%,#3d5a44 100%);box-shadow:var(--card-shadow);border:1px solid rgba(255,255,255,.08)}
 .side-panel::before{content:"";position:absolute;z-index:-1;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:var(--glow);filter:blur(70px);opacity:.38;pointer-events:none}
-.side-panel::after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:#e8c0a8;filter:blur(80px);opacity:.14;pointer-events:none}
-[data-theme=dark] .side-panel{background:linear-gradient(150deg,#2a1a16 0%,#3a241e 60%,#5a372d 100%);border-color:rgba(255,255,255,.12)}
+.side-panel::after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:#a9c9ad;filter:blur(80px);opacity:.14;pointer-events:none}
+[data-theme=dark] .side-panel{background:linear-gradient(150deg,#141b20 0%,#1c2a25 60%,#2c4034 100%);border-color:rgba(255,255,255,.12)}
 .side-panel h2{color:#fff;font-size:clamp(1.5rem,2.4vw,1.95rem);margin:.2rem 0 .7rem}
-.side-panel h2 .grad{background:linear-gradient(135deg,#f6c9b2,#d98a6e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.sp-eyebrow{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffb3a7}
-.sp-intro{margin:0 0 1.4rem;color:rgba(247,234,214,.82);font-size:1rem;line-height:1.55}
+.side-panel h2 .grad{background:linear-gradient(135deg,#b9d6bb,#8fba92);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sp-eyebrow{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a9d0ac}
+.sp-intro{margin:0 0 1.4rem;color:rgba(238,242,240,.82);font-size:1rem;line-height:1.55}
 .sp-list{list-style:none;margin:0;padding:0;display:grid;gap:1.05rem}
 .sp-list li{display:grid;grid-template-columns:40px 1fr;gap:.85rem;align-items:start}
 .sp-list b{display:block;color:#fff;font-size:1rem;margin-bottom:.15rem}
-.sp-list span:not(.sp-ic){display:block;color:rgba(247,234,214,.78);font-size:.92rem;line-height:1.5}
+.sp-list span:not(.sp-ic){display:block;color:rgba(238,242,240,.78);font-size:.92rem;line-height:1.5}
 .sp-list code{background:rgba(255,255,255,.12);color:#fff;padding:.05rem .35rem;border-radius:6px;font-size:.88em;letter-spacing:.06em}
-.sp-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(var(--accent-rgb),.18);color:#ffb3a7;border:1px solid rgba(var(--accent-rgb),.28)}
+.sp-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(var(--accent-rgb),.18);color:#a9d0ac;border:1px solid rgba(var(--accent-rgb),.28)}
 .sp-ic .ic{width:19px;height:19px}
-.sp-foot{position:relative;display:block;margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.12);color:rgba(247,234,214,.8);font-size:.9rem;line-height:1.5}
+.sp-foot{position:relative;display:block;margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.12);color:rgba(238,242,240,.8);font-size:.9rem;line-height:1.5}
 .sp-foot:has(>.ic){padding-left:1.7rem}
-.sp-foot>.ic{position:absolute;left:0;top:1.2rem;width:18px;height:18px;color:#ffb3a7}
-.side-panel a{color:#f6c9b2;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sp-foot>.ic{position:absolute;left:0;top:1.2rem;width:18px;height:18px;color:#a9d0ac}
+.side-panel a{color:#b9d6bb;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .side-panel a:hover{color:#fff}
 .side-panel em{font-style:normal;color:#fff;font-weight:700}
 .sp-split{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1.4rem}
 .sp-split>div{padding:.9rem 1rem;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .sp-split b{display:flex;align-items:center;gap:.4rem;color:#fff;font-size:.95rem;margin-bottom:.25rem}
-.sp-split b .ic{width:16px;height:16px;color:#ffb3a7}
-.sp-split span{display:block;color:rgba(247,234,214,.75);font-size:.86rem;line-height:1.45}
+.sp-split b .ic{width:16px;height:16px;color:#a9d0ac}
+.sp-split span{display:block;color:rgba(238,242,240,.75);font-size:.86rem;line-height:1.45}
 @media (max-width:920px){
   .side-panel{position:relative;top:auto}
   .center-view.split{grid-template-columns:minmax(0,520px);min-height:0}

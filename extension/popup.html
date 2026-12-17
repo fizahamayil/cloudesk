@@ -3,18 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <title>CloudDesk Browser Control</title>
+<script src="popup-theme.js"></script>
 <style>
-  /* CloudDesk "Rose cream" theme (same colours as the website, css/theme.css) */
-  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; width: 290px; margin: 0; padding: 14px; color: #1f1512; background: linear-gradient(150deg,#faf3ee 0%,#f4e5dc 100%); }
-  h1 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
-  h1 img { width: 22px; height: 22px; flex: none; }
-  .muted { color: #6e5a53; font-size: 12px; }
-  .state { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #fffaf7; border: 1px solid #ecdcd3; color: #9c4f3e; }
-  .state.live { background: #fdecec; color: #9b1c1c; }
-  .state.paused { background: #fff4e0; color: #8a4b00; }
-  button { width: 100%; padding: 8px; margin-top: 6px; border: 0; border-radius: 8px; background: #b91c1c; color: #fff; font-weight: 600; cursor: pointer; }
-  button.secondary { background: #b5614f; }
-  button:disabled { background: #e0c8bc; color: #fffaf7; cursor: default; }
+  /* Slate & Sage - the same tokens as the website (css/theme.css). Dark is the default. */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: block; src: url(inter.woff2) format("woff2"); }
+  :root, [data-theme=dark] {
+    color-scheme: dark;
+    --bg: #0f1418; --bg-gradient: linear-gradient(150deg, #0f1418 0%, #12191e 55%, #18241f 100%);
+    --text: #eef2f0; --muted: #a7b0b7; --accent: #8fba92; --accent-rgb: 143,186,146; --accent-strong: #a3c9a5;
+    --card: rgba(255,255,255,.04); --card-border: rgba(255,255,255,.10); --border-2: rgba(255,255,255,.19);
+    --live-bg: rgba(220,38,38,.16); --live-border: rgba(248,113,113,.35); --live-text: #fca5a5;
+    --paused-bg: rgba(217,119,6,.16); --paused-border: rgba(251,191,36,.35); --paused-text: #fcd34d;
+    --red: #DC2626; --disabled-bg: rgba(255,255,255,.07); --disabled-text: #6b757d;
+  }
+  [data-theme=light] {
+    color-scheme: light;
+    --bg: #eef0ef; --bg-gradient: linear-gradient(150deg, #f5f6f5 0%, #eceeed 55%, #dfe4e2 100%);
+    --text: #1e252c; --muted: #5b6670; --accent: #557a5c; --accent-rgb: 85,122,92; --accent-strong: #47684d;
+    --card: rgba(255,255,255,.68); --card-border: rgba(61,74,92,.12); --border-2: #cdd4d3;
+    --live-bg: #fdecec; --live-border: #f5c2c2; --live-text: #9b1c1c;
+    --paused-bg: #fff4e0; --paused-border: #f3d9a8; --paused-text: #8a4b00;
+    --disabled-bg: #e2e6e5; --disabled-text: #8a949c;
+  }
+  body { font: 13px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; width: 290px; margin: 0; padding: 14px;
+         color: var(--text); background-color: var(--bg); background-image: var(--bg-gradient); -webkit-font-smoothing: antialiased; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 8px; }
+  h1 img { width: 20px; height: 20px; flex: none; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .state { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--card-border); }
+  .state.live { background: var(--live-bg); border-color: var(--live-border); color: var(--live-text); }
+  .state.paused { background: var(--paused-bg); border-color: var(--paused-border); color: var(--paused-text); }
+  button { width: 100%; padding: 8px; margin-top: 6px; border: 1px solid transparent; border-radius: 10px; background: var(--red); color: #fff;
+           font: inherit; font-weight: 650; cursor: pointer; transition: background-color .2s, border-color .2s, filter .2s; }
+  button:hover:not(:disabled) { filter: brightness(.94); }
+  button:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .28); }
+  button.secondary { background: var(--card); color: var(--text); border-color: var(--border-2); }
+  button.secondary:hover:not(:disabled) { border-color: var(--accent); filter: none; }
+  button:disabled, button.secondary:disabled { background: var(--disabled-bg); color: var(--disabled-text); border-color: transparent; cursor: default; }
 </style>
 </head>
 <body>
@@ -26,6 +51,7 @@
   <p class="muted">While Chrome Access is on, the person you approved can see and control the tabs of your CloudDesk
     meeting window (not CloudDesk itself, Chrome pages, other windows or incognito). Pausing makes it view-only;
     stopping ends it at once. Your tabs stay open.</p>
+  <script src="config.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

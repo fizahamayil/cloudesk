@@ -5,7 +5,7 @@
  * the one thing a website cannot do, which is control the whole computer once its owner has allowed it.
  * Runs as a single instance. Closing, minimizing or reopening it never involves the installer.
  */
-const { app, BrowserWindow, WebContentsView, Menu, desktopCapturer, dialog, globalShortcut, ipcMain, net, powerSaveBlocker, screen, session, shell, systemPreferences } = require("electron");
+const { app, BrowserWindow, WebContentsView, Menu, desktopCapturer, dialog, globalShortcut, ipcMain, nativeTheme, net, powerSaveBlocker, screen, session, shell, systemPreferences } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { HostSession } = require("./host-session");
@@ -29,7 +29,10 @@ const CONSENT_VALID_MS = 120000;
 const UI = name => path.join(__dirname, "..", "ui", name);
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js"), UI_PRELOAD = path.join(__dirname, "ui-preload.js");
-const APP_BG = "#f8efe9";   // window background = the theme's cream, so no old/dark colour is ever painted
+// 2.6.0 Slate & Sage: window backgrounds = the page background of the current theme (website css/theme.css --bg), so the
+// first frame never flashes another colour. Dark is the default; the overlay bar is always dark slate.
+const THEME_BG = { dark: "#0f1418", light: "#eef0ef" };
+const OVERLAY_BG = "#0f1418";
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();                                    // already running: the first instance comes to the front (second-instance below)
@@ -43,6 +46,11 @@ function start() {
   let host = null;                               // { session, engine, backend, blocker }
   let settings = loadSettings();
   let setupMessage = "";
+  // Dark / light mode of the app's own screens (loading, setup, picker, menus, title bar): the one chosen on the website
+  // (sent by preload.js, saved in settings.json as a strictly necessary display setting); dark until one was chosen.
+  const appTheme = () => (settings.theme === "light" ? "light" : "dark");
+  const appBg = () => THEME_BG[appTheme()];
+  nativeTheme.themeSource = appTheme();   // the screens' CSS follows it with prefers-color-scheme
   // Some laptops' graphics drivers show only an empty dark window. After that was detected once (see checkBlank),
   // CloudDesk starts without graphics acceleration; the menu can switch it back.
   if (settings.disableGpu || process.env.CLOUDDESK_DISABLE_GPU === "1") app.disableHardwareAcceleration();
@@ -192,7 +200,7 @@ function start() {
   /* ---------- windows ---------- */
   function createWindow() {
     win = new BrowserWindow({
-      width: 1360, height: 880, minWidth: 900, minHeight: 620, show: false, icon: ICON, autoHideMenuBar: true, backgroundColor: APP_BG, title: "CloudDesk",
+      width: 1360, height: 880, minWidth: 900, minHeight: 620, show: false, icon: ICON, autoHideMenuBar: true, backgroundColor: appBg(), title: "CloudDesk",
       webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, spellcheck: false,
                         backgroundThrottling: false }   // keeps the meeting and picture live while other apps are in front
     });
@@ -279,7 +287,7 @@ function start() {
     let view;
     try {
       view = new WebContentsView({ webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: false, spellcheck: false } });
-      view.setBackgroundColor(APP_BG);
+      view.setBackgroundColor(appBg());
       target.contentView.addChildView(view);
     } catch { return; }
     const fit = () => { try { const [width, height] = target.getContentSize(); view.setBounds({ x: 0, y: 0, width, height }); } catch {} };
@@ -429,7 +437,7 @@ function start() {
       if (picker) { picker.close(); }
       pickerState = { title, sources, resolve, items: sources.map(s => ({ id: s.id, name: s.name, thumb: s.thumbnail.toDataURL() })) };
       picker = new BrowserWindow({ width: 760, height: 560, parent: win || undefined, modal: !!win, autoHideMenuBar: true, minimizable: false, maximizable: false, title: "CloudDesk", icon: ICON,
-        backgroundColor: APP_BG, webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
+        backgroundColor: appBg(), webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
       picker.setMenu(null);
       picker.loadFile(UI("picker.html"));
       picker.on("closed", () => { picker = null; if (pickerState) { pickerState.resolve(null); pickerState = null; } });
@@ -440,7 +448,7 @@ function start() {
     closeOverlay();
     const width = 520, height = 46;
     overlay = new BrowserWindow({ width, height, x: Math.round(display.bounds.x + (display.bounds.width - width) / 2), y: display.bounds.y + 8,
-      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: "#241714",
+      frame: false, resizable: false, movable: true, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, transparent: false, focusable: false, show: false, backgroundColor: OVERLAY_BG,
       webPreferences: { preload: UI_PRELOAD, contextIsolation: true, sandbox: true } });
     overlay.setAlwaysOnTop(true, "screen-saver");
     overlay.loadFile(UI("overlay.html"));
@@ -611,6 +619,14 @@ function start() {
   ipcMain.handle("cd:device-info", e => {
     if (!trusted(e)) return null;
     try { return deviceDetails(); } catch { return null; }
+  });
+  // 2.6.0: the website's dark / light mode (preload.js reports it on every page load and when the theme button is pressed)
+  ipcMain.on("cd:theme", (e, theme) => {
+    if (!trusted(e) || (theme !== "dark" && theme !== "light") || theme === appTheme()) return;
+    settings = { ...settings, theme };
+    try { saveSettings(); } catch {}
+    nativeTheme.themeSource = theme;
+    for (const w of [win, picker]) { try { if (w && !w.isDestroyed()) w.setBackgroundColor(appBg()); } catch {} }
   });
   ipcMain.handle("cd:notice-state", e => (trusted(e) ? { shown: !!settings.privacyNoticeShown } : null));
   ipcMain.handle("cd:notice-ack", e => {

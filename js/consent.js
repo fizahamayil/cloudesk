@@ -6,14 +6,14 @@
    - "Cookie settings" is always reachable: footer, account menu, and the desktop app's menu.
    - The choice is saved on the device (localStorage "cloudx-consent"), in the server's consent cookie (POST
      /api/consent, validated on the server) and - when logged in - in the account, so website and app agree.
-   - Withdrawing functional consent deletes what it allowed to be remembered on this device (theme, recent sign-in
+   - Withdrawing functional consent deletes what it allowed to be remembered on this device (recent sign-in
      emails, Desktop Access pointer setting). CloudX has no analytics / marketing scripts; CloudXConsent.loadScript()
      is the only way one could ever be loaded, and it refuses without consent.
    API for the other scripts: CloudXConsent.allows("functional"), .open(), .onChange(fn), .loadScript(cat, src). */
 (() => {
   if (window.CloudXConsent) return;
   const KEY = "cloudx-consent";
-  const FUNCTIONAL_KEYS = ["clouddesk-theme", "clouddesk-recent-emails", "clouddesk-rd-pointer"];
+  const FUNCTIONAL_KEYS = ["clouddesk-recent-emails", "clouddesk-rd-pointer"];   // the theme (clouddesk-theme) is strictly necessary since 2.6.0
   const OPTIONAL = ["functional", "analytics", "marketing"];
   const API = (location.protocol === "file:" || !location.hostname) ? "http://localhost:3000" : (location.port && location.port !== "3000" ? `${location.protocol}//${location.hostname}:3000` : "");
   const isApp = /\bElectron\/\d|\bCloudDesk\/\d/.test(navigator.userAgent);
@@ -32,7 +32,6 @@
     S.record = r;
     writeLocal(r);
     if (!r.functional) for (const k of FUNCTIONAL_KEYS) { try { localStorage.removeItem(k); } catch {} }
-    else { try { const t = document.documentElement.dataset.theme; if (t) localStorage.setItem("clouddesk-theme", t); } catch {} }
     if (!quiet) listeners.forEach(fn => { try { fn(r); } catch {} });
   }
   async function save(choice) {
@@ -55,7 +54,7 @@
     b = document.createElement("section");
     b.id = "cxConsent"; b.className = "cx-consent"; b.setAttribute("role", "dialog"); b.setAttribute("aria-labelledby", "cxConsentTitle"); b.setAttribute("aria-live", "polite");
     b.innerHTML = `<h2 id="cxConsentTitle">We Value Your Privacy</h2>
-      <p>CloudDesk uses strictly necessary storage to sign you in, keep meetings working and keep your account safe. With your permission we also remember your preferences, such as dark or light mode. We do not use analytics or advertising cookies.</p>
+      <p>CloudDesk uses strictly necessary storage to sign you in, keep meetings working, keep your account safe and remember the dark or light mode you chose. With your permission we also remember other preferences, such as recent sign-in emails. We do not use analytics or advertising cookies.</p>
       <p class="cx-consent-links"><a href="cookie-policy.html#privacy">Privacy Policy</a> · <a href="cookie-policy.html">Cookie Policy</a></p>
       <div class="cx-consent-actions"><button type="button" class="btn btn-primary btn-sm" data-cx="accept">Accept All</button><button type="button" class="btn btn-outline btn-sm" data-cx="reject">Reject Optional Cookies</button><button type="button" class="btn btn-outline btn-sm" data-cx="customize">Customize Preferences</button></div>`;
     document.body.append(b);

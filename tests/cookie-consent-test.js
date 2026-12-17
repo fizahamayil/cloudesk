@@ -64,13 +64,16 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
   const links = await a.page.$$eval("#cxConsent a", b => b.map(x => x.textContent.trim() + ">" + x.getAttribute("href")));
   check("1 banner: Accept All, Reject Optional Cookies, Customize Preferences + Privacy / Cookie Policy links", btns.join("|") === "Accept All|Reject Optional Cookies|Customize Preferences" && links.some(l => /^Privacy Policy>/.test(l)) && links.some(l => /^Cookie Policy>cookie-policy.html/.test(l)), btns.join("|") + " " + links.join(" "));
   await a.page.click("#themeToggle");
-  check("1 before any choice, optional storage is not used (theme not remembered)", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === null && !(await consentCookie(a.ctx)));
+  // 2.6.0: the dark / light choice is a strictly necessary display setting - kept for everyone, with or without consent
+  check("1 before any choice, the chosen theme is remembered (strictly necessary) and no consent is recorded", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === "light" && !(await consentCookie(a.ctx)));
   check("1 no analytics / marketing script can be loaded before consent", (await a.page.evaluate(() => CloudXConsent.loadScript("analytics", "/js/none.js"))) === false);
   // dark / light mode: the banner follows the theme
-  const bgDark = await a.page.evaluate(() => getComputedStyle(document.getElementById("cxConsent")).backgroundColor);
-  await a.page.click("#themeToggle");
+  await sleep(450);                                         // css/styles.css fades colours over .3s
   const bgLight = await a.page.evaluate(() => getComputedStyle(document.getElementById("cxConsent")).backgroundColor);
+  await a.page.click("#themeToggle"); await sleep(450);
+  const bgDark = await a.page.evaluate(() => getComputedStyle(document.getElementById("cxConsent")).backgroundColor);
   check("dark / light: the banner uses the site's colours in both modes", bgDark !== bgLight && /rgb/.test(bgDark), bgDark + " / " + bgLight);
+  await a.page.click("#themeToggle"); await sleep(450);      // light again for the screenshot below
   await a.page.screenshot({ path: path.join(TMP, "banner-light.png") });
 
   // ---------- 2. reject optional ----------
@@ -80,7 +83,7 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
   check("2 Reject Optional Cookies: banner closes, only necessary allowed", !(await bannerShown(a.page)) && rj && rj.necessary && !rj.functional && !rj.analytics && !rj.marketing);
   check("2 the server set the consent cookie: HttpOnly, SameSite=Strict, ~180 days", !!ck && ck.httpOnly === true && ck.sameSite === "Strict" && ck.expires * 1000 > Date.now() + 170 * 86400000, JSON.stringify(ck));
   await a.page.click("#themeToggle");
-  check("2 with optional cookies rejected, the theme is not stored on the device", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === null);
+  check("2 with optional cookies rejected, the theme is still remembered (strictly necessary)", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === "dark");
 
   // ---------- 3. refresh ----------
   await a.page.reload(); await sleep(1200);
@@ -106,10 +109,12 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
   check("cookie server copy matches (functional on)", /f%3D1/.test((await consentCookie(a.ctx)).value) || /f=1/.test(decodeURIComponent((await consentCookie(a.ctx)).value)));
 
   // ---------- 7. withdraw ----------
+  await a.page.evaluate(() => localStorage.setItem("clouddesk-recent-emails", '["withdraw@example.com"]'));
   await a.page.click(".site-footer-bottom [data-cookie-settings]");
   await a.page.uncheck('#cxPrefs [data-cat="functional"]');
   await a.page.click('#cxPrefs [data-cxp="save"]');
-  check("7 withdrawing Functional deletes what it remembered (theme removed from the device)", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === null && !(await record(a.page)).functional);
+  check("7 withdrawing Functional deletes what it remembered (recent emails removed)", (await a.page.evaluate(() => localStorage.getItem("clouddesk-recent-emails"))) === null && !(await record(a.page)).functional);
+  check("7 ...the theme stays (strictly necessary display setting)", (await a.page.evaluate(() => localStorage.getItem("clouddesk-theme"))) === th, th);
 
   // ---------- 5. accept all ----------
   const b2 = await browser("accept");
