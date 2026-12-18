@@ -47,7 +47,7 @@ const SIGNED_OUT = new Set(["login.html", "signup.html", "forgot-password.html",
         const tab = await ctx.newPage();
         await tab.addInitScript(([t, signedIn, theme]) => {
           try {
-            localStorage.setItem("clouddesk-theme", theme);
+            localStorage.setItem("clouddesk-theme", theme); localStorage.setItem("clouddesk-theme-set", "1");
             localStorage.setItem("cloudx-consent", JSON.stringify({ version: "2026-12-03", necessary: true, functional: true, analytics: false, marketing: false, at: new Date().toISOString(), source: "web" }));
             if (signedIn) { localStorage.setItem("clouddesk-remember", "1"); localStorage.setItem("clouddesk-token", t); localStorage.setItem("clouddesk-user", "Test User"); }
             // the reset flow pages need a started reset

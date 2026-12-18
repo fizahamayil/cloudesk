@@ -28,6 +28,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // raw http so the Host header can be set (fetch would drop it)
 function req(method, p, { admin, user, body, xff, host, headers } = {}) {
+  // admin API calls carry the admin account's CloudDesk login unless another one is given (user: "" = not logged in)
+  if (user === undefined && p.startsWith("/api/admin/")) user = harness.adminLogin();
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? JSON.stringify(body) : "";
     const h = { ...(data ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) } : {}),
@@ -57,7 +59,7 @@ const PW = "Str0ng#Owner-Pass", NAME = "site.owner";
   for (const f of ["index.html", "dashboard.html", "desktop-app.html", "about.html"]) {
     r = await req("GET", "/" + f);
     const links = (r.text.match(/href="(admin|admin\.html|\/admin)"/g) || []).length;
-    check(`the user website has only the footer 'Admin authorities' link, nothing in the menus (${f})`, r.status === 200 && !/data-admin-only/.test(r.text) && (f === "desktop-app.html" || f === "index.html" || f === "dashboard.html" || f === "about.html" ? links === 1 && /class="footer-admin" href="admin">Admin authorities</.test(r.text) : links === 0), links);
+    check(`the pages everyone gets contain no admin link (js/app.js adds it for the two admin accounts) (${f})`, r.status === 200 && !/Admin authorities/.test(r.text) && links === 0, links);
   }
 
   // ---------- first start: setup only on the server computer ----------
@@ -93,18 +95,26 @@ const PW = "Str0ng#Owner-Pass", NAME = "site.owner";
   // ---------- user accounts never give admin access ----------
   for (const p of ["/api/admin/me", "/api/admin/users", "/api/admin/users/" + U]) {
     r = await req("GET", p, { user: tok(U) });
-    check(`a user login gives no admin access (${p.replace(U, ":id")}) -> 401`, r.status === 401 && !r.body.users && !r.body.user);
+    check(`a user login gives no admin access (${p.replace(U, ":id")}) -> 403`, r.status === 403 && !r.body.users && !r.body.user);
   }
+  r = await req("GET", "/api/admin/status", { user: "" });
+  check("not logged in to CloudDesk: even the admin sign-in is refused (401)", r.status === 401 && r.body.code === "ADMIN_USER_LOGIN_REQUIRED", r.status);
+  r = await req("POST", "/api/admin/login", { user: tok(U), body: { username: NAME, password: PW } });
+  check("the right admin password from a normal account gives no session (403)", r.status === 403 && !r.body.token, r.status);
+  r = await req("GET", "/api/admin/users", { admin: T1, user: tok(U) });
+  check("a valid admin session used with a normal account's login -> 403", r.status === 403 && !r.body.users, r.status);
+  r = await req("GET", "/api/admin/users", { admin: T1, user: "" });
+  check("a valid admin session without a CloudDesk login -> 401", r.status === 401 && !r.body.users, r.status);
   r = await req("GET", "/api/admin/users", { admin: tok(U) });
   check("a user login token used as admin token -> 401", r.status === 401);
   r = await req("POST", "/api/admin/login", { body: { username: "user@example.com", password: "whatever-123" } });
   check("a user's email + password cannot sign in as admin", r.status === 401 && !r.body.token);
   r = await req("GET", "/api/auth/me", { user: tok(U) });
-  check("/api/auth/me says nothing about admin", r.status === 200 && !("isAdmin" in r.body.user) && !("canSetupAdmin" in r.body.user), JSON.stringify(r.body.user));
+  check("/api/auth/me: a normal user is not an admin", r.status === 200 && r.body.user.isAdmin === false && !("canSetupAdmin" in r.body.user), JSON.stringify(r.body.user));
 
   // ---------- sessions ----------
   r = await req("GET", "/api/admin/users", { admin: T1 });
-  check("with the admin session the users come back", r.status === 200 && Array.isArray(r.body.users) && r.body.users.length === 2);
+  check("with the admin session the users come back", r.status === 200 && Array.isArray(r.body.users) && r.body.users.length === 3);   // the two users and the admin's own account
   check("admin answers are never cached", /no-store/.test(r.headers["cache-control"] || ""));
   r = await req("GET", "/api/admin/me", { admin: T1 });
   check("/api/admin/me shows the admin (no password data)", r.status === 200 && r.body.admin.username === NAME && r.body.admin.name === "Site Owner" && !JSON.stringify(r.body).includes("scrypt"));
@@ -206,7 +216,7 @@ const PW = "Str0ng#Owner-Pass", NAME = "site.owner";
 
   // ---------- deleting users ----------
   r = await req("DELETE", "/api/admin/users/" + U2, { user: tok(U) });
-  check("a user login cannot delete users", r.status === 401 && harness.userStore.some(u => u._id === U2));
+  check("a user login cannot delete users (403)", r.status === 403 && harness.userStore.some(u => u._id === U2));
   harness.meetingStore.push({ _id: "m1", userId: U2, name: "Old meeting" });
   harness.roomStore.push({ _id: "r1", code: "ROOMX1", ownerId: U2 });
   r = await req("DELETE", "/api/admin/users/" + U2, { admin: T5 });

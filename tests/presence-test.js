@@ -44,6 +44,7 @@ const UA = {
 };
 let ADMIN_TOKEN = "";
 async function req(method, p, { token, body, ua = UA.chrome, xff, raw, type, admin } = {}) {
+  if (token === undefined && p.startsWith("/api/admin/")) token = tok("b00000000000000000000003");
   const headers = { "User-Agent": ua, "Content-Type": type || "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(xff ? { "X-Forwarded-For": xff } : {}), ...(admin ? { "X-Admin-Token": admin } : {}) };
   const r = await fetch(BASE + p, { method, headers, body: raw !== undefined ? raw : body ? JSON.stringify(body) : undefined });
   return { status: r.status, body: await r.json().catch(() => ({})) };
@@ -57,7 +58,7 @@ const openOf = id => harness.connectionStore.filter(c => c.userId === id && !c.d
   await sleep(600);
   const A = "b00000000000000000000001", B = "b00000000000000000000002", ADM = "b00000000000000000000003", C = "b00000000000000000000004";
   harness.userStore.push({ _id: A, name: "Jake Doe", email: "jake@example.com" }, { _id: B, name: "Sara Lee", email: "sara@example.com" },
-    { _id: ADM, name: "Admin Person", email: "boss@example.com" }, { _id: C, name: "Carl Kim", email: "carl@example.com" });
+    { _id: ADM, name: "Admin Person", email: require("../backend/lib/config").ADMIN_EMAILS[0] }, { _id: C, name: "Carl Kim", email: "carl@example.com" });
 
   // ---------- heartbeat -> online ----------
   let r = await req("POST", "/api/presence/heartbeat", { body: { page: "dashboard.html" } });
@@ -136,10 +137,11 @@ const openOf = id => harness.connectionStore.filter(c => c.userId === id && !c.d
   check("admin API without an admin session -> 401", r.status === 401, r.status);
   for (const p of ["/api/admin/me", "/api/admin/users", "/api/admin/users/" + A]) {
     r = await req("GET", p, { token: tok(B) });
-    check(`admin API with a user login -> 401, no data (${p.replace(A, ":id")})`, r.status === 401 && !JSON.stringify(r.body).includes("203.0.113"), r.status);
+    check(`admin API with a user login -> 403, no data (${p.replace(A, ":id")})`, r.status === 403 && !JSON.stringify(r.body).includes("203.0.113"), r.status);
   }
+  const meB = await req("GET", "/api/auth/me", { token: tok(B) });
   r = await req("GET", "/api/auth/me", { token: tok(ADM) });
-  check("/api/auth/me never says anything about admin", r.status === 200 && !("isAdmin" in r.body.user), JSON.stringify(r.body));
+  check("/api/auth/me: isAdmin only for an admin account (decided by the server)", r.status === 200 && r.body.user.isAdmin === true && meB.body.user.isAdmin === false, JSON.stringify([r.body.user.isAdmin, meB.body.user]));
   const adminAuth = require(path.resolve(__dirname, "../backend/lib/admin-auth"));
   const adminDoc = await adminAuth.createAdmin({ username: "site-admin", password: "Very$ecret-Admin-2026" });
   r = await req("POST", "/api/admin/login", { body: { username: "site-admin", password: "Very$ecret-Admin-2026" } });

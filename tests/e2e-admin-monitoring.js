@@ -23,6 +23,7 @@ const token = id => jwt.sign({ id }, "test-secret");
 const BASE = "http://localhost:3000";
 
 function call(method, p, { admin, user, body } = {}) {
+  if (user === undefined && p.startsWith("/api/admin/")) user = harness.adminLogin();
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
     const r = http.request({ host: "127.0.0.1", port: 3000, path: p, method, headers: { ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}), ...(admin ? { "X-Admin-Token": admin } : {}), ...(user ? { Authorization: "Bearer " + user } : {}) } }, res => {
@@ -85,7 +86,7 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
 
   // ---------- admin console ----------
   const actx = await browser("admin");
-  await actx.addInitScript(t => { if (location.origin === "http://localhost:3000") sessionStorage.setItem("clouddesk-admin-token", t); }, A);
+  await actx.addInitScript(([t, u]) => { if (location.origin === "http://localhost:3000") { localStorage.setItem("clouddesk-admin-token", t); sessionStorage.setItem("clouddesk-token", u); sessionStorage.setItem("clouddesk-user", "Site Admin"); } }, [A, harness.adminLogin()]);
   const a = await actx.newPage();
   a.on("pageerror", e => errors.push("admin: " + e.message));
   await a.goto(BASE + "/admin#monitoring");
@@ -167,11 +168,11 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
 
   // ---------- 2. a normal user cannot use monitoring ----------
   const userTry = await h1.page.evaluate(async () => (await fetch("/api/admin/monitor/meetings", { headers: { Authorization: "Bearer " + sessionStorage.getItem("clouddesk-token") } })).status);
-  check("2 a logged-in user cannot reach the monitoring API (401)", userTry === 401, userTry);
+  check("2 a logged-in user cannot reach the monitoring API (403)", userTry === 403, userTry);
   const up = await h1.ctx.newPage();
   await up.goto(BASE + "/admin");
-  await sleep(1500);
-  check("2 a user opening /admin only gets the admin sign-in (no console)", (await up.isVisible("#loginForm")) && !(await up.isVisible("#adminNav")));
+  const away = await waitFor(() => /\/(index\.html)?$/.test(new URL(up.url()).pathname), 8000);
+  check("2 a user opening /admin is sent to the home page (no console)", !!away && !(await up.$("#adminNav")), up.url());
   await up.close();
 
   // ---------- 12 / 14 / system pages ----------

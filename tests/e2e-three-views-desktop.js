@@ -24,7 +24,7 @@ const errors = [];
 function call(method, p, body) {
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
-    const r = http.request({ host: "127.0.0.1", port: 3000, path: p, method, headers: data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {} }, res => { const parts = []; res.on("data", c => parts.push(c)); res.on("end", () => { let j = {}; try { j = JSON.parse(Buffer.concat(parts)); } catch {} resolve({ status: res.statusCode, body: j }); }); });
+    const r = http.request({ host: "127.0.0.1", port: 3000, path: p, method, headers: { ...(p.startsWith("/api/admin/") ? { Authorization: "Bearer " + harness.adminLogin() } : {}), ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}) } }, res => { const parts = []; res.on("data", c => parts.push(c)); res.on("end", () => { let j = {}; try { j = JSON.parse(Buffer.concat(parts)); } catch {} resolve({ status: res.statusCode, body: j }); }); });
     r.on("error", reject); r.end(data);
   });
 }
@@ -72,7 +72,7 @@ const sys = a => a.evaluate(() => { const f = document.querySelector('.mon-view 
   // admin console
   const actx = await chromium.launchPersistentContext(path.join(TMP, "admin"), { headless: false, executablePath: CHROME, viewport: { width: 1360, height: 900 }, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
   await actx.addInitScript(require("./consent-accepted"));
-  await actx.addInitScript(t => { if (location.origin === "http://localhost:3000") sessionStorage.setItem("clouddesk-admin-token", t); }, A);
+  await actx.addInitScript(([t, u]) => { if (location.origin === "http://localhost:3000") { localStorage.setItem("clouddesk-admin-token", t); sessionStorage.setItem("clouddesk-token", u); sessionStorage.setItem("clouddesk-user", "Site Admin"); } }, [A, harness.adminLogin()]);
   const a = await actx.newPage();
   a.on("pageerror", e => errors.push("admin: " + e.message));
   await a.goto("http://localhost:3000/admin#monitoring");

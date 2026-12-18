@@ -20,9 +20,10 @@ async function waitFor(fn, timeout = 20000, step = 300) { const end = Date.now()
 const agent = new http.Agent({ keepAlive: true, maxSockets: 64 });
 const ipOf = t => "10.9." + (users.indexOf(t) >>> 8 & 255) + "." + (users.indexOf(t) & 255);   // one address per simulated user (as on a real network)
 function call(method, p, { user, body } = {}) {
+  const admin = p.startsWith("/api/admin/") ? { Authorization: "Bearer " + harness.adminLogin() } : {};   // the admin account's CloudDesk login
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
-    const r = http.request({ host: "127.0.0.1", port: 3000, path: p, method, agent, headers: { ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}), ...(user ? { Authorization: "Bearer " + user, "X-Forwarded-For": ipOf(user) } : {}) } }, res => { const parts = []; res.on("data", c => parts.push(c)); res.on("end", () => { let j = {}; try { j = JSON.parse(Buffer.concat(parts)); } catch {} resolve({ status: res.statusCode, body: j }); }); });
+    const r = http.request({ host: "127.0.0.1", port: 3000, path: p, method, agent, headers: { ...admin, ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}), ...(user ? { Authorization: "Bearer " + user, "X-Forwarded-For": ipOf(user) } : {}) } }, res => { const parts = []; res.on("data", c => parts.push(c)); res.on("end", () => { let j = {}; try { j = JSON.parse(Buffer.concat(parts)); } catch {} resolve({ status: res.statusCode, body: j }); }); });
     r.on("error", reject); r.end(data);
   });
 }
@@ -33,7 +34,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
   await sleep(800);
   const setup = await call("POST", "/api/admin/setup", { body: { username: "site.owner", password: "Str0ng#Owner-Pass", name: "Owner" } });
   const A = setup.body.token;
-  for (let i = 0; i < 50; i++) { const id = "b" + String(i).padStart(23, "0"); harness.userStore.push({ _id: id, name: "U" + i, email: `b${i}@example.com` }); users.push(jwt.sign({ id }, "test-secret")); }
+  for (let i = 0; i < 50; i++) { const id = "b" + String(i).padStart(23, "0"); harness.userStore.push({ _id: id, name: "U" + i, email: `b${i}@example.com`, subscriptionStatus: "active", premiumUntil: new Date(Date.now() + 30 * 86400e3) }); users.push(jwt.sign({ id }, "test-secret")); }
   const people = [];                                   // [token, code, pid]
   const join = async i => {
     const code = "SC" + String(i).padStart(5, "0");
@@ -52,7 +53,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
 
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "cd-disc-")), { headless: false, executablePath: CHROME, viewport: { width: 1360, height: 900 }, args: ["--no-sandbox", "--enable-precise-memory-info"] });
   await ctx.addInitScript(require("./consent-accepted"));
-  await ctx.addInitScript(t => { if (location.origin === "http://localhost:3000") sessionStorage.setItem("clouddesk-admin-token", t); }, A);
+  await ctx.addInitScript(([t, u]) => { if (location.origin === "http://localhost:3000") { localStorage.setItem("clouddesk-admin-token", t); sessionStorage.setItem("clouddesk-token", u); sessionStorage.setItem("clouddesk-user", "Site Admin"); } }, [A, harness.adminLogin()]);
   const a = await ctx.newPage();
   const errors = []; a.on("pageerror", e => errors.push(e.message));
   await a.goto("http://localhost:3000/admin#monitoring");
@@ -96,7 +97,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
   const h0 = await heap(); await sleep(30000); const h1 = await heap();
   console.log(`      admin page JS heap ${(h0 / 1048576).toFixed(1)} MB -> ${(h1 / 1048576).toFixed(1)} MB after 30 s of refreshing ${N} meetings`);
   check("admin page memory stays small with the large list (JS heap < 40 MB, no big growth in 30 s)", h1 > 0 && h1 < 40 * 1048576 && h1 - h0 < 8 * 1048576, `${(h0 / 1048576).toFixed(1)} -> ${(h1 / 1048576).toFixed(1)} MB`);
-  const t1 = Date.now(); const r = await a.evaluate(async () => { const t = Date.now(); const x = await fetch("/api/admin/monitor/meetings?page=1&pageSize=24&status=active", { headers: { "X-Admin-Token": sessionStorage.getItem("clouddesk-admin-token") } }); await x.json(); return Date.now() - t; });
+  const t1 = Date.now(); const r = await a.evaluate(async () => { const t = Date.now(); const x = await fetch("/api/admin/monitor/meetings?page=1&pageSize=24&status=active", { headers: { "X-Admin-Token": localStorage.getItem("clouddesk-admin-token"), Authorization: "Bearer " + sessionStorage.getItem("clouddesk-token") } }); await x.json(); return Date.now() - t; });
   console.log(`      one list refresh with ${N} meetings: ${r} ms`);
   // phone layout
   await a.setViewportSize({ width: 390, height: 844 });

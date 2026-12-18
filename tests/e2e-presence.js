@@ -105,15 +105,16 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   const d = await actx.newPage();
   await d.goto("http://localhost:3000/dashboard.html");
   await waitFor(() => openConns(OWNER).some(c => c.client === "browser"), 10000);
-  check("user website: no Admin link in the menus; only 'Admin authorities' in the footer (opens the protected sign-in)", await d.evaluate(() => !document.querySelector('[data-admin-only], .topbar a[href="admin"], .dropdown-menu a[href="admin"]') && document.querySelectorAll('a[href="admin"]').length === 1 && document.querySelector('footer a.footer-admin').textContent === "Admin authorities"));
+  check("user website: a normal user sees no Admin link anywhere", await d.evaluate(() => document.querySelectorAll('a[href="admin"], a[href="/admin"], a[href="admin.html"]').length === 0));
 
-  // ---------- the admin page: its own account (no user login) ----------
+  // ---------- the admin page: its own username + password, only for a logged-in admin account ----------
   const adctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await adctx.addInitScript(t => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Site Admin"); } }, harness.adminLogin());
   const a = await adctx.newPage();
   await a.goto("http://localhost:3000/admin");
   const view = name => a.evaluate(n => { const v = document.querySelector(`#adminAuth [data-pane="${n}"]`); return !!v && !v.hidden && !document.getElementById("adminAuth").hidden; }, name);
   const setupShown = await waitFor(() => view("setup"), 8000);
-  check("admin: first start on the server computer: 'Create the admin account' (no terminal, no user login) and no data", !!setupShown && !(await a.evaluate(() => document.body.innerText)).includes(expect.mac));
+  check("admin: first start on the server computer: 'Create the admin account' (no terminal) and no data", !!setupShown && !(await a.evaluate(() => document.body.innerText)).includes(expect.mac));
   await a.fill("#setupUser", "site-admin");
   await a.fill("#setupPass", "short");
   await a.fill("#setupPass2", "short");
@@ -125,13 +126,13 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   await a.fill("#setupPass2", "E2e#Admin-Pass-2026");
   await a.fill("#setupEmail", "owner@example.com");
   await a.click("#setupBtn");
-  const opened = await waitFor(() => a.evaluate(() => document.querySelectorAll("#adminRows tr[data-id]").length === 2 && document.getElementById("adminAuth").hidden), 10000);
+  const opened = await waitFor(() => a.evaluate(() => document.querySelectorAll("#adminRows tr[data-id]").length === 3 && document.getElementById("adminAuth").hidden), 10000);
   check("admin: after creating the account the admin page opens at once", !!opened);
   check("admin: the header shows the admin, not the user website menu", await a.evaluate(() => !document.getElementById("adminMenu").hidden && !document.getElementById("userMenu") && !document.getElementById("guestActions")));
   await a.click("#adminMenuBtn");
   await a.click("#adminSignOutBtn");
   await waitFor(() => view("login"), 8000);
-  check("admin: 'Sign out' shows the admin sign-in (no table, session gone)", await a.evaluate(() => document.getElementById("adminApp").hidden && document.querySelectorAll("#adminRows tr[data-id]").length === 0 && !sessionStorage.getItem("clouddesk-admin-token")));
+  check("admin: 'Sign out' shows the admin sign-in (no table, session gone)", await a.evaluate(() => document.getElementById("adminApp").hidden && document.querySelectorAll("#adminRows tr[data-id]").length === 0 && !sessionStorage.getItem("clouddesk-admin-token") && !localStorage.getItem("clouddesk-admin-token")));
   await a.fill("#loginUser", "alex@example.com");
   await a.fill("#loginPass", "Wrong#Password-1");
   await a.click("#loginBtn");
@@ -146,7 +147,7 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   await a.fill("#loginPass", "E2e#Admin-Pass-2026");
   await a.click("#loginBtn");
   const rows = await waitFor(() => a.evaluate(() => document.querySelectorAll("#adminRows tr[data-id]").length), 10000);
-  check("admin: signing in with the admin account shows the users table", rows === 2, rows);
+  check("admin: signing in with the admin account shows the users table", rows === 3, rows);
   const alexRow = await waitFor(() => a.evaluate(() => { const r = [...document.querySelectorAll("#adminRows tr[data-id]")].find(tr => /Alex/.test(tr.textContent) && /Chrome/.test(tr.textContent)); return r ? r.innerText : ""; }), 10000);
   check("admin: Alex is online with both clients (Desktop app + Chrome), MAC and computer name", /Online/.test(alexRow) && /Desktop app/.test(alexRow) && /Chrome/.test(alexRow) && alexRow.includes(expect.mac) && alexRow.includes(os.hostname().slice(0, 64)), alexRow.replace(/\s+/g, " "));
   const jamieRow = await a.evaluate(() => [...document.querySelectorAll("#adminRows tr[data-id]")].find(tr => /Jamie/.test(tr.textContent))?.innerText || "");
@@ -161,7 +162,7 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   const panel = await waitFor(() => a.evaluate(() => document.getElementById("adminPanel").classList.contains("open") && document.querySelectorAll("#adminPanelBody .conn").length ? document.getElementById("adminPanelBody").innerText : ""), 8000);
   check("admin: clicking a user opens the detail panel with current connections and history", !!panel && /Current connections \(\d+\)/i.test(panel) && /History \(\d+\)/i.test(panel) && panel.includes(expect.mac), (panel || "").slice(0, 160).replace(/\s+/g, " "));
   await a.click("#adminPanelClose");
-  check("admin: the admin session is kept only in this tab (sessionStorage), never in localStorage", await a.evaluate(() => !!sessionStorage.getItem("clouddesk-admin-token") && !Object.keys(localStorage).some(k => /admin-token/.test(k))));
+  check("admin: the admin session is kept in this browser (30 days, until Sign out)", await a.evaluate(() => !!localStorage.getItem("clouddesk-admin-token") && !sessionStorage.getItem("clouddesk-admin-token")));
   // account settings
   await a.click("#adminMenuBtn");
   await a.click("#adminAccountBtn");
@@ -170,13 +171,13 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   await a.click("#accountSave");
   const named = await waitFor(() => a.evaluate(() => document.getElementById("accountModal").hidden && document.getElementById("adminMeName").textContent), 8000);
   check("admin: 'Account settings' changes the admin's name", named === "Owner Person", named);
-  // a logged-in USER opening the admin page gets only the admin sign-in
+  // a logged-in USER opening the admin page is sent to the home page
   const ga = await gctx.newPage();
   await ga.goto("http://localhost:3000/admin");
-  const signin = await waitFor(() => ga.evaluate(() => { const v = document.querySelector('#adminAuth [data-pane="login"]'); return v && !v.hidden && document.getElementById("adminApp").hidden; }), 8000);
-  check("a logged-in user opening /admin only gets the admin sign-in and no data", !!signin && !(await ga.evaluate(() => document.body.innerText)).includes(expect.mac));
+  const signin = await waitFor(() => /\/(index\.html)?$/.test(new URL(ga.url()).pathname) && ga.evaluate(() => !document.getElementById("adminApp")), 8000);
+  check("a logged-in user opening /admin is sent to the home page and gets no data", !!signin && !(await ga.evaluate(() => document.body.innerText)).includes(expect.mac));
   const api401 = await ga.evaluate(async () => (await fetch("/api/admin/users", { headers: { Authorization: "Bearer " + sessionStorage.getItem("clouddesk-token") } })).status);
-  check("a user login gives no admin API access (401)", api401 === 401, api401);
+  check("a user login gives no admin API access (403)", api401 === 403, api401);
   await ga.close();
   // delete a user (Jamie, after the meeting checks are done below)
 

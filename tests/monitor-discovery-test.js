@@ -22,6 +22,8 @@ const CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) CloudDesk/2.2.0 Chrome/138.0.0.0 Electron/37.2.0 Safari/537.36";
 
 function req(method, p, { admin, user, body, ua } = {}) {
+  // admin API calls carry the admin account's CloudDesk login unless another one is given (user: "" = not logged in)
+  if (user === undefined && p.startsWith("/api/admin/")) user = harness.adminLogin();
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
     const h = { "User-Agent": ua || CHROME_UA, ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}), ...(admin ? { "X-Admin-Token": admin } : {}), ...(user ? { Authorization: "Bearer " + user } : {}) };
@@ -51,10 +53,10 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
   // ---------- security: only admins ----------
   const paths = ["/api/admin/monitor/meetings", "/api/admin/monitor/meetings?page=1", "/api/admin/monitor/rtc-config"];
   let blocked = true;
-  for (const p of paths) for (const o of [{}, { user: TA }, { admin: TA }]) { const x = await req("GET", p, o); if (x.status !== 401) blocked = false; }
-  check("SEC ordinary users / no login cannot use the admin monitoring APIs (401)", blocked);
+  for (const p of paths) for (const o of [{}, { user: "" }, { user: TA }, { admin: TA }]) { const x = await req("GET", p, o); if (x.status !== (o.user ? 403 : 401)) blocked = false; }
+  check("SEC ordinary users (403) / no login (401) cannot use the admin monitoring APIs", blocked);
   r = await req("POST", "/api/admin/monitor/request", { user: TA, body: { code: "TV0001" } });
-  check("SEC a normal user cannot request an admin live view (401)", r.status === 401, r.status);
+  check("SEC a normal user cannot request an admin live view (403)", r.status === 403, r.status);
 
   // ---------- one mixed meeting: Chrome participant + Desktop app participant ----------
   harness.roomStore.push({ _id: "tv1", name: "Mixed clients", code: "TV0001", options: {}, ownerId: UA });
@@ -130,7 +132,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
 
   // ---------- many meetings: discovery without a fixed limit ----------
   const users = [];
-  for (let i = 0; i < 40; i++) { const id = "f" + String(i).padStart(23, "0"); harness.userStore.push({ _id: id, name: "User " + i, email: `u${i}@example.com`, password: "x" }); users.push(tok(id)); }
+  for (let i = 0; i < 40; i++) { const id = "f" + String(i).padStart(23, "0"); harness.userStore.push({ _id: id, name: "User " + i, email: `u${i}@example.com`, password: "x", subscriptionStatus: "active", premiumUntil: new Date(Date.now() + 30 * 86400e3) }); users.push(tok(id)); }
   async function makeMeetings(from, n) {
     const codes = [];
     for (let i = from; i < from + n; i++) { const code = "DM" + String(i).padStart(5, "0"); codes.push(code); harness.roomStore.push({ _id: "dm" + i, name: "Meeting " + i, code, options: {}, ownerId: UA }); }
@@ -196,7 +198,7 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ le
   r = await req("GET", `/api/admin/monitor/meetings?page=1&pageSize=50&status=all&q=${leaving[0]}`, { admin: A });
   check("FILTER All includes ended meetings in search", r.body.items.some(x => x.code === leaving[0] && x.status === "ended"), r.body.total);
   r = await req("GET", `/api/admin/monitor/meetings?page=1&pageSize=50&status=ended`, { user: TA });
-  check("SEC paging API refuses a normal user", r.status === 401, r.status);
+  check("SEC paging API refuses a normal user (403)", r.status === 403, r.status);
 
   console.log(`\n${pass}/${pass + fail} passed`);
   process.exit(fail ? 1 : 0);

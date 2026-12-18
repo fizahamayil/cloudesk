@@ -20,6 +20,8 @@ const check = (name, ok, extra = "") => { ok ? pass++ : fail++; console.log((ok 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function req(method, p, { admin, user, body, raw, headers } = {}) {
+  // admin API calls carry the admin account's CloudDesk login unless another one is given (user: "" = not logged in)
+  if (user === undefined && p.startsWith("/api/admin/")) user = harness.adminLogin();
   return new Promise((resolve, reject) => {
     const data = raw !== undefined ? raw : body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
     const h = { ...(data.length ? { "Content-Type": raw !== undefined ? "application/octet-stream" : "application/json", "Content-Length": data.length } : {}),
@@ -68,17 +70,17 @@ const ANSWER_AUDIO = ANSWER_VIDEO + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4
   const adminGets = ["/api/admin/monitor/meetings", "/api/admin/monitor/rtc-config", "/api/admin/recordings", "/api/admin/sessions", "/api/admin/logs", "/api/admin/system/info", "/api/admin/system/cookies", "/api/admin/system/retention", "/api/admin/users"];
   let allBlocked = true, detail = [];
   for (const p of adminGets) {
-    for (const opts of [{}, { user: T1 }, { admin: "forged.token.value" }, { admin: T1 }, { admin: jwt.sign({ typ: "admin", aid: "owner", jti: "x" }, "test-secret", { audience: "clouddesk-admin" }) }]) {
+    for (const opts of [{}, { user: "" }, { user: T1 }, { user: T1, admin: A }, { admin: "forged.token.value" }, { admin: T1 }, { admin: jwt.sign({ typ: "admin", aid: "owner", jti: "x" }, "test-secret", { audience: "clouddesk-admin" }) }]) {
       const x = await req("GET", p, opts);
-      if (x.status !== 401) { allBlocked = false; detail.push(p + " " + x.status); }
+      if (x.status !== (opts.user ? 403 : 401)) { allBlocked = false; detail.push(p + " " + x.status); }   // a normal account: 403
     }
   }
-  check("2/15 every admin GET refuses: no token, a user login, a forged / wrongly signed admin token (401)", allBlocked, detail.join(", "));
+  check("2/15 every admin GET refuses: no login / no session / a forged or wrongly signed admin token (401), a normal account, even with an admin session (403)", allBlocked, detail.join(", "));
   const adminPosts = [["POST", "/api/admin/monitor/request", { code: "MON001" }], ["POST", "/api/admin/monitor/0123456789abcdef01234567/stop", {}], ["POST", "/api/admin/monitor/0123456789abcdef01234567/signal", { to: "x", type: "offer", data: { sdp: OFFER_VIDEO } }],
     ["DELETE", "/api/admin/recordings/abc", undefined], ["POST", "/api/admin/sessions/abc/revoke", {}], ["PUT", "/api/admin/system/retention", { logsDays: 1, recordingsDays: 1 }], ["POST", "/api/admin/system/retention/purge", {}]];
   allBlocked = true; detail = [];
-  for (const [m, p, b] of adminPosts) { const x = await req(m, p, { user: T1, body: b }); if (x.status !== 401) { allBlocked = false; detail.push(m + " " + p + " " + x.status); } }
-  check("15 every admin change refuses a normal user login (401)", allBlocked, detail.join(", "));
+  for (const [m, p, b] of adminPosts) { const x = await req(m, p, { user: T1, body: b }); if (x.status !== 403) { allBlocked = false; detail.push(m + " " + p + " " + x.status); } }
+  check("15 every admin change refuses a normal user login (403)", allBlocked, detail.join(", "));
 
   // ---------- meetings: two people join MON001, two join MON002 ----------
   const join = (T, code, pid, name) => req("POST", "/api/signal/" + code, { user: T, body: { type: "peer-join", sender: pid, data: { name, participantId: pid, role: "guest", mic: true } } });
@@ -225,8 +227,8 @@ const ANSWER_AUDIO = ANSWER_VIDEO + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4
   check("10 download comes as a file (attachment)", r.status === 200 && /attachment; filename="CloudDesk-recording-MON001-/.test(r.headers["content-disposition"] || ""), r.headers["content-disposition"]);
   // 11. access restrictions
   r = await req("GET", `/api/admin/recordings/${RID}/file`, { user: T1 });
-  const rAnon = await req("GET", `/api/admin/recordings/${RID}/file`);
-  check("11 a user login or no login cannot open a recording (401)", r.status === 401 && rAnon.status === 401, r.status + "/" + rAnon.status);
+  const rAnon = await req("GET", `/api/admin/recordings/${RID}/file`, { user: "" });
+  check("11 a user login (403) or no login (401) cannot open a recording", r.status === 403 && rAnon.status === 401, r.status + "/" + rAnon.status);
   r = await req("GET", `/api/admin/recordings/..%2F..%2Fserver.js/file`, { admin: A });
   check("11 path tricks in the recording id are refused", r.status === 400 || r.status === 404, r.status);
   for (const p of ["/backend/data/recordings/" + RID + ".webm", "/data/recordings/" + RID + ".webm", "/recordings/" + RID + ".webm"]) {
@@ -358,7 +360,7 @@ const ANSWER_AUDIO = ANSWER_VIDEO + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4
 
   // ---------- 17. existing user list still works for the admin ----------
   r = await req("GET", "/api/admin/users", { admin: A });
-  check("17 the existing admin users list still works", r.status === 200 && r.body.users.length === 4, r.status);
+  check("17 the existing admin users list still works", r.status === 200 && r.body.users.length === 5, r.status);
 
   console.log(`\n${pass}/${pass + fail} passed`);
   process.exit(fail ? 1 : 0);

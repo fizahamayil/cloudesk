@@ -52,6 +52,7 @@
     "test:monitor-discovery": "node monitor-discovery-test.js",
     "test:e2e-three-views-desktop": "node e2e-three-views-desktop.js",
     "test:e2e-admin-discovery": "node e2e-admin-discovery.js",
+    "test:theme": "node theme-test.js",
     "test:pwa": "node pwa-test.js",
     "test:android-ui": "node android-ui-test.js",
     "test:safepay": "node safepay-test.js",

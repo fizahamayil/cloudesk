@@ -13,7 +13,7 @@ const check = (n, ok, x = "") => { ok ? pass++ : fail++; console.log((ok ? "PASS
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const req = (method, p, { admin, body, xff } = {}) => new Promise((resolve, reject) => {
   const data = body !== undefined ? JSON.stringify(body) : "";
-  const h = { ...(data ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) } : {}), ...(admin ? { "X-Admin-Token": admin } : {}), ...(xff ? { "X-Forwarded-For": xff } : {}) };
+  const h = { ...(p.startsWith("/api/admin/") ? { Authorization: "Bearer " + harness.adminLogin() } : {}), ...(data ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) } : {}), ...(admin ? { "X-Admin-Token": admin } : {}), ...(xff ? { "X-Forwarded-For": xff } : {}) };
   const r = http.request({ host: "127.0.0.1", port: Number(process.env.PORT), path: p, method, headers: { Host: "localhost:" + process.env.PORT, ...h } }, res => {
     let t = ""; res.on("data", c => (t += c)); res.on("end", () => { let j = {}; try { j = JSON.parse(t); } catch {} resolve({ status: res.statusCode, body: j }); });
   });

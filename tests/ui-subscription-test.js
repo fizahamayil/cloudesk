@@ -32,7 +32,7 @@ async function ctxFor(browser, { user, name, theme = "light", mobile = false, ad
   await ctx.addInitScript(require("./consent-accepted"));
   await ctx.addInitScript(({ token, name, theme, admin }) => {
     try {
-      localStorage.setItem("clouddesk-theme", theme);
+      localStorage.setItem("clouddesk-theme", theme); localStorage.setItem("clouddesk-theme-set", "1");
       if (token) { sessionStorage.setItem("clouddesk-token", token); sessionStorage.setItem("clouddesk-user", name); }
       if (admin) sessionStorage.setItem("clouddesk-admin-token", admin);
     } catch {}

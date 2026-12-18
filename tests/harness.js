@@ -82,5 +82,13 @@ fakeModel(Payment, paymentStore);
 process.env.RECORDINGS_DIR = process.env.RECORDINGS_DIR || require("os").tmpdir() + "/clouddesk-test-recordings-" + process.pid;
 process.env.REPORTS_DIR = process.env.REPORTS_DIR || require("os").tmpdir() + "/clouddesk-test-reports-" + process.pid;
 
+// The admin pages and APIs need the CloudDesk login of one of the two admin accounts as well (backend/lib/admin.js).
+// adminLogin() adds that account (the address comes from the server's own list) and returns its login token.
+const ADMIN_USER_ID = "ad0000000000000000000001";
+function adminLogin() {
+  if (!userStore.some(u => u._id === ADMIN_USER_ID)) userStore.push({ _id: ADMIN_USER_ID, name: "Site Admin", email: require(path.join(BACKEND, "lib/config")).ADMIN_EMAILS[0], password: "x" });
+  return require(path.join(BACKEND, "node_modules/jsonwebtoken")).sign({ id: ADMIN_USER_ID }, process.env.JWT_SECRET);
+}
+
 require(path.join(BACKEND, "server.js"));
-module.exports = { roomStore, meetingStore, userStore, accessStore, connectionStore, adminStore, reportStore, auditStore, userSessionStore, monitorStore, recordingStore, settingStore, paymentStore };
+module.exports = { adminLogin, ADMIN_USER_ID, roomStore, meetingStore, userStore, accessStore, connectionStore, adminStore, reportStore, auditStore, userSessionStore, monitorStore, recordingStore, settingStore, paymentStore };

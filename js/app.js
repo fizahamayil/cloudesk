@@ -528,11 +528,7 @@ function storeSafeId() {
 
   /* ---------- THEME ---------- */
 
-  const savedTheme = store.get("clouddesk-theme");
-
-  if (savedTheme) {
-    document.documentElement.dataset.theme = savedTheme;
-  }
+  // the saved theme is applied by js/theme-init.js before the first paint; here only the button
 
   $("#themeToggle")?.addEventListener("click", () => {
     const theme =

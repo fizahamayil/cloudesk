@@ -16,6 +16,8 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + name + (extra !== "" ? "  [" + String(extra).slice(0, 240) + "]" : "")); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function req(method, p, { admin, user, body } = {}) {
+  // admin API calls carry the admin account's CloudDesk login unless another one is given (user: "" = not logged in)
+  if (user === undefined && p.startsWith("/api/admin/")) user = harness.adminLogin();
   return new Promise((resolve, reject) => {
     const data = body !== undefined ? Buffer.from(JSON.stringify(body)) : Buffer.alloc(0);
     const r = http.request({ host: "127.0.0.1", port: Number(process.env.PORT), path: p, method, headers: { ...(data.length ? { "Content-Type": "application/json", "Content-Length": data.length } : {}), ...(admin ? { "X-Admin-Token": admin } : {}), ...(user ? { Authorization: "Bearer " + user } : {}) } }, res => {
@@ -45,7 +47,7 @@ function req(method, p, { admin, user, body } = {}) {
   // ---------- D. dashboard ----------
   r = await req("GET", "/api/admin/overview", { admin: A });
   const o = r.body;
-  check("D dashboard: users, meetings (active + total), recordings, server/db, storage, security, admin activity", r.status === 200 && o.users.total === 3 && o.meetings.active === 1 && o.meetings.total === 2 && "active" in o.recordings && o.health.databaseOk === true && "recordingsBytes" in o.storage && "last24h" in o.security && Array.isArray(o.adminActivity), r.text.slice(0, 200));
+  check("D dashboard: users, meetings (active + total), recordings, server/db, storage, security, admin activity", r.status === 200 && o.users.total === 4 && o.meetings.active === 1 && o.meetings.total === 2 && "active" in o.recordings && o.health.databaseOk === true && "recordingsBytes" in o.storage && "last24h" in o.security && Array.isArray(o.adminActivity), r.text.slice(0, 200));
 
   // ---------- A. all meetings, past and present ----------
   r = await req("GET", "/api/admin/meetings", { admin: A });
@@ -139,7 +141,7 @@ function req(method, p, { admin, user, body } = {}) {
 
   // ---------- separation of permissions ----------
   const userTry = await Promise.all([req("GET", "/api/admin/overview", { user: TH }), req("GET", "/api/admin/meetings", { user: TH }), req("POST", "/api/admin/meetings/SUP001/end", { user: TH, body: {} }), req("POST", `/api/admin/users/${G}/suspend`, { user: TH, body: {} })]);
-  check("users (even a meeting host) cannot use any Super Admin API (401)", userTry.every(x => x.status === 401), userTry.map(x => x.status).join(","));
+  check("users (even a meeting host) cannot use any Super Admin API (403)", userTry.every(x => x.status === 403), userTry.map(x => x.status).join(","));
   harness.adminStore[0].role = "auditor";
   const au = await Promise.all([req("GET", "/api/admin/meetings", { admin: A }), req("POST", "/api/admin/meetings/SUP001/end", { admin: A, body: {} }), req("POST", `/api/admin/users/${G}/suspend`, { admin: A, body: {} }), req("PUT", `/api/admin/users/${G}/role`, { admin: A, body: { role: "user" } })]);
   check("roles: an auditor can view meetings but not end meetings, suspend or change roles", au[0].status === 200 && au.slice(1).every(x => x.status === 403), au.map(x => x.status).join(","));
