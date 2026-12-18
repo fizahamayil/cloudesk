@@ -15,7 +15,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + name + (extra !== "" ? "  [" + extra + "]" : "")); };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith(".html")).sort();
-const PROTECTED = PAGES.filter(p => /data-auth="required"/.test(fs.readFileSync(path.join(ROOT, p), "utf8")));
+const PROTECTED = PAGES.filter(p => p === "admin.html" || /data-auth="required"/.test(fs.readFileSync(path.join(ROOT, p), "utf8")));
 const missing = new Set();
 
 function server() {

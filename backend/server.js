@@ -505,6 +505,17 @@ setInterval(() => {                       // forget rooms nobody has used for 3 
     for (const [code, room] of signalRooms) if (room.touched < limit) signalRooms.delete(code);
 }, 10 * 60 * 1000).unref();
 
+// Last in the chain. An unknown API address and any error (broken JSON, too large a body, a bug) get a short JSON
+// answer: never the framework's error page, which shows the stack trace and the server's folders.
+app.use("/api", (req, res) => res.status(404).json({ message: "Not found", code: "NOT_FOUND" }));
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status === 500) console.error("[server]", req.method, req.path, err);
+    const message = status === 413 ? "The request is too large." : status === 500 ? "Something went wrong on the server." : "The request could not be read.";
+    res.status(status).json({ message, code: status === 413 ? "TOO_LARGE" : status === 500 ? "SERVER_ERROR" : "BAD_REQUEST" });
+});
+
 const PORT = process.env.PORT || 3000;
 
 async function cleanupStaleMeetingSessions() {

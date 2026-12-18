@@ -312,6 +312,17 @@ const nonce = () => crypto.randomBytes(12).toString("hex");
     check("not served: " + pth, x.status === 404, x.status);
   }
 
+  // errors are short JSON answers without any server details (no stack trace, no folder names)
+  const rawErr = async (p, body, method = "POST") => { const x = await fetch(BASE + p, { method, headers: { "Content-Type": "application/json" }, body }); const t = await x.text(); let j = null; try { j = JSON.parse(t); } catch {} return { status: x.status, j, leak: /node_modules|at \w+.*\(|[\\/]backend/.test(t) }; };
+  let e = await rawErr("/api/auth/login", "{bad");
+  check("broken JSON -> 400 as JSON, no server details", e.status === 400 && e.j && e.j.code === "BAD_REQUEST" && !e.leak, JSON.stringify(e));
+  e = await rawErr("/api/auth/login", JSON.stringify({ email: "x".repeat(200000) }));
+  check("a too large request -> 413 as JSON, no server details", e.status === 413 && e.j && e.j.code === "TOO_LARGE" && !e.leak, JSON.stringify(e));
+  e = await rawErr("/api/nope", undefined, "GET");
+  check("an unknown API address -> 404 as JSON", e.status === 404 && e.j && e.j.code === "NOT_FOUND" && !e.leak, JSON.stringify(e));
+  e = await rawErr("/%E0%A4%A", undefined, "GET");
+  check("a broken address -> 4xx, no server details", e.status >= 400 && e.status < 500 && !e.leak, JSON.stringify(e));
+
   const failed = results.filter(x => x[0] === "FAIL");
   for (const [s, n, e] of results) console.log(s, n, e !== "" && e !== undefined ? "(" + e + ")" : "");
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
