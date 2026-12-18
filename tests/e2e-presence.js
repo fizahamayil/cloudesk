@@ -179,7 +179,7 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   check("a logged-in user opening /admin is sent to the home page and gets no data", !!signin && !(await ga.evaluate(() => document.body.innerText)).includes(expect.mac));
   const api401 = await ga.evaluate(async () => (await fetch("/api/admin/users", { headers: { Authorization: "Bearer " + sessionStorage.getItem("clouddesk-token") } })).status);
   check("a user login gives no admin API access (403)", api401 === 403, api401);
-  await ga.goto("about:blank"); await ga.close();   // leaves the page first: a tab killed this fast is sometimes never told by Chrome (the server then notices after 60 s)
+  await ga.waitForLoadState("load"); await sleep(1000); await ga.close();   // a tab killed while it still loads is sometimes never told by Chrome: the server then notices after 60 s
   // delete a user (Jamie, after the meeting checks are done below)
 
   // ---------- closing a page / logging out = offline at once ----------
