@@ -29,6 +29,17 @@ const historyDays = () => { const n = Number(process.env.CONNECTION_HISTORY_DAYS
 const CONN_ID = /^[A-Za-z0-9_-]{16,64}$/;
 const newId = () => "c" + crypto.randomBytes(15).toString("base64url");
 
+// Pages that already said goodbye. The goodbye of a page closed right after opening can overtake its own first
+// heartbeat; that late heartbeat must not put the person online again. pageId is new for every opening of a page.
+const closedPages = new Map();              // userId + pageId -> time
+const CLOSED_PAGE_MS = 2 * 60 * 1000;
+const pageKey = (userId, body) => (typeof body.pageId === "string" && CONN_ID.test(body.pageId) ? userId + ":" + body.pageId : "");
+function rememberClosed(key) {
+  const now = Date.now();
+  for (const [k, t] of closedPages) { if (now - t < CLOSED_PAGE_MS) break; closedPages.delete(k); }   // oldest first
+  closedPages.set(key, now);
+}
+
 const router = express.Router();
 // sendBeacon posts text/plain unless a Blob type is given; accept both
 router.use(express.text({ type: ["text/plain", "text/*"], limit: "4kb" }));
@@ -99,6 +110,8 @@ router.post("/heartbeat", async (req, res) => {
     const user = await User.findOne({ _id: userId });
     if (!user) return res.status(401).json({ message: "This account no longer exists.", code: "SESSION_EXPIRED" });
     const body = bodyOf(req);
+    const pageK = pageKey(userId, body);
+    if (pageK && closedPages.has(pageK)) return res.json({ connId: "", interval: HEARTBEAT_MS, timeout: timeoutMs(), closed: true });
     const who = detectClient(req);
     const ip = clientIp(req);
     // Device details: only from the desktop app. The page sends them, and the app itself also adds them as the
@@ -119,10 +132,11 @@ router.post("/heartbeat", async (req, res) => {
     };
     if (device) Object.assign(fields, device);
 
-    let conn = null;
+    let conn = null, freshId = "";
     const asked = typeof body.connId === "string" && CONN_ID.test(body.connId) ? body.connId : "";
     if (asked) {
       const found = await Connection.findOne({ _id: asked });
+      if (!found) freshId = asked;                           // the page's own new id; an id in use or closed is never reused
       // the same tab / app window after a reload or another page: continue its connection (closed less than 30 s ago)
       const resumable = found && found.disconnectedAt && found.endReason === "closed" && Date.now() - new Date(found.disconnectedAt).getTime() < 30000;
       if (found && String(found.userId) === String(userId) && (!found.disconnectedAt || resumable)) {
@@ -137,7 +151,7 @@ router.post("/heartbeat", async (req, res) => {
       if (!sameIp || !conn.sameNetworkAsServer) fields.ip = ip;            // keep the server's public IP for its own network
       await Connection.updateOne({ _id: conn._id }, { $set: fields });
     } else {
-      conn = await Connection.create({ _id: newId(), userId: String(userId), connectedAt: now, disconnectedAt: null, ip, ...fields });
+      conn = await Connection.create({ _id: freshId || newId(), userId: String(userId), connectedAt: now, disconnectedAt: null, ip, ...fields });
     }
 
     const userSet = { online: true, lastSeenAt: now, lastClient: clientKey(who) };
@@ -145,6 +159,7 @@ router.post("/heartbeat", async (req, res) => {
     if (device) { userSet.lastMac = device.mac || ""; userSet.lastComputerName = device.computerName || ""; }
     if (userSet.lastIp && user.lastIp !== ip) userSet.lastLocation = { city: "", region: "", country: "", source: "" };
     await User.updateOne({ _id: userId }, { $set: userSet });
+    if (pageK && closedPages.has(pageK)) await closeConnection(conn, "closed");   // the goodbye arrived while this was being saved
     if (relocate) locateLater(conn._id, userId, ip, geo);
 
     res.json({ connId: conn._id, interval: HEARTBEAT_MS, timeout: timeoutMs(), client: who.client, browserName: who.browserName });
@@ -160,6 +175,8 @@ router.post("/bye", async (req, res) => {
   try {
     const body = bodyOf(req);
     const reason = body.reason === "logout" ? "logout" : "closed";
+    const pageK = pageKey(userId, body);
+    if (pageK) rememberClosed(pageK);
     const id = typeof body.connId === "string" && CONN_ID.test(body.connId) ? body.connId : "";
     // only the user's own connection can be closed; other open pages (another tab, the app) stay online
     let left = null;

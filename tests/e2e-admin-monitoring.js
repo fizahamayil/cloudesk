@@ -139,9 +139,17 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
   check("camera on again -> the admin sees it again by itself", !!(await waitFor(async () => (await playingTiles(a)) === 2 && !(await a.evaluate(() => [...document.querySelectorAll('.mon-tile[data-slot^="cam"]')].some(t => t.classList.contains("is-off")))), 20000)));
 
   // ---------- a participant reload must NOT end the view or make a second one ----------
+  // the server answers the page's first question slowly, and the person presses Camera and Mic before it does
+  const slowStart = async r => { await sleep(1500); await r.continue().catch(() => {}); };
+  await g1.page.route("**/api/signal/*/latest", slowStart);
   await g1.page.reload();
   await g1.page.waitForSelector('[data-action="cam"]', { timeout: 15000 });
   if ((await g1.page.getAttribute('[data-action="cam"]', "aria-pressed")) !== "true") await g1.page.click('[data-action="cam"]');
+  await micOn(g1.page);
+  await g1.page.unroute("**/api/signal/*/latest", slowStart);
+  await sleep(3500);
+  const early = await g1.page.evaluate(() => ({ cam: !!cameraStream && cameraStream.getVideoTracks().some(t => t.readyState === "live"), mic: !!micStream && micStream.getAudioTracks().some(t => t.readyState === "live"), buttons: ["cam", "mic"].map(x => document.querySelector('[data-action="' + x + '"]').getAttribute("aria-pressed")).join() }));
+  check("REFRESH Camera and Mic pressed while the meeting is still starting stay on", early.cam && early.mic && early.buttons === "true,true", JSON.stringify(early));
   const back = await waitFor(async () => (await playingTiles(a)) === 2, 35000);
   check("REFRESH a participant reloads: the admin view keeps running and reconnects (no admin refresh)", !!back, await playingTiles(a));
   if (!back) for (const [who, p] of [["reloaded", g1.page], ["other", h1.page]]) console.log("INFO  " + who + ": " + JSON.stringify(await p.evaluate(() => ({ pressed: document.querySelector('[data-action="cam"]').getAttribute("aria-pressed"), cam: !!cameraStream && cameraStream.getVideoTracks().map(t => t.readyState + (t.muted ? " muted" : "")), status: (document.getElementById("meetStatus") || {}).textContent, toasts: document.getElementById("toasts").textContent, pcs: (window.__pcs || []).map(pc => pc.connectionState + "/" + pc.signalingState + "/" + pc.getSenders().filter(x => x.track).map(x => x.track.kind).join("+")), remote: document.getElementById("remoteVideo").videoWidth }))));
@@ -153,12 +161,17 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
   await camOn(h2.page); await camOn(g2.page);
   await waitFor(() => a.$('.mon-card[data-code="LIVE02"] [data-mon-request]'), 20000);
   check("8 both meetings are listed", (await a.$$eval(".mon-card.is-active", c => c.length)) === 2);
-  await a.click('[data-mon-request="LIVE02"]');                           // LIVE01 is already open
+  await a.click('[data-mon-request="LIVE02"]').catch(async e => { console.log("INFO  admin page " + JSON.stringify(await a.evaluate(() => ({ hash: location.hash, title: document.title, top: (document.elementFromPoint(innerWidth / 2, innerHeight / 2) || {}).outerHTML?.slice(0, 200), hiddenBy: (() => { let n = document.querySelector('[data-mon-request="LIVE02"]'); while (n && getComputedStyle(n).display !== "none") n = n.parentElement; return n && n.outerHTML.slice(0, 160); })() })))); throw e; });   // LIVE01 is already open
   const four = await waitFor(async () => (await playingTiles(a)) === 4, 30000);
   check("8 the admin watches two meetings at once (4 live pictures in 2 views), no consent", !!four && (await a.$$eval(".mon-view", v => v.length)) === 2, await playingTiles(a));
   check("17 the meeting itself keeps working while it is monitored", await frameAdvances(h1.page, "#remoteVideo"));
   await g2.page.click('[data-action="share"]');
   const dv = await waitFor(() => a.evaluate(() => { const v = document.querySelector('.mon-view[data-code="LIVE02"] .mon-tile[data-slot="sys"]'), w = document.querySelector('.mon-view[data-code="LIVE01"] .mon-tile[data-slot="sys"]'); const vid = v.querySelector("video"); return vid.videoWidth > 0 && v.querySelector("[data-src-label]").textContent === "DESKTOP VIEW" && v.querySelector("[data-name]").textContent === "Sara Khan" && w.classList.contains("is-off") ? true : null; }), 25000);
+  if (!dv) {   // what exactly was missing: the picture, the label or the other panel
+    console.log("INFO  admin tiles " + JSON.stringify(await a.evaluate(() => [...document.querySelectorAll('.mon-view .mon-tile[data-slot="sys"]')].map(t => { const v = t.querySelector("video"), k = v.srcObject && v.srcObject.getVideoTracks()[0]; return [t.closest(".mon-view").dataset.code, t.className, t.dataset.state, v.videoWidth, v.readyState, v.paused, k && k.readyState, k && k.muted]; }))));
+    const rtp = p => p.evaluate(async () => { const out = []; for (const pc of window.__pcs || []) { const r = { pc: pc.connectionState, sig: pc.signalingState, tr: pc.getTransceivers().map(t => t.direction + "/" + t.currentDirection + "/" + (t.sender.track ? t.sender.track.readyState + (t.sender.track.muted ? "-muted" : "") : "-")), v: [] }; (await pc.getStats()).forEach(x => { if (/bound-rtp$/.test(x.type) && x.kind === "video" && !/remote/.test(x.type)) r.v.push([x.type.slice(0, 3), x.mid, x.frameWidth, x.framesEncoded || x.framesDecoded, x.bytesSent || x.bytesReceived, x.pliCount, x.keyFramesEncoded || x.keyFramesDecoded]); }); if (pc.connectionState !== "closed") out.push(r); } return out; });
+    console.log("INFO  admin rtp " + JSON.stringify(await rtp(a))); console.log("INFO  sharer rtp " + JSON.stringify(await rtp(g2.page)) + " " + await g2.page.evaluate(() => document.querySelector('[data-action="share"]').getAttribute("aria-pressed") + " " + document.getElementById("toasts").textContent));
+  }
   check("DV/MIX the Windows-app participant (LIVE02) shares: DESKTOP VIEW in LIVE02's panel only; LIVE01 stays Not sharing (streams not mixed)", !!dv, await a.evaluate(() => [...document.querySelectorAll(".mon-view")].map(v => v.dataset.code + ":" + v.querySelector("[data-src-label]").textContent).join(" ")));
   const mixed = await a.evaluate(() => [...document.querySelectorAll(".mon-view")].map(v => v.dataset.code + "=" + [...v.querySelectorAll('.mon-tile[data-slot^="cam"] [data-name]')].map(n => n.textContent).join("+")).join(" "));
   check("MIX each meeting's panel shows only its own participants", /LIVE01=Haram Atif\+Fiza Hamayil/.test(mixed) && /LIVE02=Ali Raza\+Sara Khan/.test(mixed), mixed);

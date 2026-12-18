@@ -27,7 +27,7 @@
     return { ok: r.ok, status: r.status, body: j };
   }
 
-  const S = { monitor: null, after: 0, polling: false, pc: null, pcMonitor: "", sender: null, sentTrack: null, sysSender: null, sentSys: null };
+  const S = { monitor: null, monitorId: "", early: [], after: 0, polling: false, pc: null, pcMonitor: "", sender: null, sentTrack: null, sysSender: null, sentSys: null };
 
   let rtcConfig = null;
   async function iceConfig() {
@@ -38,11 +38,11 @@
   }
   function closeMonitorPc() {
     if (S.pc) { try { S.pc.getSenders().forEach(s => { try { s.replaceTrack(null); } catch {} }); S.pc.close(); } catch {} }
-    S.pc = null; S.pcMonitor = ""; S.sender = null; S.sentTrack = null; S.sysSender = null; S.sentSys = null; S.after = 0;
+    S.pc = null; S.pcMonitor = ""; S.sender = null; S.sentTrack = null; S.sysSender = null; S.sentSys = null;
   }
   async function syncMonitorTrack() {
-    if (S.sender) { const t = camTrack(); if (t !== S.sentTrack) { S.sentTrack = t; try { await S.sender.replaceTrack(t); } catch {} } }  // camera off -> replaceTrack(null): the admin's picture stops
-    if (S.sysSender) { const x = sysSource(), t = x ? x.track : null; if (t !== S.sentSys) { S.sentSys = t; try { await S.sysSender.replaceTrack(t); } catch {} } }
+    if (S.sender) { const t = camTrack(); if (t !== S.sentTrack) { S.sentTrack = t; try { await S.sender.replaceTrack(t); } catch { S.sentTrack = undefined; } } }  // camera off -> replaceTrack(null): the admin's picture stops
+    if (S.sysSender) { const x = sysSource(), t = x ? x.track : null; if (t !== S.sentSys) { S.sentSys = t; try { await S.sysSender.replaceTrack(t); } catch { S.sentSys = undefined; } } }   // not taken: tried again
   }
   async function onMonitorSignal(msg, monitorId) {
     if (msg.type === "offer") {
@@ -53,6 +53,7 @@
       S.pc = pc; S.pcMonitor = monitorId;
       pc.onicecandidate = e => { if (S.pc === pc) api(`/api/monitor/${encodeURIComponent(code())}/signal`, { me: me(), monitorId, type: "ice", data: { candidate: e.candidate ? e.candidate.toJSON() : null } }); };
       await pc.setRemoteDescription({ type: "offer", sdp });
+      for (const c of S.early.splice(0)) { try { await pc.addIceCandidate(c); } catch {} }
       // the admin's offer has 1 or 2 receive-only video parts: [0] = camera, [1] = system view
       const vids = pc.getTransceivers().filter(t => t.receiver && t.receiver.track && t.receiver.track.kind === "video");
       if (!vids.length) { closeMonitorPc(); return; }
@@ -70,7 +71,9 @@
       await limit(S.sysSender, 600000, 1.5, 10);
       const r = await api(`/api/monitor/${encodeURIComponent(code())}/signal`, { me: me(), monitorId, type: "answer", data: { sdp: pc.localDescription.sdp } });
       if (!r.ok) closeMonitorPc();
-    } else if (msg.type === "ice" && S.pc && S.pcMonitor === monitorId) {
+    } else if (msg.type === "ice" && !(S.pc && S.pcMonitor === monitorId)) {
+      if (S.early.length < 50) S.early.push(msg.data && msg.data.candidate ? msg.data.candidate : null);   // overtook its offer: kept for it
+    } else if (msg.type === "ice") {
       try { await S.pc.addIceCandidate(msg.data && msg.data.candidate ? msg.data.candidate : null); } catch {}
     }
   }
@@ -84,7 +87,14 @@
       const r = await api(`/api/monitor/${encodeURIComponent(code())}/state?${q}`);
       if (!r.ok) return;
       const m = r.body.monitor;
-      if (!m || m.status !== "active") closeMonitorPc();                 // no admin watching: tear the connection down
+      if (!m || m.status !== "active") { closeMonitorPc(); S.monitorId = ""; S.after = 0; S.early = []; }   // no admin watching: tear the connection down
+      else if (m.id !== S.monitorId) {
+        // Another admin view: its messages are numbered from 1 again. This is the ONLY place that starts over: starting
+        // over for every offer read the same offer twice, and the second answer left the admin with a dead connection.
+        const asked = S.after;
+        closeMonitorPc(); S.monitorId = m.id; S.after = 0; S.early = [];
+        if (asked) { S.monitor = m; return; }                            // asked with the old number: the next poll gets them all
+      }
       S.monitor = m;
       for (const s of r.body.signals || []) { S.after = Math.max(S.after, s.id); if (m && m.status === "active") await onMonitorSignal(s, m.id); }
       await syncMonitorTrack();

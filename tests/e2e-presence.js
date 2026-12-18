@@ -101,7 +101,8 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
 
   // ---------- Alex's Chrome tab (a user page) ----------
   const actx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await actx.addInitScript(([t]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Alex"); } }, [token(OWNER)]);
+  // signed in once: after the log out below this tab must stay logged out
+  await actx.addInitScript(([t]) => { if (location.origin === "http://localhost:3000" && window.name !== "signed-in") { window.name = "signed-in"; sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Alex"); } }, [token(OWNER)]);
   const d = await actx.newPage();
   await d.goto("http://localhost:3000/dashboard.html");
   await waitFor(() => openConns(OWNER).some(c => c.client === "browser"), 10000);
@@ -178,10 +179,11 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   check("a logged-in user opening /admin is sent to the home page and gets no data", !!signin && !(await ga.evaluate(() => document.body.innerText)).includes(expect.mac));
   const api401 = await ga.evaluate(async () => (await fetch("/api/admin/users", { headers: { Authorization: "Bearer " + sessionStorage.getItem("clouddesk-token") } })).status);
   check("a user login gives no admin API access (403)", api401 === 403, api401);
-  await ga.close();
+  await ga.goto("about:blank"); await ga.close();   // leaves the page first: a tab killed this fast is sometimes never told by Chrome (the server then notices after 60 s)
   // delete a user (Jamie, after the meeting checks are done below)
 
   // ---------- closing a page / logging out = offline at once ----------
+  await waitFor(() => openConns(GUEST).length === 1, 5000);   // the second tab above has signed off
   const before = openConns(GUEST).length;
   await g.close();
   const gone = await waitFor(() => openConns(GUEST).length === 0 && user(GUEST).online === false, 5000);
@@ -190,6 +192,18 @@ const user = id => harness.userStore.find(u => String(u._id) === id);
   await d.click("#userMenuBtn");
   await d.click('[data-action="logout"]');
   const loggedOut = await waitFor(() => adminConn && harness.connectionStore.find(c => c._id === adminConn._id).endReason === "logout", 5000);
+  // a page closed the moment it opened (10 times, with a slow answer from the server): never left online
+  const ectx = await browser.newContext();
+  await ectx.addInitScript(([t]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Jamie"); } }, [token(GUEST)]);
+  // the SERVER answers slowly (holding the request in the browser would also hold back the page's goodbye)
+  const end0 = require("http").ServerResponse.prototype.end;
+  require("http").ServerResponse.prototype.end = function (...x) { if (this.req && /^\/api\/presence\/heartbeat/.test(this.req.originalUrl || this.req.url)) { setTimeout(() => end0.apply(this, x), 400); return this; } return end0.apply(this, x); };
+  let reached = 0;
+  for (let i = 0; i < 10; i++) { const n = harness.connectionStore.length, q = await ectx.newPage(); await q.goto("http://localhost:3000/index.html"); if (await waitFor(() => harness.connectionStore.length > n, 5000, 20)) reached++; await q.close(); }
+  require("http").ServerResponse.prototype.end = end0;
+  const early = await waitFor(() => openConns(GUEST).length === 0 && user(GUEST).online === false, 5000);
+  check("pages closed before the server's first answer: offline at once", !!early && reached === 10, reached + " opened, " + openConns(GUEST).length + " left online");
+  await ectx.close();
   check("log out closes that connection at once; the app stays online", !!loggedOut && user(OWNER).online === true && openConns(OWNER).some(c => c.client === "desktop-app"));
 
   // the admin deletes a user (Jamie): gone from the table and the database

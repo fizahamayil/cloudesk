@@ -1,7 +1,7 @@
 {
   "name": "clouddesk-desktop",
   "productName": "CloudDesk",
-  "version": "2.6.0",
+  "version": "2.6.4",
   "description": "CloudDesk meetings with Chrome Access and full Desktop Access",
   "author": "CloudDesk",
   "license": "MIT",

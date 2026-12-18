@@ -298,6 +298,7 @@
   async function pollView(v) {
     if (v.busy) return;
     v.busy = true;
+    const asked = v.asked = (v.asked || 0) + 1;                      // number of this poll
     try {
       const b = await api(`/api/admin/monitor/${v.id}?after=${v.after}`);
       const mon = b.monitor;
@@ -308,16 +309,21 @@
         return;
       }
       if (mon.status === "active") {
+        // a connection that failed or did not come up in 20 s is made again (it used to stay on "Connecting…" for good)
+        for (const [pid, pc] of [...v.pcs]) if (pc.connectionState === "failed" || (pc.connectionState !== "connected" && Date.now() - pc.since > 20000)) { try { pc.close(); } catch {} v.pcs.delete(pid); v.streams.delete(pid); }
         for (const p of mon.participants) if (p.consent === "granted" && !v.pcs.has(p.pid)) await connect(v, p);
         for (const pid of [...v.pcs.keys()]) if (!mon.participants.some(p => p.pid === pid)) { try { v.pcs.get(pid).close(); } catch {} v.pcs.delete(pid); v.streams.delete(pid); }   // a participant who left / reloaded
       }
       for (const s of b.signals || []) {
         v.after = Math.max(v.after, s.id);
         const pc = v.pcs.get(s.from);
-        if (!pc) continue;
+        if (!pc || pc.askedAt >= asked) continue;                    // read before this connection was made: meant for the one it replaced
         try {
-          if (s.type === "answer") await pc.setRemoteDescription({ type: "answer", sdp: s.data.sdp });
-          else if (s.type === "ice") await pc.addIceCandidate(s.data && s.data.candidate ? s.data.candidate : null);
+          const cand = s.data && s.data.candidate ? s.data.candidate : null;
+          if (s.type === "answer") {
+            await pc.setRemoteDescription({ type: "answer", sdp: s.data.sdp });
+            for (const c of pc.early.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+          } else if (s.type === "ice") { if (pc.remoteDescription) await pc.addIceCandidate(cand); else pc.early.push(cand); }   // overtook its answer
         } catch {}
       }
       renderSlots(v);
@@ -327,6 +333,7 @@
   }
   async function connect(v, p) {
     const pc = new RTCPeerConnection(await iceConfig());
+    pc.since = Date.now(); pc.askedAt = v.asked; pc.early = [];
     v.pcs.set(p.pid, pc);
     const st = { cam: null, sys: null };
     v.streams.set(p.pid, st);                                      // kept per meeting AND per participant: never mixed
@@ -339,7 +346,7 @@
       renderSlots(v);
     };
     pc.onicecandidate = e => { if (v.pcs.get(p.pid) === pc) api(`/api/admin/monitor/${v.id}/signal`, "POST", { to: p.pid, type: "ice", data: { candidate: e.candidate ? e.candidate.toJSON() : null } }).catch(() => {}); };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") v.note = "Could not connect (network)"; };
+    pc.onconnectionstatechange = () => { pc.since = Date.now(); if (pc.connectionState === "failed") v.note = "Could not connect (network)"; };
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     try { await api(`/api/admin/monitor/${v.id}/signal`, "POST", { to: p.pid, type: "offer", data: { sdp: pc.localDescription.sdp } }); }

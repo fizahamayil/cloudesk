@@ -223,6 +223,31 @@ const openOf = id => harness.connectionStore.filter(c => c.userId === id && !c.d
   const otherUser = await req("POST", "/api/presence/heartbeat", { token: tok(B), body: { connId: t1.body.connId, page: "dashboard.html" } });
   check("nobody can continue another user's connection", otherUser.body.connId !== t1.body.connId);
 
+  // ---------- a page closed right after opening (before the server answered its first heartbeat) ----------
+  const hb = (u, body) => req("POST", "/api/presence/heartbeat", { token: tok(u), body: { page: "index.html", ...body }, xff: "203.0.113.50" });
+  const bye = (u, body) => req("POST", "/api/presence/bye", { token: tok(u), body: { reason: "closed", ...body } });
+  for (const c of openOf(C)) await bye(C, { connId: c._id });
+  const own = n => "c" + String(n).padStart(32, "0"), E1 = own(1), P1 = own(101), P2 = own(102);
+  let e = await hb(C, { connId: E1, pageId: P1 });
+  check("early close: the page's own new connection id is used", e.body.connId === E1 && openOf(C).length === 1 && conn(E1).userId === C, e.body.connId);
+  e = await bye(C, { connId: E1, pageId: P1 });
+  check("early close: goodbye with that id -> offline at once", e.body.online === false && openOf(C).length === 0 && user(C).online === false);
+  e = await hb(C, { connId: E1, pageId: P1 });
+  check("early close: a late heartbeat of the closed page does not put the person online again", openOf(C).length === 0 && user(C).online === false);
+  e = await hb(C, { connId: E1, pageId: P2 });
+  check("early close: the same tab's next page is online again with the same connection", e.body.connId === E1 && openOf(C).length === 1 && user(C).online === true);
+  await bye(C, { connId: E1, pageId: P2 });
+  const E2 = own(2), P3 = own(103);
+  await bye(C, { connId: E2, pageId: P3 }); await hb(C, { connId: E2, pageId: P3 });
+  check("early close: goodbye arriving BEFORE the first heartbeat -> stays offline", openOf(C).length === 0 && user(C).online === false);
+  let left = 0;
+  for (let i = 0; i < 20; i++) { const id = { connId: own(1000 + i), pageId: own(2000 + i) }; await Promise.all([hb(C, id), bye(C, id)]); left += openOf(C).length; }
+  check("early close: heartbeat and goodbye at the same moment (20 times) -> never left online", left === 0 && user(C).online === false, left);
+  await hb(B, { connId: own(3), pageId: P1 });
+  check("early close: a page id of one user never affects another user", openOf(B).some(c => c._id === own(3)));
+  e = await hb(C, { connId: own(3), pageId: own(104) });
+  check("early close: an id that belongs to another user is not taken over", e.body.connId !== own(3) && conn(own(3)).userId === B);
+
   // ---------- server restart: nobody stays 'online' forever ----------
   await presence.resetOnStart();
   check("after a server restart every open connection is closed and everyone is offline until their next heartbeat", harness.connectionStore.every(c => c.disconnectedAt) && harness.userStore.every(u => !u.online));

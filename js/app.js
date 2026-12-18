@@ -387,6 +387,10 @@ function storeSafeId() {
     // One connection per tab / app window: the id is kept in this tab's sessionStorage, so reloading or moving to
     // another CloudDesk page continues the same connection instead of starting a new one.
     const CONN_KEY = "clouddesk-conn-id";
+    // The page chooses the id itself and knows it from the start: a page closed before the first answer of the server can
+    // still sign off (it used to stay "online" for about a minute). pageId names this one opening of the page.
+    const randomId = () => "c" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    let pageId = "";
     let connId = "", timer = null, stopped = false, device = null, deviceAt = 0, interval = 25000;
     try { connId = sessionStorage.getItem(CONN_KEY) || ""; } catch {}
     const keepConn = id => { connId = id; try { id ? sessionStorage.setItem(CONN_KEY, id) : sessionStorage.removeItem(CONN_KEY); } catch {} };
@@ -420,15 +424,17 @@ function storeSafeId() {
       try { await beatNow(); } finally { beating = false; }
     }
     async function beatNow() {
-      const body = { connId, page, meetingCode: meetingCode(), client: desk() ? "desktop-app" : "browser" };
       const dev = await deviceDetails();
+      if (stopped) return;                                   // closed or logged out in the meantime
+      if (!connId) keepConn(randomId());
+      const body = { connId, pageId, page, meetingCode: meetingCode(), client: desk() ? "desktop-app" : "browser" };
       if (dev) body.device = dev;
       if (geo) body.geo = geo;
       refreshPosition();
       try {
         const r = await fetch(`${API_URL}/api/presence/heartbeat`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: JSON.stringify(body) });
         const b = await r.json().catch(() => ({}));
-        if (r.ok && typeof b.connId === "string") keepConn(b.connId);
+        if (r.ok && !stopped && typeof b.connId === "string") keepConn(b.connId);
         if (r.ok && Number(b.interval) >= 5000) interval = Number(b.interval);
       } catch {}
     }
@@ -438,7 +444,7 @@ function storeSafeId() {
       if (!token() || !connId) return Promise.resolve();
       let sent = Promise.resolve();
       try {
-        sent = fetch(`${API_URL}/api/presence/bye`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: JSON.stringify({ connId, reason: reason || "closed" }) }).then(() => {}, () => {});
+        sent = fetch(`${API_URL}/api/presence/bye`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: JSON.stringify({ connId, pageId, reason: reason || "closed" }) }).then(() => {}, () => {});
       } catch {}
       if (reason === "logout") keepConn(""); else connId = "";   // the next page of this tab picks the id up again
       return sent;                         // the desktop app waits for it before its window closes
@@ -446,6 +452,7 @@ function storeSafeId() {
     function start() {
       if (!state.user || !token() || state.redirecting) return;
       stopped = false;
+      pageId = randomId();
       if (!connId) { try { connId = sessionStorage.getItem(CONN_KEY) || ""; } catch {} }
       beat().finally(schedule);
     }
@@ -1636,7 +1643,7 @@ function storeSafeId() {
 
   /* ---------- LOCAL MEDIA ---------- */
 
-  async function prepareMedia() {
+  function prepareMedia() {
     micStream = null;
     cameraStream = null;
 
@@ -4784,10 +4791,12 @@ function storeSafeId() {
 
   async function startMeeting() {
     if (!$("#localVideo")) return;
+    // Reset the camera / microphone state FIRST, before anything waits for the server: the buttons already work, and a
+    // Mic or Camera pressed in the first moment was wiped by a reset that came later (device on, nothing sent).
+    prepareMedia();
     try {
       await initializeSignalCursor();
       await loadRtcConfig();
-      await prepareMedia();
       await startMeetingSession();
       meetingReady = true;
       let takeover = "";
@@ -4803,6 +4812,7 @@ function storeSafeId() {
         return;
       }
       if (joined.status === 404) { toast("This meeting does not exist (check the code).", "error"); setStatus($("#meetStatus"), "error", "Meeting not found"); return; }
+      if (state.mic || state.cam) broadcastMedia();          // pressed while joining: that message was too early
       renderParticipants();
       signalTimer = setInterval(pollSignals, 400);
       await pollSignals();
