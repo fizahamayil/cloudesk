@@ -38,6 +38,7 @@ const hexOf = s => Buffer.from(s, "latin1").toString("hex");
   const opts = { headless: false, executablePath: CHROME, viewport: { width: 1360, height: 900 }, acceptDownloads: true, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, ...launchArgs] };
   const hostCtx = await chromium.launchPersistentContext(base + "-host", opts);
   const guestCtx = await chromium.launchPersistentContext(base + "-guest", opts);
+  for (const x of [hostCtx, guestCtx]) await x.addInitScript(require("./consent-accepted"));   // a returning visitor who already answered the cookie banner
   const HOST_ID = "d00000000000000000000001", GUEST_ID = "d00000000000000000000002";
   harness.userStore.push({ _id: HOST_ID, name: "Sara Khan", email: "sara@example.com" }, { _id: GUEST_ID, name: "Ali Raza", email: "ali@example.com" });
   await loginInit(hostCtx, HOST_ID, "Sara Khan");

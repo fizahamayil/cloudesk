@@ -42,6 +42,7 @@ const sysSound = l => l.level > 0.02 && Math.abs(l.hz - 660) < 15;
   harness.userStore.push({ _id: OWNER, name: "Alex", email: "alex@example.com" }, { _id: CTRL, name: "Jamie", email: "jamie@example.com" });
   const app = await _electron.launch({ executablePath: ELECTRON, args: process.env.ELECTRON_PACKAGED ? ["--no-sandbox"] : ["--no-sandbox", APP],
     env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, "ud"), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_INPUT_LOG: LOG, CLOUDDESK_TEST_AUTO_ALLOW: "1", CLOUDDESK_TEST_FAKE_MEDIA: "1", CLOUDDESK_TEST_FAKE_AUDIO_FILE: TONE_SYS } });
+  await app.context().addInitScript(require("./consent-accepted"));   // a returning visitor who already answered the cookie banner
   const w = await app.firstWindow(); await w.waitForLoadState("load");
   await w.evaluate(t => { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Alex"); }, token(OWNER));
   await w.goto("http://localhost:3000/create.html"); await w.fill("#meetingName", "Audio Test"); await sleep(2500);
@@ -49,6 +50,7 @@ const sysSound = l => l.level > 0.02 && Math.abs(l.hz - 660) < 15;
   const code = await w.evaluate(() => sessionStorage.getItem("clouddesk-room-code"));
   const ctx = await chromium.launchPersistentContext(path.join(TMP, "chrome"), { headless: false, executablePath: CHROME, viewport: { width: 1400, height: 900 },
     args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + TONE_CTRL, "--autoplay-policy=no-user-gesture-required"] });
+  await ctx.addInitScript(require("./consent-accepted"));
   await ctx.addInitScript(([t]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Jamie"); } }, [token(CTRL)]);
   const c = await ctx.newPage();
   await c.goto("http://localhost:3000/join.html"); await c.fill("#joinCode", code); await c.click("#joinForm button[type=submit]");

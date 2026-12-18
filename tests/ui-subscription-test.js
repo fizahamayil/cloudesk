@@ -49,6 +49,7 @@ async function open(ctx, url) {
 async function api(method, p, { user, admin, body } = {}) {
   const h = {};
   if (user) h.Authorization = "Bearer " + jwt.sign({ id: user }, "test-secret");
+  else if (p.startsWith("/api/admin/")) h.Authorization = "Bearer " + harness.adminLogin();   // admin APIs also need the admin account's CloudDesk login
   if (admin) h["X-Admin-Token"] = admin;
   if (body !== undefined) h["Content-Type"] = "application/json";
   const r = await fetch(BASE + p, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
@@ -119,7 +120,7 @@ async function api(method, p, { user, admin, body } = {}) {
   check("bypass: browser storage does not change the plan (page + server still Basic)", /Basic/.test((await facts(p)).plan) && (await api("GET", "/api/subscription/me", { user: U.buyer })).body.plan === "basic");
   // admin panel: approve
   {
-    const ctx = await ctxFor(browser, { admin: ADMIN });
+    const ctx = await ctxFor(browser, { admin: ADMIN, user: harness.ADMIN_USER_ID, name: "Site Admin" });
     const a = await open(ctx, "admin.html#payments");
     await waitFor(() => a.evaluate(() => /UITEST55501/.test(document.getElementById("payPanel").textContent)), 10000);
     a.once("dialog", d => d.accept());

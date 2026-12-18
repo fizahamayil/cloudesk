@@ -75,15 +75,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the tags had been written inside the favicon's data: address).
   const pages = require("fs").readdirSync(path.join(__dirname, "..")).filter(f => f.endsWith(".html") && f !== "offline.html");
   const bad = [];
+  const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage();   // the page as sent: no redirect to the login page
   for (const p of pages) {
-    await page.goto(BASE + "/" + p).catch(() => {});
-    const h = await page.evaluate(() => ({
+    await plain.goto(BASE + "/" + p).catch(() => {});
+    const h = await plain.evaluate(() => ({
       manifest: !!document.querySelector('head link[rel="manifest"][href="manifest.webmanifest"]'),
       theme: !!document.querySelector('head meta[name="theme-color"]'),
       touch: !!document.querySelector('head link[rel="apple-touch-icon"]'),
       icon: (document.querySelector('link[rel="icon"]')?.getAttribute("href") || "")
     })).catch(() => ({}));
-    if (!h.manifest || !h.theme || !h.touch || /<link|<meta|manifest/.test(h.icon) || h.icon !== "img/clouddesk-icon.svg") bad.push(p);   // 2.5.3: the single brand icon file
+    if (!h.manifest || !h.theme || !h.touch || /<link|<meta|manifest/.test(h.icon) || !/^img\/clouddesk-icon\.svg(\?v=[\d.]+)?$/.test(h.icon)) bad.push(p);   // 2.5.3: the single brand icon file
   }
   check(`all ${pages.length} pages: manifest, theme-color, touch icon are real tags and the favicon is intact`, bad.length === 0, bad.join(","));
   await page.goto(BASE + "/dashboard.html"); await page.waitForTimeout(800);

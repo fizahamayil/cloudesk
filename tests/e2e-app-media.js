@@ -130,6 +130,7 @@ const trackPcs = () => { if (location.origin !== "http://localhost:3000") return
   check("share: Chrome still shows the app's camera next to it", (await c.evaluate(() => { const v = document.getElementById("remoteVideo"); return !!(v && v.offsetParent !== null); })) && (await frames(c, "remoteVideo")) > 5);
   check("share: Chrome gets no remote-control panel (view-only)", await c.evaluate(() => { const d = document.getElementById("remoteDesktopCard"); return !d || d.hidden || d.offsetParent === null; }));
   const box = await c.evaluate(() => { const r = document.getElementById("remoteScreen").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await c.evaluate(() => addEventListener("contextmenu", e => e.preventDefault()));   // Chrome's own right-click menu: its first entry is "Back", which left the meeting
   await c.mouse.move(box.x, box.y); await c.mouse.move(box.x + 40, box.y + 30);
   await c.mouse.click(box.x, box.y); await c.mouse.click(box.x + 10, box.y + 10, { button: "right" }); await c.mouse.dblclick(box.x, box.y);
   await c.mouse.wheel(0, 300); await c.keyboard.type("abc"); await c.keyboard.press("Enter");

@@ -176,8 +176,11 @@ const consentCookie = async ctx => (await ctx.cookies(BASE)).find(c => c.name ==
   await a.page.goto(BASE + "/cookie-policy.html"); await sleep(1500);
   check("cookie policy page (public) lists the real items from the server", /cloudx_consent/.test(await a.page.innerText("#cpCats")) && /clouddesk-token/.test(await a.page.innerText("#cpCats")) && /Nothing in this category is used/.test(await a.page.innerText("#cpCats")));
   check("footer 'Cookie settings' is on public pages", (await a.page.$$eval(".site-footer-bottom [data-cookie-settings]", x => x.length)) === 1);
-  await a.page.goto(BASE + "/admin"); await sleep(1200);
-  check("the admin page also has 'Cookie settings' in its footer", (await a.page.$$eval(".admin-footer [data-cookie-settings]", x => x.length)) === 1);
+  // /admin opens only for the admin account's CloudDesk login; anyone else is sent away
+  const ad = await browser("admin", { fn: t => { if (location.port === "3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Site Admin"); } }, arg: harness.adminLogin() });
+  await ad.page.goto(BASE + "/admin"); await waitFor(() => ad.page.$(".admin-footer [data-cookie-settings]"));
+  check("the admin page also has 'Cookie settings' in its footer", (await ad.page.$$eval(".admin-footer [data-cookie-settings]", x => x.length)) === 1, ad.page.url());
+  await ad.ctx.close();
   // mobile
   const m = await browser("mobile"); await m.page.setViewportSize({ width: 375, height: 760 }); await m.page.goto(BASE + "/index.html"); await waitFor(() => bannerShown(m.page));
   const mb = await m.page.evaluate(() => { const r = document.getElementById("cxConsent").getBoundingClientRect(); return { w: r.width, right: r.right, vw: innerWidth, sw: document.documentElement.scrollWidth }; });

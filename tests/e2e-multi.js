@@ -97,6 +97,10 @@ const pointOn = (page, nx, ny) => page.evaluate(([nx, ny]) => { const v = docume
   const gAg = await geo(A.site), gBg = await geo(B.site);
   const work = async (M, g, text) => { let p = await pointOn(M.sis, g.bx, g.by); await M.sis.mouse.click(p.x, p.y); p = await pointOn(M.sis, g.tx, g.ty); await M.sis.mouse.click(p.x, p.y); await sleep(300); await M.sis.keyboard.type(text); };
   await Promise.all([work(A, gAg, "from sister one"), work(B, gBg, "from sister two")]);
+  // how the text arrives over time: tells "late" from "lost" when a check below fails
+  const typedAt = Date.now(), arrival = { A: [], B: [] };
+  const sample = (async () => { while (Date.now() - typedAt < 25000) { for (const [k, M, t] of [["A", A, "from sister one"], ["B", B, "from sister two"]]) { const v = await M.site.evaluate(() => document.getElementById("txt").value + " (" + document.visibilityState + ")").catch(() => "?"); const l = arrival[k]; if (!l.length || l[l.length - 1][1] !== v) l.push([Date.now() - typedAt, v]); } if (["A", "B"].every(k => /sister (one|two) \(/.test(arrival[k][arrival[k].length - 1][1]))) break; await sleep(200); } console.log("INFO  text arrival " + JSON.stringify(arrival)); })();
+  if (process.env.MULTI_DIAG) await sample;
   check("simultaneous: Sister One's click and typing land in profile A's tab", !!(await waitFor(() => A.site.evaluate(() => window.clicks === 1 && document.getElementById("txt").value === "from sister one"), 6000)), await A.site.evaluate(() => window.clicks + " " + document.getElementById("txt").value));
   check("simultaneous: Sister Two's click and typing land in profile B's tab", !!(await waitFor(() => B.site.evaluate(() => window.clicks === 1 && document.getElementById("txt").value === "from sister two"), 6000)), await B.site.evaluate(() => window.clicks + " " + document.getElementById("txt").value));
   check("no cross-control: neither tab received the other sister's text", (await A.site.evaluate(() => document.getElementById("txt").value)) === "from sister one" && (await B.site.evaluate(() => document.getElementById("txt").value)) === "from sister two");

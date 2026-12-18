@@ -97,7 +97,12 @@ function loginInit(ctx, user, name) {
   check("host: the meeting name is the heading of the meeting room", !!hh && /Final Project Demo/.test(hh.doc), JSON.stringify(hh));
   check("host: the meeting code is shown at the top (no need to go back)", !!hh && hh.shown && hh.code === code, JSON.stringify(hh));
   await host.click('[data-action="copy-meet-code"]');
-  const copied = await waitFor(() => host.evaluate(() => navigator.clipboard.readText()), 4000);
+  // read it like a person: paste into a text box (the site's Permissions-Policy has clipboard-read=(), so a page cannot read it)
+  await sleep(500);
+  await host.evaluate(() => { const t = document.createElement("textarea"); t.id = "pasteHere"; t.style.cssText = "position:fixed;top:0;left:0;z-index:99999"; document.body.append(t); t.focus(); });
+  await host.keyboard.press("Control+V");
+  const copied = await waitFor(() => host.evaluate(() => document.getElementById("pasteHere").value), 4000);
+  await host.evaluate(() => document.getElementById("pasteHere").remove());
   check("host: Copy puts the meeting code on the clipboard", copied === code, String(copied));
   await shot(host, "net-1-meeting-header");
 

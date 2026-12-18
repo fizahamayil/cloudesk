@@ -28,6 +28,7 @@ const appEnv = label => ({ ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, l
 const readLog = label => { try { return fs.readFileSync(path.join(TMP, label + "-input.log"), "utf8").trim().split("\n").filter(Boolean); } catch { return []; } };
 async function launchApp(label, extraArgs = []) {
   const app = await _electron.launch({ executablePath: ELECTRON, args: ["--no-sandbox", APP, ...extraArgs], env: appEnv(label) });
+  await app.context().addInitScript(require("./consent-accepted"));  // a returning visitor who already answered the cookie banner (it covers the meeting buttons until it is answered)
   await app.context().addInitScript(recorder);
   const page = await app.firstWindow();
   return { app, page };
@@ -45,6 +46,7 @@ async function chrome(label, id, name) {
   const ctx = await chromium.launchPersistentContext(path.join(TMP, label), { headless: false, executablePath: CHROME, viewport: { width: 1280, height: 860 },
     args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", `--disable-extensions-except=${path.resolve(__dirname, "../extension")}`, `--load-extension=${path.resolve(__dirname, "../extension")}`] });
   await ctx.addInitScript(([t, n]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", n); } }, [token(id), name]);
+  await ctx.addInitScript(require("./consent-accepted"));
   await ctx.addInitScript(recorder);
   // the link the page hands to the operating system is recorded instead of showing Chrome's "Open CloudDesk?" box
   await ctx.addInitScript(() => { window.CloudDeskLaunchApp = url => { window.__launched = url; }; });

@@ -103,7 +103,8 @@ async function scenario(hostKind, guestKind) {
 }
 
 (async () => {
-  harness.userStore.push({ _id: "c0000000000000000000000a", name: "Host", email: "host@example.com" }, { _id: "c0000000000000000000000b", name: "Guest", email: "guest@example.com" });
+  // four meetings with the same two accounts: more than CloudDesk Basic allows (3), so they are Premium
+  harness.userStore.push({ _id: "c0000000000000000000000a", name: "Host", email: "host@example.com", subscriptionStatus: "active", premiumUntil: new Date(Date.now() + 30 * 86400e3) }, { _id: "c0000000000000000000000b", name: "Guest", email: "guest@example.com", subscriptionStatus: "active", premiumUntil: new Date(Date.now() + 30 * 86400e3) });
   const only = process.env.AUDIO_ONLY ? process.env.AUDIO_ONLY.split(",") : null;
   for (const [a, b] of [["web", "web"], ["app", "web"], ["web", "app"], ["app", "app"]]) {
     if (only && !only.includes(a + "-" + b)) continue;

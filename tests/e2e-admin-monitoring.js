@@ -144,6 +144,7 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
   if ((await g1.page.getAttribute('[data-action="cam"]', "aria-pressed")) !== "true") await g1.page.click('[data-action="cam"]');
   const back = await waitFor(async () => (await playingTiles(a)) === 2, 35000);
   check("REFRESH a participant reloads: the admin view keeps running and reconnects (no admin refresh)", !!back, await playingTiles(a));
+  if (!back) for (const [who, p] of [["reloaded", g1.page], ["other", h1.page]]) console.log("INFO  " + who + ": " + JSON.stringify(await p.evaluate(() => ({ pressed: document.querySelector('[data-action="cam"]').getAttribute("aria-pressed"), cam: !!cameraStream && cameraStream.getVideoTracks().map(t => t.readyState + (t.muted ? " muted" : "")), status: (document.getElementById("meetStatus") || {}).textContent, toasts: document.getElementById("toasts").textContent, pcs: (window.__pcs || []).map(pc => pc.connectionState + "/" + pc.signalingState + "/" + pc.getSenders().filter(x => x.track).map(x => x.track.kind).join("+")), remote: document.getElementById("remoteVideo").videoWidth }))));
   check("REFRESH the view did not end and no duplicate view/card appeared for the meeting", !/View ended/.test(await a.innerText(".mon-view")) && (await a.$$eval(".mon-view", v => v.length)) === 1 && (await a.$$eval('.mon-card[data-code="LIVE01"]', c => c.length)) <= 1);
 
   // ---------- 8. two meetings at the same time (still no consent) ----------
@@ -163,7 +164,7 @@ const frameAdvances = (page, sel) => page.evaluate(async sel => { const v = docu
   check("MIX each meeting's panel shows only its own participants", /LIVE01=Haram Atif\+Fiza Hamayil/.test(mixed) && /LIVE02=Ali Raza\+Sara Khan/.test(mixed), mixed);
   await g2.page.click('[data-action="share"]');
   await a.click('.mon-view[data-code="LIVE02"] [data-view-close]');
-  check("the admin can stop a view (no participant indicator to clear)", (await a.$$eval(".mon-view", v => v.length)) === 1);
+  check("the admin can stop a view (no participant indicator to clear)", !!(await waitFor(async () => (await a.$$eval(".mon-view", v => v.length)) === 1, 8000)));   // closes after the server answered
   await h2.ctx.close(); await g2.ctx.close();
 
   // ---------- 2. a normal user cannot use monitoring ----------

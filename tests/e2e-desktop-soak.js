@@ -39,6 +39,7 @@ const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? 
   const app = await _electron.launch({ executablePath: ELECTRON, args: ["--no-sandbox", APP],
     env: { ...process.env, CLOUDDESK_USER_DATA: path.join(TMP, "ud"), CLOUDDESK_SERVER: "http://localhost:3000", CLOUDDESK_INPUT_LOG: LOG, CLOUDDESK_TEST_AUTO_ALLOW: "1", CLOUDDESK_TEST_FAKE_MEDIA: "1",
       CLOUDDESK_TEST_FAKE_AUDIO_FILE: path.join(__dirname, "fixtures", "tone-660hz.wav") } });
+  await app.context().addInitScript(require("./consent-accepted"));   // a returning visitor who already answered the cookie banner
   const w = await app.firstWindow(); await w.waitForLoadState("load");
   await w.evaluate(t => { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Owner"); }, token(OWNER));
   await w.goto("http://localhost:3000/create.html"); await w.fill("#meetingName", "Soak"); await sleep(2500);
@@ -46,6 +47,7 @@ const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? 
   const code = await w.evaluate(() => sessionStorage.getItem("clouddesk-room-code"));
   const ctx = await chromium.launchPersistentContext(path.join(TMP, "chrome"), { headless: false, executablePath: CHROME, viewport: { width: 1400, height: 900 },
     args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--window-position=1100,500"] });
+  await ctx.addInitScript(require("./consent-accepted"));
   await ctx.addInitScript(([t]) => { if (location.origin === "http://localhost:3000") { sessionStorage.setItem("clouddesk-token", t); sessionStorage.setItem("clouddesk-user", "Ctrl"); } }, [token(CTRL)]);
   const c = await ctx.newPage();
   await c.goto("http://localhost:3000/join.html"); await c.fill("#joinCode", code); await c.click("#joinForm button[type=submit]");
